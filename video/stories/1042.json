@@ -1,0 +1,192 @@
+{
+  "fact_check_id": 1042,
+  "title": "Es Kue Jadul berbahan Spons di Kemayoran",
+  "verdict": "HOAKS",
+  "voice_id": "nPczCjzI2devNBz1zQrb",
+  "source_name": "TurnBackHoax",
+  "source_url": "https://turnbackhoax.id/articles/32095-salah-es-kue-jadul-berbahan-spons-di-kemayoran",
+  "facts": [
+    "Akun TikTok info.kemayoran mengunggah video pada 25/1/2026: es kue jadul di Utan Panjang, Kemayoran, disebut terbuat dari bahan spons.",
+    "Per 2/2/2026 video ditonton 1,6 juta kali dan dibagikan 9.227 kali.",
+    "Narasi video mengimbau warga berhati-hati, khususnya untuk anak-anak.",
+    "Tim DOKKES DOKPOL Polda Metro Jaya: seluruh sampel layak dikonsumsi, tidak mengandung zat berbahaya maupun spons PU foam.",
+    "Sampel juga dikirim ke Dinas Kesehatan dan Laboratorium Forensik Polri; tempat pembuatan es di Depok ditelusuri; tidak ada bahan berbahaya maupun spons PU foam."
+  ],
+  "checked_by_a_person": false,
+  "lines": [
+    {
+      "id": "hook",
+      "say": "Video ini ditonton satu koma enam juta kali.",
+      "show": "Video ini ditonton 1,6 juta kali.",
+      "shot": {
+        "type": "phone_counter",
+        "to": 1600000,
+        "unit": "x ditonton"
+      },
+      "cues": [
+        {
+          "word": "ditonton",
+          "sfx": "whoosh"
+        }
+      ]
+    },
+    {
+      "id": "claim",
+      "say": "Isinya, es kue jadul di Kemayoran disebut terbuat dari spons.",
+      "show": "Isinya, es kue jadul di Kemayoran disebut terbuat dari spons.",
+      "shot": {
+        "type": "hero_treat",
+        "label": "Spons?"
+      },
+      "cues": [
+        {
+          "word": "disebut",
+          "event": "label",
+          "sfx": "pop"
+        }
+      ]
+    },
+    {
+      "id": "spread",
+      "say": "Video itu juga dibagikan lebih dari sembilan ribu kali.",
+      "show": "Video itu juga dibagikan lebih dari 9.000 kali.",
+      "shot": {
+        "type": "phone_grid",
+        "to": 9227,
+        "unit": "x dibagikan"
+      },
+      "cues": [
+        {
+          "word": "dibagikan",
+          "sfx": "ticks"
+        }
+      ]
+    },
+    {
+      "id": "worry",
+      "say": "Warga diminta berhati-hati, apalagi untuk anak-anak.",
+      "show": "Warga diminta berhati-hati, apalagi untuk anak-anak.",
+      "shot": {
+        "type": "caution"
+      },
+      "cues": [
+        {
+          "word": "berhati-hati",
+          "event": "sign",
+          "sfx": "pop"
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "say": "Tapi polisi membawa sampelnya ke laboratorium.",
+      "show": "Tapi polisi membawa sampelnya ke laboratorium.",
+      "shot": {
+        "type": "lab"
+      },
+      "cues": [
+        {
+          "word": "Tapi",
+          "sfx": "riser"
+        },
+        {
+          "word": "laboratorium",
+          "event": "drop"
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "say": "Hasilnya, semua sampel layak dikonsumsi. Tidak ada spons, tidak ada zat berbahaya.",
+      "show": "Hasilnya: semua sampel layak dikonsumsi. Tidak ada spons, tidak ada zat berbahaya.",
+      "shot": {
+        "type": "cross_section",
+        "checks": [
+          {
+            "text": "Layak dikonsumsi",
+            "ok": true,
+            "word": "layak"
+          },
+          {
+            "text": "Spons PU foam",
+            "ok": false,
+            "word": "spons"
+          },
+          {
+            "text": "Zat berbahaya",
+            "ok": false,
+            "word": "zat"
+          }
+        ]
+      },
+      "cues": [
+        {
+          "word": "Hasilnya",
+          "event": "slice",
+          "sfx": "slice"
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "say": "Labfor Polri juga memeriksa, dan tempat pembuatannya di Depok ditelusuri. Hasilnya sama.",
+      "show": "Labfor Polri juga memeriksa, dan tempat pembuatannya di Depok ditelusuri. Hasilnya sama.",
+      "shot": {
+        "type": "two_checks",
+        "left": "Labfor Polri",
+        "right": "Pembuatan di Depok"
+      },
+      "cues": [
+        {
+          "word": "Labfor",
+          "event": "left"
+        },
+        {
+          "word": "Depok",
+          "event": "right"
+        },
+        {
+          "word": "sama",
+          "event": "tick",
+          "sfx": "ding"
+        }
+      ]
+    },
+    {
+      "id": "verdict",
+      "say": "Jadi, klaim es kue dari spons itu hoaks.",
+      "show": "Jadi, klaim es kue dari spons itu HOAKS.",
+      "shot": {
+        "type": "verdict"
+      },
+      "cues": [
+        {
+          "word": "hoaks",
+          "event": "stamp",
+          "sfx": "stamp"
+        }
+      ],
+      "hold": 0.6
+    },
+    {
+      "id": "outro",
+      "say": "Ragu sama sebuah kabar? Cek dulu ke Kalimasada, chatbot WhatsApp dari MAFINDO.",
+      "show": "",
+      "shot": {
+        "type": "outro"
+      },
+      "cues": [
+        {
+          "word": "Kalimasada",
+          "event": "card",
+          "sfx": "pop"
+        }
+      ]
+    }
+  ],
+  "checker": {
+    "name": "Kalimasada",
+    "number": "0859-2160-0500",
+    "by": "MAFINDO"
+  }
+}

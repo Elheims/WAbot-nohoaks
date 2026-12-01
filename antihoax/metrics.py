@@ -22,34 +22,55 @@ def collect(window_s: int = 3600) -> dict:
         q = lambda sql, *a: conn.execute(sql, a).fetchall()  # noqa: E731
         jobs = {r["status"]: r["n"] for r in q("SELECT status, COUNT(*) n FROM jobs GROUP BY status")}
         outbox = {r["status"]: r["n"] for r in q("SELECT status, COUNT(*) n FROM outbox GROUP BY status")}
-        labels = {r["label"]: r["n"] for r in q(
-            "SELECT label, COUNT(*) n FROM verdicts WHERE created_at>=? GROUP BY label", since)}
-        verdict_rows = q("SELECT cached, needs_review, processing_ms FROM verdicts WHERE created_at>=?", since)
+        labels: dict[str, int] = {}
+        for r in q("SELECT label, COUNT(*) n FROM verdicts WHERE created_at>=? GROUP BY label", since):
+            labels[r["label"]] = labels.get(r["label"], 0) + r["n"]
+        for r in q("SELECT verdict_label label, COUNT(*) n FROM web_checks WHERE created_at>=? GROUP BY verdict_label", since):
+            labels[r["label"]] = labels.get(r["label"], 0) + r["n"]
+
+        verdict_rows = [dict(r) for r in q(
+            "SELECT cached, needs_review, processing_ms FROM verdicts WHERE created_at>=?", since)]
+        web_rows = [dict(r) for r in q(
+            "SELECT cached, processing_ms, total_tokens, cost_usd, vision_model FROM web_checks WHERE created_at>=?",
+            since)]
+        all_rows = verdict_rows + [{"cached": r["cached"], "processing_ms": r["processing_ms"]} for r in web_rows]
+
         e2e = [r["e2e"] for r in q(
             "SELECT (o.sent_at - m.received_at) * 1000 e2e FROM outbox o JOIN messages m ON m.id=o.message_id"
             " WHERE o.sent_at IS NOT NULL AND o.sent_at>=?", since)]
+        e2e.extend(r["processing_ms"] for r in web_rows if r["processing_ms"] is not None)
+
         fb = {r["value"]: r["n"] for r in q(
             "SELECT value, COUNT(*) n FROM feedback WHERE created_at>=? GROUP BY value", since)}
         review_open = conn.execute(
             "SELECT COUNT(*) FROM verdicts WHERE needs_review=1 AND reviewed_at IS NULL").fetchone()[0]
+        channel_pending = conn.execute(
+            "SELECT COUNT(*) FROM web_checks WHERE publish_status='pending'").fetchone()[0]
         fact_checks = conn.execute("SELECT COUNT(*) FROM fact_checks").fetchone()[0]
-        messages = conn.execute("SELECT COUNT(*) FROM messages WHERE received_at>=?", (since,)).fetchone()[0]
+        wa_messages = conn.execute("SELECT COUNT(*) FROM messages WHERE received_at>=?", (since,)).fetchone()[0]
         last_ingest = conn.execute(
             "SELECT * FROM ingest_runs ORDER BY id DESC LIMIT 1").fetchone()
         oldest_pending = conn.execute(
             "SELECT MIN(created_at) FROM jobs WHERE status='pending'").fetchone()[0]
+        tok_all = conn.execute(
+            "SELECT COALESCE(SUM(total_tokens), 0) tok, COALESCE(SUM(cost_usd), 0.0) cost,"
+            " COUNT(*) calls FROM web_checks WHERE cached=0 AND vision_model IS NOT NULL"
+        ).fetchone()
 
-    total_verdicts = len(verdict_rows)
-    processing = [r["processing_ms"] for r in verdict_rows if r["processing_ms"] is not None]
+    total_verdicts = len(all_rows)
+    processing = [r["processing_ms"] for r in all_rows if r["processing_ms"] is not None]
+    vision_tokens_window = sum(int(r["total_tokens"] or 0) for r in web_rows if not r["cached"])
+    vision_cost_window = sum(float(r["cost_usd"] or 0.0) for r in web_rows if not r["cached"])
     return {
         "window_s": window_s,
-        "messages": messages,
+        "messages": wa_messages + len(web_rows),
+        "web_checks": len(web_rows),
         "jobs": jobs,
         "queue_oldest_pending_s": round(time.time() - oldest_pending, 1) if oldest_pending else 0,
         "outbox": outbox,
         "verdicts_by_label": labels,
         "verdicts_total": total_verdicts,
-        "cache_hit_rate": round(sum(r["cached"] for r in verdict_rows) / total_verdicts, 3) if total_verdicts else 0,
+        "cache_hit_rate": round(sum(r["cached"] for r in all_rows) / total_verdicts, 3) if total_verdicts else 0,
         "unverified_rate": round(labels.get("BELUM_TERVERIFIKASI", 0) / total_verdicts, 3) if total_verdicts else 0,
         "processing_ms_p50": round(_percentile(processing, 0.5), 1),
         "processing_ms_p95": round(_percentile(processing, 0.95), 1),
@@ -58,6 +79,12 @@ def collect(window_s: int = 3600) -> dict:
         "feedback_up": fb.get(1, 0),
         "feedback_down": fb.get(-1, 0),
         "review_queue_open": review_open,
+        "channel_queue_pending": channel_pending,
+        "vision_calls_total": int(tok_all["calls"] or 0),
+        "vision_tokens_window": vision_tokens_window,
+        "vision_cost_window_usd": round(vision_cost_window, 5),
+        "vision_tokens_total": int(tok_all["tok"] or 0),
+        "vision_cost_total_usd": round(float(tok_all["cost"] or 0.0), 5),
         "fact_checks_total": fact_checks,
         "last_ingest": dict(last_ingest) if last_ingest else None,
     }
@@ -69,7 +96,7 @@ RANGES = {
     "24h": (86400, 3600),
     "7d": (7 * 86400, 6 * 3600),
 }
-LABELS = ["HOAKS", "TERKAIT", "PENIPUAN", "MENYESATKAN", "BENAR", "BELUM_TERVERIFIKASI"]
+LABELS = ["TIMPAAN", "FORGE", "HOAKS", "TERKAIT", "PENIPUAN", "MENYESATKAN", "BENAR", "BELUM_TERVERIFIKASI"]
 
 
 def timeseries(range_name: str) -> dict:
@@ -81,7 +108,12 @@ def timeseries(range_name: str) -> dict:
     n = window_s // bucket_s
     buckets = [{"t": start + i * bucket_s, **{lbl: 0 for lbl in LABELS}} for i in range(n)]
     with get_conn() as conn:
-        rows = conn.execute("SELECT label, created_at FROM verdicts WHERE created_at>=?", (start,)).fetchall()
+        rows = conn.execute(
+            "SELECT label, created_at FROM verdicts WHERE created_at>=?"
+            " UNION ALL"
+            " SELECT verdict_label AS label, created_at FROM web_checks WHERE created_at>=?",
+            (start, start),
+        ).fetchall()
     for r in rows:
         i = int((r["created_at"] - start) // bucket_s)
         if 0 <= i < n and r["label"] in LABELS:

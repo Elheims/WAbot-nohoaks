@@ -51,5 +51,17 @@ class Settings:
     claim_bypass: float | None = _float_or_none("CLAIM_BYPASS")
     verdict_cache_hours: int = int(_env("VERDICT_CACHE_HOURS", "24"))
 
+    # --- Anti-Timpa Vision API (OpenRouter / OpenAI-compatible) ---------------
+    vision_base_url: str = _env("VISION_BASE_URL", "https://openrouter.ai/api/v1")
+    vision_api_key: str = _env("VISION_API_KEY")
+    vision_model: str = _env("VISION_MODEL", "google/gemini-4-hydrogen")
+    vision_daily_limit: int = int(_env("VISION_DAILY_LIMIT", "50"))
+    # Optional public WhatsApp Channel link shown on the /cek web checker
+    wa_channel_url: str = _env("WA_CHANNEL_URL")
+    # Behind a reverse proxy or tunnel (nginx, ngrok, Cloudflare), set TRUST_PROXY=1 so the
+    # public rate limit sees each visitor's address instead of the proxy's. Leave it off
+    # when the server is reached directly: the header would then be the visitor's to fake.
+    trust_proxy: bool = _flag("TRUST_PROXY", "0")
+
 
 settings = Settings()

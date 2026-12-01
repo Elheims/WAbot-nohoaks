@@ -113,6 +113,41 @@ CREATE TABLE IF NOT EXISTS ingest_runs (
     inserted INTEGER,
     error TEXT
 );
+
+CREATE TABLE IF NOT EXISTS web_checks (
+    id INTEGER PRIMARY KEY,
+    content_hash TEXT NOT NULL,
+    input_kind TEXT NOT NULL,
+    image_file TEXT,
+    input_text TEXT,
+    extracted_claim TEXT,
+    claimed_outlet TEXT,
+    verdict_label TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 0,
+    summary_id TEXT NOT NULL,
+    visual_signals TEXT,
+    forensics TEXT,
+    fact_check_id INTEGER REFERENCES fact_checks(id),
+    match_score REAL,
+    same_claim REAL,
+    opposite_claim REAL,
+    news_evidence TEXT,
+    vision_model TEXT,
+    vision_raw TEXT,
+    prompt_tokens INTEGER,
+    completion_tokens INTEGER,
+    total_tokens INTEGER,
+    cost_usd REAL,
+    cached INTEGER NOT NULL DEFAULT 0,
+    processing_ms REAL,
+    publish_requested INTEGER NOT NULL DEFAULT 0,
+    publish_status TEXT NOT NULL DEFAULT 'none',
+    publish_note TEXT,
+    published_at REAL,
+    created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_web_checks_hash ON web_checks(content_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_web_checks_publish ON web_checks(publish_status, created_at);
 """
 
 
@@ -147,6 +182,11 @@ MIGRATIONS = [
     ("verdicts", "candidate_fact_check_id", "INTEGER REFERENCES fact_checks(id)"),
     ("verdicts", "same_claim", "REAL"),
     ("verdicts", "opposite_claim", "REAL"),
+    ("web_checks", "prompt_tokens", "INTEGER"),
+    ("web_checks", "completion_tokens", "INTEGER"),
+    ("web_checks", "total_tokens", "INTEGER"),
+    ("web_checks", "cost_usd", "REAL"),
+    ("web_checks", "publish_token", "TEXT"),
 ]
 
 
