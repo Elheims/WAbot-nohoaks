@@ -50,9 +50,11 @@ review queue.
 | `antihoax/evaluate.py` | Measures the matchers on `eval/` test sets |
 | `antihoax/backfill.py` | Older TurnBackHoax articles → `fact_checks` |
 | `antihoax/replies.py` | Reply templates |
-| `antihoax/ingest.py` | TurnBackHoax RSS → `fact_checks` |
-| `antihoax/metrics.py` | Health/quality metrics from the DB |
-| `antihoax/static/dashboard.html` | Chat simulator + monitoring console |
+| `antihoax/ingest.py` | TurnBackHoax RSS + cekfakta.com JSON → `fact_checks` |
+| `antihoax/metrics.py` | Health/quality metrics (WhatsApp + web checks + vision usage) |
+| `antihoax/timpa.py` | Anti-Timpa engine: image forensics, Vision AI, Google News cross-check, Channel WA queue, upload cleanup |
+| `antihoax/static/checker.html` | Public senior-friendly Anti-Timpa web checker (`/` and `/cek`) |
+| `antihoax/static/dashboard.html` | Password-protected admin console (`/dashboard`: Monitor, Channel WA, Review, Simulator) |
 
 SQLite stands in for Postgres + Redis so the prototype runs with only Python.
 
@@ -79,11 +81,15 @@ warning about this, which is expected:
 .venv/Scripts/python run.py
 ```
 
-Open http://localhost:8000. The worker ingests the TurnBackHoax feed on startup.
-The console has three views:
+Open http://localhost:8000 for the public **Anti-Timpa** web checker (image upload,
+text paste, accessibility menu, Indonesian read-aloud, and Channel WA submission), and
+http://localhost:8000/dashboard for the admin console. The worker ingests the
+TurnBackHoax and cekfakta.com feeds on startup. The console has four views:
 
-- **Monitor**: health numbers, alerts, messages by verdict over time, recent
-  messages (click one for its reply and timeline), fact-check sources.
+- **Monitor**: health numbers (WhatsApp + web checks), Vision API calls/tokens, alerts,
+  verdicts over time, recent checks (click one for details), fact-check sources.
+- **Channel WA**: findings visitors opted to share from `/cek`, with thumbnail preview,
+  formatted WhatsApp Channel copy, and publish/dismiss controls.
 - **Review**: messages the bot couldn't verify, ranked by how many people sent
   them, shown next to the closest fact-check. Keys: `J`/`K` move, `1`–`5` pick a
   verdict, `F` copies the fact-check's verdict and link, `Enter` saves.
@@ -243,7 +249,7 @@ instead of crawling all 1,500 pages.
    and subscribe to the `messages` field.
 5. Add your own number as a test recipient and message the test number.
 
-Dashboard with a token: `http://localhost:8000/dashboard?token=<ADMIN_TOKEN>`.
+Admin console: open `http://localhost:8000/dashboard` and enter `ADMIN_TOKEN` on the sign-in screen.
 
 ## Why not an unofficial WhatsApp link
 
@@ -291,9 +297,20 @@ one your proxy adds (anything before it is the visitor's to fake).
 
 A visitor can ask for their result to be shared on the WhatsApp Channel. It needs the
 result's own `publish_token`, returned with it, so nobody can queue other people's
-checks by guessing ids. Requests land in the console's Channel queue, which formats a
-ready-to-paste post; posting stays manual. Uploaded screenshots are kept in
-`data/uploads/` (resized JPEGs named by hash) and are not cleaned up yet.
+checks by guessing ids. Requests land in the console's **Channel WA** queue, which
+formats a ready-to-paste post; posting stays manual.
+
+The public page includes an **Aksesibilitas** menu tailored for older readers (text
+size, light/dark theme, high contrast, wider line/letter spacing, and automatic
+Indonesian read-aloud), and the console tracks Vision API token usage and estimated
+cost per check.
+
+Uploaded screenshots (resized JPEGs in `data/uploads/`) are served only to signed-in
+admins (`/api/uploads/{filename}` requires `ADMIN_TOKEN`, and `/api/public/check`
+strips internal filenames). A background cleanup runs on startup and every 15 minutes
+in the worker: private checks (`publish_status='none'`) are deleted from disk after
+**1 hour**, and published/dismissed checks after **7 days**, while `pending` Channel
+WA items stay until handled.
 
 ## Deploy on Pelican (or Pterodactyl)
 
@@ -330,7 +347,8 @@ the models. The lighter settings save resources but answer far fewer retold hoax
      about half an hour). Set 0 if you'll upload an existing database instead.
 4. The install clones the repo, installs packages, downloads the models (~2.4 GB) and runs
    the backfill. Follow it in the server's console. Then **Start**.
-5. Open `http://<node-address>:<port>/dashboard?token=<Admin Token>`.
+5. Open `http://<node-address>:<port>/` for the public checker, and
+   `http://<node-address>:<port>/dashboard` (sign in with **Admin Token**) for the console.
 
 **HTTPS for WhatsApp.** Meta only calls an `https://` webhook with a valid certificate,
 and a Pelican server is a plain `address:port`. Put a reverse proxy in front, on the node
@@ -434,10 +452,11 @@ Pillow 13, drop the manual upgrade step above.
    sarcasm and multi-claim broadcasts are harder; an LLM could replace it
    (`NliChecker.check` is the one method to swap) at a cost per message and
    with messages leaving the server.
-2. Text only. Next: OCR for images, article extraction for links, Whisper for
-   voice notes.
-3. One source with only ~10 items per fetch; the DB grows by polling. Add
-   CekFakta.com and the Google Fact Check Tools API.
+2. Images are handled on the web checker (Vision AI + forensics); WhatsApp stays text
+   only. Next: article extraction for links and Whisper for voice notes.
+3. Fact-check coverage comes from TurnBackHoax.id (~10 latest via RSS + archive
+   backfill) and cekfakta.com (~76 latest via `/api-index`), plus Google News Indonesia
+   RSS for cross-checking. Next: MAFINDO's Yudistira API and Google Fact Check Tools API.
 4. Vectors live in SQLite and are compared in memory; fine for tens of thousands of
    fact-checks, move to pgvector with Postgres.
 5. Risk heuristics → fine-tuned IndoBERT once reviewed data exists.

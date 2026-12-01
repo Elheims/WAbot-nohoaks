@@ -25,7 +25,7 @@ docker_images:
   'Python 3.11': 'ghcr.io/pelican-eggs/yolks:python_3.11'
 file_denylist: {  }
 startup_commands:
-  Default: 'if [[ "{{AUTO_UPDATE}}" == "1" ]] && [[ -d .git ]]; then git pull && pip install --prefix .local -r requirements.txt && pip install -U --prefix .local "pillow>=13.0.0"; fi; /usr/local/bin/python /home/container/run.py --port {{SERVER_PORT}}'
+  Default: 'if [[ "{{AUTO_UPDATE}}" == "1" ]] && [[ -d .git ]]; then git pull && pip install --prefix .local -r requirements.txt && pip install -U --prefix .local "pillow>=13.0.0" "setuptools>=83.0.0"; fi; /usr/local/bin/python /home/container/run.py --port {{SERVER_PORT}}'
 config:
   files: {  }
   startup:
@@ -276,3 +276,70 @@ variables:
       - required
       - integer
       - 'between:0,1600'
+  -
+    sort: 20
+    name: 'Vision API Base URL'
+    description: 'OpenAI-compatible Vision API base URL (e.g. https://openrouter.ai/api/v1).'
+    env_variable: VISION_BASE_URL
+    default_value: 'https://openrouter.ai/api/v1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+  -
+    sort: 21
+    name: 'Vision API Key'
+    description: 'API key for Anti-Timpa screenshot analysis (e.g. OpenRouter key with a credit limit).'
+    env_variable: VISION_API_KEY
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+  -
+    sort: 22
+    name: 'Vision Model'
+    description: 'Vision model slug on the configured provider (default: google/gemini-4-hydrogen).'
+    env_variable: VISION_MODEL
+    default_value: 'google/gemini-4-hydrogen'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+  -
+    sort: 23
+    name: 'Vision Daily Limit'
+    description: 'Hard daily cap on paid Vision API calls (0 = unlimited).'
+    env_variable: VISION_DAILY_LIMIT
+    default_value: 50
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - 'between:0,10000'
+  -
+    sort: 24
+    name: 'WhatsApp Channel URL'
+    description: 'Optional WhatsApp Channel invite link shown on the public /cek page.'
+    env_variable: WA_CHANNEL_URL
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+  -
+    sort: 25
+    name: 'Trust Proxy'
+    description: '1 = read visitor IP from X-Forwarded-For (enable ONLY behind Cloudflare, Caddy or nginx).'
+    env_variable: TRUST_PROXY
+    default_value: 0
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - boolean
