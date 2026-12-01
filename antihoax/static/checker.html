@@ -6,11 +6,21 @@
 <title>Anti-Timpa — Cek berita editan & hoaks</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z' fill='%23142029'/%3E%3Cpath d='m8.5 9.5 2.5 2.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
-  try { const t = localStorage.getItem("antihoax.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  try {
+    const r = document.documentElement;
+    const t = localStorage.getItem("antihoax.theme");
+    if (t === "light" || t === "dark") r.dataset.theme = t;
+    if (localStorage.getItem("antitimpa.contrast") === "high") r.dataset.contrast = "high";
+    if (localStorage.getItem("antitimpa.spacing") === "wide") r.dataset.spacing = "wide";
+    if (localStorage.getItem("antitimpa.dyslexic") === "1") r.dataset.dyslexic = "1";
+    const pct = Number(localStorage.getItem("antitimpa.fontPct"));
+    if (pct >= 90 && pct <= 150) r.style.setProperty("--base", (16 * pct / 100) + "px");
+  } catch {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css">
 <style>
   /* Matches dashboard.html: colour only carries verdict or real alerts.
      Everything else is neutral ink and paper so the verdict stands out cleanly. */
@@ -51,6 +61,36 @@
     --critical: #f07a7a; --critical-wash: #3a1d1e;
     --good: #3fc23f;
   }
+  /* High-contrast & relaxed-spacing accessibility overrides */
+  :root[data-contrast="high"] {
+    --page: #ffffff; --sheet: #ffffff; --sheet-2: #f2f2f2;
+    --ink: #000000; --ink-2: #111111; --muted: #222222;
+    --rule: #000000; --rule-strong: #000000;
+    --accent: #000000; --accent-ink: #ffffff; --accent-wash: #e6e6e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-contrast="high"]:not([data-theme="light"]) {
+      --page: #000000; --sheet: #000000; --sheet-2: #121212;
+      --ink: #ffffff; --ink-2: #f0f0f0; --muted: #dcdcdc;
+      --rule: #ffffff; --rule-strong: #ffffff;
+      --accent: #ffffff; --accent-ink: #000000; --accent-wash: #222222;
+    }
+  }
+  :root[data-theme="dark"][data-contrast="high"] {
+    --page: #000000; --sheet: #000000; --sheet-2: #121212;
+    --ink: #ffffff; --ink-2: #f0f0f0; --muted: #dcdcdc;
+    --rule: #ffffff; --rule-strong: #ffffff;
+    --accent: #ffffff; --accent-ink: #000000; --accent-wash: #222222;
+  }
+  :root[data-contrast="high"] .panel,
+  :root[data-contrast="high"] .channel-bar,
+  :root[data-contrast="high"] .a11y-menu { border-width: 2px; }
+  :root[data-contrast="high"] a { text-decoration: underline; text-decoration-thickness: 2px; }
+  :root[data-spacing="wide"] body { line-height: 1.9; letter-spacing: 0.02em; word-spacing: 0.08em; }
+  :root[data-dyslexic="1"] { --font: "OpenDyslexicRegular", "OpenDyslexic", "Lexend", system-ui, sans-serif; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -84,14 +124,76 @@
     color: var(--ink); text-decoration: none;
   }
   .brand-mark { width: 22px; height: 22px; flex: none; }
-  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
   .tool-btn {
     border: 1px solid var(--rule-strong); background: transparent;
-    border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 600;
-    color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-    min-height: 32px;
+    border-radius: 6px; padding: 5px 11px; font-size: 13.5px; font-weight: 600;
+    color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    min-height: 34px;
   }
-  .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .tool-btn:hover, .tool-btn[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); background: var(--sheet-2); }
+
+  /* Accessibility popover */
+  .a11y-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+    width: min(320px, calc(100vw - 32px));
+    background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 8px;
+    padding: 16px; display: grid; gap: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    font-size: 14px; line-height: 1.45; letter-spacing: 0; word-spacing: 0;
+  }
+  .a11y-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .a11y-head strong { font-size: 15px; }
+  .a11y-group { display: grid; gap: 6px; }
+  .a11y-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .a11y-seg {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
+  }
+  .a11y-seg button {
+    border: 0; background: transparent; padding: 7px 6px;
+    cursor: pointer; color: var(--ink-2); font-size: 13px; font-weight: 600;
+  }
+  .a11y-seg button + button { border-left: 1px solid var(--rule-strong); }
+  .a11y-seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+  .a11y-stepper {
+    display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
+  }
+  .a11y-stepper button {
+    border: 0; background: transparent; padding: 7px 0;
+    cursor: pointer; font-size: 16px; font-weight: 700; color: var(--ink);
+  }
+  .a11y-stepper button:hover:not(:disabled) { background: var(--sheet-2); }
+  .a11y-stepper button:disabled { opacity: 0.35; cursor: default; }
+  .a11y-stepper span {
+    text-align: center; font-size: 13.5px; font-weight: 700;
+    border-left: 1px solid var(--rule-strong); border-right: 1px solid var(--rule-strong);
+    padding: 7px 0; font-variant-numeric: tabular-nums;
+  }
+  .a11y-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 4px 0; cursor: pointer;
+  }
+  .a11y-toggle span { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .switch {
+    position: relative; width: 40px; height: 22px; flex: none;
+    border-radius: 999px; border: 1px solid var(--rule-strong);
+    background: var(--sheet-2); cursor: pointer; padding: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--muted); transition: transform .15s, background .15s;
+  }
+  .switch[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--sheet); }
+  .a11y-reset {
+    border: 0; border-top: 1px solid var(--rule); padding: 10px 0 0; margin-top: 2px;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    text-align: left; cursor: pointer;
+  }
+  .a11y-reset:hover { color: var(--ink); }
 
   main {
     max-width: 760px; margin: 0 auto;
@@ -273,9 +375,55 @@
       Anti-Timpa
     </a>
     <div class="top-actions">
-      <button type="button" class="tool-btn" id="font-down" title="Perkecil huruf" aria-label="Perkecil ukuran huruf">A-</button>
-      <button type="button" class="tool-btn" id="font-up" title="Perbesar huruf" aria-label="Perbesar ukuran huruf">A+</button>
-      <button type="button" class="tool-btn" id="theme" aria-label="Ganti tema"></button>
+      <button type="button" class="tool-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v5m0 0-3 6m3-6 3 6"/></svg>
+        Aksesibilitas
+      </button>
+      <div class="a11y-menu" id="a11y-menu" role="dialog" aria-label="Pengaturan aksesibilitas" hidden>
+        <div class="a11y-head">
+          <strong>Aksesibilitas</strong>
+          <button type="button" class="tool-btn" id="a11y-close" style="min-height:28px; padding:2px 8px" aria-label="Tutup menu aksesibilitas">Tutup</button>
+        </div>
+
+        <div class="a11y-group">
+          <span class="a11y-label">Ukuran huruf</span>
+          <div class="a11y-stepper" role="group" aria-label="Ukuran huruf">
+            <button type="button" id="font-dec" aria-label="Perkecil ukuran huruf">−</button>
+            <span id="font-val" aria-live="polite">100%</span>
+            <button type="button" id="font-inc" aria-label="Perbesar ukuran huruf">+</button>
+          </div>
+        </div>
+
+        <div class="a11y-group">
+          <span class="a11y-label">Tema layar</span>
+          <div class="a11y-seg" id="a11y-theme" role="group" aria-label="Tema layar">
+            <button type="button" data-theme="system">Otomatis</button>
+            <button type="button" data-theme="light">Terang</button>
+            <button type="button" data-theme="dark">Gelap</button>
+          </div>
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-toggle" data-switch="dyslexic">
+            <span>Font ramah disleksia</span>
+            <button type="button" class="switch" id="sw-dyslexic" role="switch" aria-checked="false" aria-label="Font ramah disleksia"></button>
+          </div>
+          <div class="a11y-toggle" data-switch="contrast">
+            <span>Kontras tinggi</span>
+            <button type="button" class="switch" id="sw-contrast" role="switch" aria-checked="false" aria-label="Kontras tinggi"></button>
+          </div>
+          <div class="a11y-toggle" data-switch="spacing">
+            <span>Spasi baca lega</span>
+            <button type="button" class="switch" id="sw-spacing" role="switch" aria-checked="false" aria-label="Spasi baca lega"></button>
+          </div>
+          <div class="a11y-toggle" id="row-autospeak" data-switch="autospeak">
+            <span>Bacakan hasil otomatis</span>
+            <button type="button" class="switch" id="sw-autospeak" role="switch" aria-checked="false" aria-label="Bacakan hasil otomatis"></button>
+          </div>
+        </div>
+
+        <button type="button" class="a11y-reset" id="a11y-reset">Kembalikan ke standar</button>
+      </div>
     </div>
   </div>
 </header>
@@ -364,40 +512,6 @@ function h(tag, props, ...kids) {
   return el;
 }
 
-const ICONS = {
-  system: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  light: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  dark: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-};
-function icon(kind) {
-  const t = document.createElement("template");
-  t.innerHTML = ICONS[kind];
-  return t.content.firstChild;
-}
-
-// Theme switcher (shared with dashboard.html via localStorage "antihoax.theme")
-const THEMES = { system: "Tema sistem", light: "Tema terang", dark: "Tema gelap" };
-function applyTheme(t) {
-  if (t === "system") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = t;
-  const btn = $("#theme");
-  btn.replaceChildren(icon(t));
-  btn.dataset.theme = t;
-  btn.title = THEMES[t];
-  btn.setAttribute("aria-label", THEMES[t]);
-}
-$("#theme").addEventListener("click", () => {
-  const order = Object.keys(THEMES);
-  const next = order[(order.indexOf($("#theme").dataset.theme) + 1) % order.length];
-  try { localStorage.setItem("antihoax.theme", next); } catch {}
-  applyTheme(next);
-});
-(() => {
-  let saved = "system";
-  try { const v = localStorage.getItem("antihoax.theme"); if (v === "light" || v === "dark") saved = v; } catch {}
-  applyTheme(saved);
-})();
-
 const VERDICT_META = {
   TIMPAAN: { cls: "v-timpaan", title: "Berita timpaan (diedit / diubah)", sub: "Gambar berita ini terdeteksi mengalami editan, tempelan, atau parodi." },
   FORGE: { cls: "v-forge", title: "Berita palsu (dibuat-buat)", sub: "Informasi ini terdeteksi sebagai rekayasa yang tidak berasal dari media resmi." },
@@ -411,19 +525,94 @@ const VERDICT_META = {
 const state = {
   mode: "image",
   imageDataUrl: null,
-  fontPx: 16,
+  fontPct: 100,
+  theme: "system",
+  dyslexic: false,
+  contrast: false,
+  spacing: false,
+  autoSpeak: false,
   lastResult: null,
   speaking: false,
 };
 
-function setFont(px) {
-  state.fontPx = Math.max(14, Math.min(22, px));
-  document.documentElement.style.setProperty("--base", state.fontPx + "px");
-  try { localStorage.setItem("antitimpa.font", String(state.fontPx)); } catch {}
+// ---------- accessibility controls ----------
+function lsGet(k, fallback) { try { return localStorage.getItem(k) ?? fallback; } catch { return fallback; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
+
+function applyA11y() {
+  const r = document.documentElement;
+  r.style.setProperty("--base", (16 * state.fontPct / 100) + "px");
+  if (state.theme === "system") delete r.dataset.theme; else r.dataset.theme = state.theme;
+  if (state.dyslexic) r.dataset.dyslexic = "1"; else delete r.dataset.dyslexic;
+  if (state.contrast) r.dataset.contrast = "high"; else delete r.dataset.contrast;
+  if (state.spacing) r.dataset.spacing = "wide"; else delete r.dataset.spacing;
+
+  $("#font-val").textContent = `${state.fontPct}%`;
+  $("#font-dec").disabled = state.fontPct <= 90;
+  $("#font-inc").disabled = state.fontPct >= 150;
+  $("#a11y-theme").querySelectorAll("button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.theme === state.theme)));
+  $("#sw-dyslexic").setAttribute("aria-checked", String(state.dyslexic));
+  $("#sw-contrast").setAttribute("aria-checked", String(state.contrast));
+  $("#sw-spacing").setAttribute("aria-checked", String(state.spacing));
+  $("#sw-autospeak").setAttribute("aria-checked", String(state.autoSpeak));
+  if (!("speechSynthesis" in window)) $("#row-autospeak").hidden = true;
 }
-try { const saved = Number(localStorage.getItem("antitimpa.font")); if (saved >= 14 && saved <= 22) setFont(saved); } catch {}
-$("#font-up").addEventListener("click", () => setFont(state.fontPx + 2));
-$("#font-down").addEventListener("click", () => setFont(state.fontPx - 2));
+
+(() => {
+  const pct = Number(lsGet("antitimpa.fontPct", "100"));
+  state.fontPct = (pct >= 90 && pct <= 150) ? pct : 100;
+  const t = lsGet("antihoax.theme", "system");
+  state.theme = ["system", "light", "dark"].includes(t) ? t : "system";
+  state.dyslexic = lsGet("antitimpa.dyslexic", "") === "1";
+  state.contrast = lsGet("antitimpa.contrast", "") === "high";
+  state.spacing = lsGet("antitimpa.spacing", "") === "wide";
+  state.autoSpeak = lsGet("antitimpa.autospeak", "") === "1";
+  applyA11y();
+})();
+
+function setMenuOpen(open) {
+  $("#a11y-menu").hidden = !open;
+  $("#a11y-btn").setAttribute("aria-expanded", String(open));
+}
+$("#a11y-btn").addEventListener("click", e => { e.stopPropagation(); setMenuOpen($("#a11y-menu").hidden); });
+$("#a11y-close").addEventListener("click", () => { setMenuOpen(false); $("#a11y-btn").focus(); });
+document.addEventListener("click", e => {
+  if (!$("#a11y-menu").hidden && !e.target.closest("#a11y-menu") && !e.target.closest("#a11y-btn")) setMenuOpen(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#a11y-menu").hidden) { setMenuOpen(false); $("#a11y-btn").focus(); }
+});
+
+function stepFont(delta) {
+  state.fontPct = Math.max(90, Math.min(150, state.fontPct + delta));
+  lsSet("antitimpa.fontPct", String(state.fontPct));
+  applyA11y();
+}
+$("#font-dec").addEventListener("click", () => stepFont(-10));
+$("#font-inc").addEventListener("click", () => stepFont(10));
+$("#a11y-theme").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.theme = b.dataset.theme;
+  lsSet("antihoax.theme", state.theme);
+  applyA11y();
+});
+document.querySelectorAll(".a11y-toggle").forEach(row => {
+  row.addEventListener("click", () => {
+    const kind = row.dataset.switch;
+    if (kind === "dyslexic") { state.dyslexic = !state.dyslexic; state.dyslexic ? lsSet("antitimpa.dyslexic", "1") : lsDel("antitimpa.dyslexic"); }
+    else if (kind === "contrast") { state.contrast = !state.contrast; state.contrast ? lsSet("antitimpa.contrast", "high") : lsDel("antitimpa.contrast"); }
+    else if (kind === "spacing") { state.spacing = !state.spacing; state.spacing ? lsSet("antitimpa.spacing", "wide") : lsDel("antitimpa.spacing"); }
+    else if (kind === "autospeak") { state.autoSpeak = !state.autoSpeak; state.autoSpeak ? lsSet("antitimpa.autospeak", "1") : lsDel("antitimpa.autospeak"); }
+    applyA11y();
+  });
+});
+$("#a11y-reset").addEventListener("click", () => {
+  state.fontPct = 100; state.theme = "system"; state.dyslexic = false; state.contrast = false; state.spacing = false; state.autoSpeak = false;
+  ["antitimpa.fontPct", "antitimpa.font", "antihoax.theme", "antitimpa.dyslexic", "antitimpa.contrast", "antitimpa.spacing", "antitimpa.autospeak"].forEach(lsDel);
+  applyA11y();
+});
 
 function switchMode(mode) {
   state.mode = mode;
@@ -601,6 +790,7 @@ function renderResult(r) {
   card.append(...kids.filter(Boolean));
   card.hidden = false;
   card.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (state.autoSpeak) toggleSpeak(speakContent);
 }
 
 async function submitOptIn(checkId, token) {
