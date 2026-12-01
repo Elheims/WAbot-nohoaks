@@ -37,8 +37,6 @@ def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "settings", dataclasses.replace(
         config.settings,
         db_path=str(tmp_path / "test.db"),
-        wa_mode="fake",
-        wa_app_secret="",
         admin_token="",
         inline_worker=False,
         ingest_interval_min=0,

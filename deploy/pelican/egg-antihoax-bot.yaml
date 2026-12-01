@@ -2,22 +2,17 @@ meta:
   version: PLCN_v3
   update_url: null
 exported_at: '2026-10-22T00:00:00+00:00'
-name: 'Anti-hoax WhatsApp bot'
+name: 'Anti-Timpa Web Checker'
 author: tata.kasep27@gmail.com
 uuid: 6d8e3d01-3eaf-4eb5-b70c-d33d67fe6282
 description: |-
-  WhatsApp bot that answers forwarded messages with published fact-checks
-  (TurnBackHoax.id, cekfakta.com), plus its monitoring and review console.
-
-  Adapted from the pelican-eggs "Python generic" egg. Differences: packages are
-  installed once at install time (not upgraded on every start), the two models are
-  downloaded during install, and the server is "online" when uvicorn reports
-  "Application startup complete".
+  Anti-Timpa web checker for Indonesian news screenshots and forwarded claims
+  (Gemini Vision via OpenRouter + local TurnBackHoax/cekfakta.com matcher +
+  Google News cross-check), plus the admin console and WhatsApp Channel queue.
 
   Give the server at least 5 GB RAM and 6 GB disk (measured peak 3.5 GB). With
   CLAIM_CHECK=0: 3 GB RAM, 4 GB disk; with MATCHER=tfidf and CLAIM_CHECK=0: 1 GB RAM,
-  2 GB disk, but far fewer retold hoaxes are answered. WhatsApp only calls an HTTPS
-  webhook, so put a reverse proxy with a certificate in front of the allocation.
+  2 GB disk (Vision AI still runs at full quality via OpenRouter).
   See the project README.
 tags: {  }
 features: {  }
@@ -163,20 +158,8 @@ variables:
       - boolean
   -
     sort: 10
-    name: 'WhatsApp Mode'
-    description: 'fake = test mode, replies stay in the console Simulator. cloud = real WhatsApp through the Cloud API (needs the four WhatsApp values below).'
-    env_variable: WA_MODE
-    default_value: fake
-    user_viewable: true
-    user_editable: true
-    rules:
-      - required
-      - string
-      - 'in:fake,cloud'
-  -
-    sort: 11
     name: 'Admin Token'
-    description: 'Password for the console and /metrics; the server is reachable from the internet, so use a long random value. Open the console as /dashboard?token=<this>.'
+    description: 'Password for the /dashboard console, /api/uploads/*, and /metrics; use a long random value.'
     env_variable: ADMIN_TOKEN
     default_value: ''
     user_viewable: true
@@ -184,25 +167,35 @@ variables:
     rules:
       - required
       - string
-      - 'min:16'
+      - 'min:12'
+  -
+    sort: 11
+    name: 'Vision API Base URL'
+    description: 'OpenAI-compatible Vision API base URL (default: https://openrouter.ai/api/v1).'
+    env_variable: VISION_BASE_URL
+    default_value: 'https://openrouter.ai/api/v1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
   -
     sort: 12
-    name: 'Phone Hash Salt'
-    description: 'Secret mixed into stored phone-number hashes. Set once and keep it: changing it breaks per-sender counts.'
-    env_variable: PHONE_HASH_SALT
+    name: 'Vision API Key'
+    description: 'API key for Anti-Timpa screenshot analysis (e.g. OpenRouter key with a credit limit).'
+    env_variable: VISION_API_KEY
     default_value: ''
     user_viewable: true
     user_editable: true
     rules:
-      - required
+      - nullable
       - string
-      - 'min:16'
   -
     sort: 13
-    name: 'WhatsApp Verify Token'
-    description: 'Any secret word; enter the same one in Meta''s webhook settings.'
-    env_variable: WA_VERIFY_TOKEN
-    default_value: ''
+    name: 'Vision Model'
+    description: 'Vision model slug on the configured provider (default: google/gemini-4-hydrogen).'
+    env_variable: VISION_MODEL
+    default_value: 'google/gemini-4-hydrogen'
     user_viewable: true
     user_editable: true
     rules:
@@ -210,20 +203,21 @@ variables:
       - string
   -
     sort: 14
-    name: 'WhatsApp Access Token'
-    description: 'From the Meta developer dashboard (WhatsApp > API setup).'
-    env_variable: WA_ACCESS_TOKEN
-    default_value: ''
+    name: 'Vision Daily Limit'
+    description: 'Hard daily cap on paid Vision API calls (0 = unlimited).'
+    env_variable: VISION_DAILY_LIMIT
+    default_value: 50
     user_viewable: true
     user_editable: true
     rules:
-      - nullable
-      - string
+      - required
+      - integer
+      - 'between:0,10000'
   -
     sort: 15
-    name: 'WhatsApp Phone Number ID'
-    description: 'From the Meta developer dashboard (WhatsApp > API setup).'
-    env_variable: WA_PHONE_NUMBER_ID
+    name: 'WhatsApp Channel URL'
+    description: 'Optional WhatsApp Channel invite link shown on the public /cek page.'
+    env_variable: WA_CHANNEL_URL
     default_value: ''
     user_viewable: true
     user_editable: true
@@ -232,15 +226,15 @@ variables:
       - string
   -
     sort: 16
-    name: 'WhatsApp App Secret'
-    description: 'From the Meta app settings; used to check that webhook calls really come from Meta.'
-    env_variable: WA_APP_SECRET
-    default_value: ''
+    name: 'Trust Proxy'
+    description: '1 = read visitor IP from X-Forwarded-For (enable ONLY behind Cloudflare, Caddy or nginx).'
+    env_variable: TRUST_PROXY
+    default_value: 0
     user_viewable: true
     user_editable: true
     rules:
-      - nullable
-      - string
+      - required
+      - boolean
   -
     sort: 17
     name: 'Matcher'
@@ -276,70 +270,3 @@ variables:
       - required
       - integer
       - 'between:0,1600'
-  -
-    sort: 20
-    name: 'Vision API Base URL'
-    description: 'OpenAI-compatible Vision API base URL (e.g. https://openrouter.ai/api/v1).'
-    env_variable: VISION_BASE_URL
-    default_value: 'https://openrouter.ai/api/v1'
-    user_viewable: true
-    user_editable: true
-    rules:
-      - nullable
-      - string
-  -
-    sort: 21
-    name: 'Vision API Key'
-    description: 'API key for Anti-Timpa screenshot analysis (e.g. OpenRouter key with a credit limit).'
-    env_variable: VISION_API_KEY
-    default_value: ''
-    user_viewable: true
-    user_editable: true
-    rules:
-      - nullable
-      - string
-  -
-    sort: 22
-    name: 'Vision Model'
-    description: 'Vision model slug on the configured provider (default: google/gemini-4-hydrogen).'
-    env_variable: VISION_MODEL
-    default_value: 'google/gemini-4-hydrogen'
-    user_viewable: true
-    user_editable: true
-    rules:
-      - nullable
-      - string
-  -
-    sort: 23
-    name: 'Vision Daily Limit'
-    description: 'Hard daily cap on paid Vision API calls (0 = unlimited).'
-    env_variable: VISION_DAILY_LIMIT
-    default_value: 50
-    user_viewable: true
-    user_editable: true
-    rules:
-      - required
-      - integer
-      - 'between:0,10000'
-  -
-    sort: 24
-    name: 'WhatsApp Channel URL'
-    description: 'Optional WhatsApp Channel invite link shown on the public /cek page.'
-    env_variable: WA_CHANNEL_URL
-    default_value: ''
-    user_viewable: true
-    user_editable: true
-    rules:
-      - nullable
-      - string
-  -
-    sort: 25
-    name: 'Trust Proxy'
-    description: '1 = read visitor IP from X-Forwarded-For (enable ONLY behind Cloudflare, Caddy or nginx).'
-    env_variable: TRUST_PROXY
-    default_value: 0
-    user_viewable: true
-    user_editable: true
-    rules:
-      - required
-      - boolean
