@@ -5,12 +5,12 @@ checker (`/` or `/cek`) to see whether the image looks edited (**TIMPAAN**), mad
 (**FORGE**), or already fact-checked (**HOAKS / MENYESATKAN / PENIPUAN / BENAR**), with
 sources and an opt-in queue to share warnings on your **WhatsApp Channel**.
 
-> **Status (1 Dec 2026):** Meta's business verification blocked the WhatsApp Cloud API,
-> and an unofficial WhatsApp Web link got the test number restricted, so the project
-> now runs as the **Anti-Timpa web checker** paired with a **manually curated WhatsApp
-> Channel** (managed from `/dashboard#channel`). The WhatsApp Cloud API bot code stays
-> in the repo as a prototype, and the sample film in `video/stories/1042.json` still
-> credits MAFINDO's Kalimasada (`+62 859-2160-0500`) on its closing card.
+> **Status (1 Dec 2026):** The project runs as the **Anti-Timpa web checker** paired
+> with a **manually curated WhatsApp Channel** (managed from `/dashboard#channel`),
+> avoiding Meta's WhatsApp Business API verification and per-message fees. The
+> WhatsApp Cloud API bot code stays in the repo as an optional prototype, and the
+> sample film in `video/stories/1042.json` credits MAFINDO's Kalimasada
+> (`+62 859-2160-0500`) on its closing card.
 
 ## How it works
 
@@ -251,15 +251,6 @@ instead of crawling all 1,500 pages.
 5. Add your own number as a test recipient and message the test number.
 
 Admin console: open `http://localhost:8000/dashboard` and enter `ADMIN_TOKEN` on the sign-in screen.
-
-## Why not an unofficial WhatsApp link
-
-We tried linking the bot to a normal WhatsApp account as a linked device (WhatsApp
-Web, through the third-party neonize/whatsmeow library) for a one-time demo. It
-worked (a forwarded hoax got a HOAKS reply in about 3 seconds), but within the hour
-WhatsApp logged the device out, and the number was then restricted for several hours.
-It breaks WhatsApp's terms, so the code was removed. Use the Cloud API above, or the
-console's Simulator (`WA_MODE=fake`) for a demo.
 
 ## Anti-Timpa web checker
 
