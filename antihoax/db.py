@@ -1,9 +1,4 @@
-"""SQLite storage.
-
-SQLite stands in for Postgres + Redis in the prototype: the `jobs` table is the
-queue and the `outbox` table holds replies until they are delivered. The table
-layout maps 1:1 onto Postgres when it is time to move.
-"""
+"""SQLite storage for Anti-Timpa fact-checks, embeddings, ingestion runs, and web checks."""
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -11,31 +6,6 @@ from contextlib import contextmanager
 from antihoax import config
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY,
-    wa_message_id TEXT NOT NULL UNIQUE,
-    sender_hash TEXT NOT NULL,
-    msg_type TEXT NOT NULL,
-    text TEXT,
-    forwarded INTEGER NOT NULL DEFAULT 0,
-    frequently_forwarded INTEGER NOT NULL DEFAULT 0,
-    received_at REAL NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS jobs (
-    id INTEGER PRIMARY KEY,
-    message_id INTEGER NOT NULL REFERENCES messages(id),
-    to_number TEXT,
-    status TEXT NOT NULL DEFAULT 'pending',
-    attempts INTEGER NOT NULL DEFAULT 0,
-    available_at REAL NOT NULL,
-    last_error TEXT,
-    created_at REAL NOT NULL,
-    started_at REAL,
-    finished_at REAL
-);
-CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status, available_at);
-
 CREATE TABLE IF NOT EXISTS fact_checks (
     id INTEGER PRIMARY KEY,
     source TEXT NOT NULL,
@@ -56,52 +26,6 @@ CREATE TABLE IF NOT EXISTS fact_check_vectors (
     kind TEXT NOT NULL,
     vec BLOB NOT NULL,
     PRIMARY KEY (fact_check_id, model, kind)
-);
-
-CREATE TABLE IF NOT EXISTS verdicts (
-    id INTEGER PRIMARY KEY,
-    message_id INTEGER NOT NULL REFERENCES messages(id),
-    text_hash TEXT,
-    label TEXT NOT NULL,
-    confidence REAL NOT NULL,
-    fact_check_id INTEGER REFERENCES fact_checks(id),
-    candidate_fact_check_id INTEGER REFERENCES fact_checks(id),
-    same_claim REAL,
-    opposite_claim REAL,
-    match_score REAL,
-    risk_score REAL,
-    risk_reasons TEXT,
-    needs_review INTEGER NOT NULL DEFAULT 0,
-    cached INTEGER NOT NULL DEFAULT 0,
-    reply_text TEXT,
-    processing_ms REAL,
-    created_at REAL NOT NULL,
-    reviewed_label TEXT,
-    reviewed_at REAL
-);
-CREATE INDEX IF NOT EXISTS idx_verdicts_hash ON verdicts(text_hash, created_at);
-
-CREATE TABLE IF NOT EXISTS outbox (
-    id INTEGER PRIMARY KEY,
-    message_id INTEGER REFERENCES messages(id),
-    to_number TEXT,
-    body TEXT NOT NULL,
-    reply_to_wa_id TEXT,
-    status TEXT NOT NULL DEFAULT 'pending',
-    attempts INTEGER NOT NULL DEFAULT 0,
-    wa_response_id TEXT,
-    delivery_status TEXT,
-    last_error TEXT,
-    created_at REAL NOT NULL,
-    sent_at REAL
-);
-
-CREATE TABLE IF NOT EXISTS feedback (
-    id INTEGER PRIMARY KEY,
-    verdict_id INTEGER NOT NULL REFERENCES verdicts(id),
-    sender_hash TEXT NOT NULL,
-    value INTEGER NOT NULL,
-    created_at REAL NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS ingest_runs (
@@ -143,6 +67,7 @@ CREATE TABLE IF NOT EXISTS web_checks (
     publish_requested INTEGER NOT NULL DEFAULT 0,
     publish_status TEXT NOT NULL DEFAULT 'none',
     publish_note TEXT,
+    publish_token TEXT,
     published_at REAL,
     created_at REAL NOT NULL
 );
@@ -177,11 +102,8 @@ def get_conn():
         conn.close()
 
 
-# Columns added after the first release; CREATE TABLE IF NOT EXISTS won't add them.
+# Columns added after the initial web_checks table; CREATE TABLE IF NOT EXISTS won't add them.
 MIGRATIONS = [
-    ("verdicts", "candidate_fact_check_id", "INTEGER REFERENCES fact_checks(id)"),
-    ("verdicts", "same_claim", "REAL"),
-    ("verdicts", "opposite_claim", "REAL"),
     ("web_checks", "prompt_tokens", "INTEGER"),
     ("web_checks", "completion_tokens", "INTEGER"),
     ("web_checks", "total_tokens", "INTEGER"),

@@ -1,5 +1,4 @@
-"""JSON-lines logging. Every pipeline log carries a trace_id (the WhatsApp
-message id) so one message can be followed from webhook to reply."""
+"""JSON-lines structured logging."""
 import json
 import logging
 import sys

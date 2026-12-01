@@ -248,6 +248,26 @@ def test_cleanup_old_uploads_deletes_expired_private_but_keeps_pending():
     assert pend_path.is_file()
 
 
+def test_metrics_collect_timeseries_and_alerts(seeded):
+    from antihoax import metrics
+
+    res = timpa.analyze_web_submission(
+        text="Minum air garam hangat menyembuhkan demam berdarah dalam sehari!",
+        news_fn=lambda q, limit=5: [],
+    )
+    timpa.request_publish(res["id"], token=res["publish_token"])
+    m = metrics.collect(3600)
+    assert m["checks"] == 1
+    assert m["verdicts_by_label"]["HOAKS"] == 1
+    assert m["channel_queue_pending"] == 1
+    assert metrics.alerts(m) == []
+
+    ts = metrics.timeseries("1h")
+    assert ts["bucket_s"] == 300 and len(ts["buckets"]) == 12
+    assert sum(b["HOAKS"] for b in ts["buckets"]) == 1
+    assert "antitimpa_checks_last_hour" in metrics.prometheus_text()
+
+
 # --- news cross-check: a debunk is never a confirmation -------------------------------------
 
 def _news(title, publisher="Kompas.com", credible=True):

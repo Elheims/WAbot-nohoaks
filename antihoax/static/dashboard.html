@@ -6,32 +6,23 @@
 <title>Anti-Timpa console</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z' fill='%23142029'/%3E%3Cpath d='m8.5 9.5 2.5 2.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
-  // Apply the saved theme before first paint so the page doesn't flash the other theme
-  try { const t = localStorage.getItem("antihoax.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch { /* storage unavailable */ }
+  try { const t = localStorage.getItem("antihoax.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Tokens. One rule: colour means verdict (or a real alert). Everything else
-     (links, selection, buttons, meters) is ink and gray, so a coloured mark
-     always carries information.
-     Verdict hues are the dataviz categorical slots, in an order validated for
-     colour-blind separation in both modes: hoaks, terkait, penipuan,
-     menyesatkan, benar. "Belum terverifikasi" is the de-emphasis gray.
-     Type: Atkinson Hyperlegible Next, drawn for legibility; reviewers read
-     forwarded Indonesian text all day. Scale 12 / 14 / 16 / 21 / 30. */
+  /* Colour means verdict or real alert. Everything else is neutral ink and paper. */
   :root {
     color-scheme: light;
     --page: #eef1f0; --sheet: #ffffff; --sheet-2: #f5f7f6;
     --ink: #142029; --ink-2: #44525b; --muted: #66737c;
     --rule: #dbe1e0; --rule-strong: #bfc8c7;
     --accent: #142029; --accent-ink: #ffffff; --accent-wash: #e5eaea;
-    --v-hoaks: #e34948; --v-terkait: #6250d6; --v-penipuan: #e87ba4;
-    --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #b9c1c0; --v-timpaan: #d95f18;
+    --v-timpaan: #d95f18; --v-forge: #e34948; --v-hoaks: #e34948; --v-terkait: #6250d6;
+    --v-penipuan: #e87ba4; --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #b9c1c0;
     --critical: #d03b3b; --critical-wash: #fbeaea; --warning: #b77f00; --warning-wash: #fdf3dc;
     --good: #0a7d0a;
-    --you: #e2eae8; --bot: #ffffff;
     --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   }
@@ -42,11 +33,10 @@
       --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
       --rule: #2b2f35; --rule-strong: #3e444c;
       --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
-      --v-hoaks: #e66767; --v-terkait: #9085e9; --v-penipuan: #d55181;
-      --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759; --v-timpaan: #f08344;
+      --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767; --v-terkait: #9085e9;
+      --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759;
       --critical: #f07a7a; --critical-wash: #3a1d1e; --warning: #fab219; --warning-wash: #3a2e12;
       --good: #3fc23f;
-      --you: #26363a; --bot: #1c2428;
     }
   }
   :root[data-theme="dark"] {
@@ -55,11 +45,10 @@
     --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
     --rule: #2b2f35; --rule-strong: #3e444c;
     --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
-    --v-hoaks: #e66767; --v-terkait: #9085e9; --v-penipuan: #d55181;
-    --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759; --v-timpaan: #f08344;
+    --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767; --v-terkait: #9085e9;
+    --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759;
     --critical: #f07a7a; --critical-wash: #3a1d1e; --warning: #fab219; --warning-wash: #3a2e12;
     --good: #3fc23f;
-    --you: #26363a; --bot: #1c2428;
   }
 
   * { box-sizing: border-box; }
@@ -80,18 +69,15 @@
   /* Header */
   .top { position: sticky; top: 0; z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--rule); }
   .top-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; min-height: 56px; flex-wrap: wrap; }
-  .brand { font-size: 17px; font-weight: 800; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .brand-mark { width: 22px; height: 22px; flex: none; }
-  .brand span { font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .brand span { font-weight: 400; color: var(--muted); }
   nav { display: flex; gap: 4px; align-self: stretch; }
   nav a { display: flex; align-items: center; gap: 8px; padding: 0 12px; text-decoration: none; color: var(--ink-2); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   nav a:hover { color: var(--ink); }
   nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
   .count { min-width: 20px; padding: 0 6px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: 12px; line-height: 20px; text-align: center; }
-  .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
-  .mode { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-  .mode::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-  .mode.live::before { background: var(--good); }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
   #updated:not(:empty) { color: var(--critical); font-weight: 600; }
 
   main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
@@ -103,7 +89,7 @@
 
   /* Controls */
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; text-decoration: none; }
-  .btn:hover { filter: brightness(1.15); }
+  .btn:hover { filter: brightness(1.12); }
   .btn.quiet { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
   .btn.quiet:hover { border-color: var(--ink); filter: none; }
   .btn:disabled { opacity: .55; cursor: default; filter: none; }
@@ -115,88 +101,24 @@
   .chip { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 3px 10px; cursor: pointer; color: var(--ink-2); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
   .chip:hover { color: var(--ink); background: var(--sheet-2); }
   .chip[aria-pressed="true"] { border-color: var(--rule-strong); color: var(--ink); background: var(--sheet-2); font-weight: 600; }
-  input[type="url"], input[type="text"], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--sheet); }
-  input::placeholder, textarea::placeholder { color: var(--muted); }
   .field-error { color: var(--critical); font-size: 12.5px; min-height: 18px; margin-top: 4px; }
 
-  /* Verdict mark: a hue swatch beside ink text (text never wears the data colour) */
+  /* Verdict swatch */
   .verdict { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
   .verdict::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--vc, var(--v-belum)); flex: none; }
+  .v-timpaan { --vc: var(--v-timpaan); } .v-forge { --vc: var(--v-forge); }
   .v-hoaks { --vc: var(--v-hoaks); } .v-terkait { --vc: var(--v-terkait); } .v-penipuan { --vc: var(--v-penipuan); }
   .v-menyesatkan { --vc: var(--v-menyesatkan); } .v-benar { --vc: var(--v-benar); } .v-belum { --vc: var(--v-belum); }
-  .v-timpaan { --vc: var(--v-timpaan); } .v-forge { --vc: var(--v-hoaks); }
 
-  /* ---------- Channel WA queue ---------- */
-  .ch-grid { display: grid; gap: 14px; }
-  .ch-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
-  .ch-card.no-img { grid-template-columns: minmax(0, 1fr); }
-  .ch-thumb { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet-2); }
-  .ch-body { display: grid; gap: 12px; min-width: 0; }
-  .ch-wa-box { background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; max-height: 220px; overflow-y: auto; }
-  .ch-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  @media (max-width: 720px) { .ch-card { grid-template-columns: minmax(0, 1fr); } }
-
-  /* Similarity meter */
-  .meter { display: grid; gap: 6px; }
-  .meter-row { display: flex; align-items: baseline; gap: 10px; }
-  .meter-value { font-size: 21px; font-weight: 700; }
-  .meter-track { position: relative; height: 6px; border-radius: 3px; background: var(--rule); }
-  .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--ink-2); }
-  .meter-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--sheet); }
-  .meter-mark.weak { background: var(--muted); }
-
-  /* ---------- Review desk ---------- */
-  .desk { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
-  .queue { padding: 6px; display: grid; gap: 2px; max-height: calc(100vh - 190px); overflow-y: auto; }
-  /* Queue items lead with spread: how many different people forwarded the message,
-     which is also the order of the queue. */
-  .q-item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 12px 12px 12px 10px; border-radius: 6px; cursor: pointer; border-left: 3px solid transparent; }
-  .q-item:hover { background: var(--sheet-2); }
-  .q-item[aria-selected="true"] { background: var(--accent-wash); border-left-color: var(--ink); border-radius: 0 6px 6px 0; }
-  .q-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-  .q-spread { display: grid; justify-items: center; align-content: start; line-height: 1.1; padding-top: 1px; }
-  .q-spread b { font-size: 21px; font-weight: 800; }
-  .q-spread small { font-size: 11.5px; color: var(--muted); }
-  .q-main { display: grid; gap: 4px; min-width: 0; }
-  .q-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .q-meta { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12.5px; }
-  .q-meta span:last-child { margin-left: auto; }
-
-  .case { display: grid; gap: 18px; }
-  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
-  .compare > section { padding: 18px; min-width: 0; }
-  .compare > section + section { border-left: 1px solid var(--rule); }
-  .side-label { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .claim { font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .fc-title { font-size: 16px; font-weight: 600; line-height: 1.45; margin: 8px 0; }
-  .fc-body { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-  .signals { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .signal { font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--sheet-2); border: 1px solid var(--rule); color: var(--ink-2); }
-  .decide { padding: 18px; display: grid; gap: 14px; }
-  .stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-  .stamp { position: relative; }
-  .stamp input { position: absolute; opacity: 0; pointer-events: none; }
-  .stamp label { display: grid; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--rule-strong); border-radius: 8px; cursor: pointer; height: 100%; }
-  .stamp label:hover { border-color: var(--ink-2); }
-  .stamp input:checked + label { border-color: var(--vc); background: var(--sheet-2); box-shadow: inset 0 0 0 1.5px var(--vc); }
-  .stamp input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .stamp kbd { justify-self: start; }
-  kbd { font: 600 11px/1 var(--font); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule-strong); border-bottom-width: 2px; color: var(--ink-2); background: var(--sheet); }
-  .decide-row { display: flex; gap: 10px; align-items: start; flex-wrap: wrap; }
-  .decide-row .grow { flex: 1 1 280px; }
-  .hint { color: var(--muted); font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-  .empty-state { padding: 36px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
-  .empty-state p { color: var(--ink-2); max-width: 46ch; }
-
-  /* ---------- Monitor ---------- */
-  /* The Monitor opens with one sentence saying what needs doing; the numbers sit
-     under it as a quiet row, not as tiles. */
-  .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; margin-bottom: 28px; }
-  .status-line { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+  /* Monitor */
+  .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px 24px; margin-bottom: 24px; }
+  .status-line { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
   .status-line.critical { color: var(--critical); }
-  .overview .seg { grid-column: 2; grid-row: 1; }
-  .status-sub { grid-column: 1; color: var(--ink-2); max-width: 70ch; }
-  .overview .btn { grid-column: 1; justify-self: start; margin-top: 8px; }
+  .status-sub { color: var(--ink-2); grid-column: 1; }
+  .overview .btn { grid-column: 1; justify-self: start; margin-top: 10px; }
+  .overview .seg { grid-column: 2; grid-row: 1 / 3; justify-self: end; }
+
+  .filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
   .alerts { display: grid; gap: 8px; margin-bottom: 16px; }
   .alert { display: flex; gap: 12px; align-items: start; padding: 12px 16px; border-radius: 8px; border: 1px solid; }
   .alert.critical { background: var(--critical-wash); border-color: var(--critical); }
@@ -204,13 +126,12 @@
   .alert svg { flex: none; margin-top: 2px; }
   .alert.critical svg { color: var(--critical); } .alert.warning svg { color: var(--warning); }
   .alert p { color: var(--ink-2); }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; margin-bottom: 28px; }
-  .stat { display: grid; gap: 1px; align-content: start; min-width: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; margin-bottom: 28px; padding: 4px 0; }
+  .stat { display: grid; gap: 2px; align-content: start; min-width: 0; }
   .stat-label { color: var(--ink-2); font-size: 13px; }
-  .stat-value { font-size: 21px; font-weight: 700; line-height: 1.3; }
+  .stat-value { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
   .stat-sub { color: var(--muted); font-size: 12.5px; }
-  .stat-flag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; }
-  .stat-flag.critical { color: var(--critical); } .stat-flag.warning { color: var(--warning); }
 
   .chart-wrap { position: relative; transition: opacity .2s; }
   .chart-wrap.loading { opacity: .5; }
@@ -235,54 +156,36 @@
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
   th { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   tbody tr.clickable { cursor: pointer; }
   tbody tr.clickable:hover { background: var(--sheet-2); }
   tbody tr:last-child td { border-bottom: 0; }
   td.msg { min-width: 260px; max-width: 460px; }
   td.msg div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .status.bad { color: var(--critical); font-weight: 600; }
   .lower { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+  .empty-state { padding: 48px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .empty-state p { color: var(--ink-2); max-width: 46ch; }
+
+  /* Channel WA queue */
+  .ch-grid { display: grid; gap: 14px; }
+  .ch-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
+  .ch-card.no-img { grid-template-columns: minmax(0, 1fr); }
+  .ch-thumb { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet-2); }
+  .ch-body { display: grid; gap: 12px; min-width: 0; }
+  .ch-wa-box { background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; max-height: 220px; overflow-y: auto; }
+  .ch-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .signals { display: flex; flex-wrap: wrap; gap: 6px; }
+  .signal { font-size: 12.5px; padding: 2px 9px; border-radius: 6px; background: var(--sheet-2); border: 1px solid var(--rule); color: var(--ink-2); }
 
   /* Drawer */
   .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: var(--sheet); border-left: 1px solid var(--rule-strong); z-index: 20; display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(0,0,0,.14); transform: translateX(0); transition: transform .22s ease; }
   .drawer[hidden] { display: flex !important; transform: translateX(105%); visibility: hidden; }
   .drawer-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--rule); }
-  .drawer-body { overflow-y: auto; padding: 20px; display: grid; gap: 22px; align-content: start; }
+  .drawer-body { overflow-y: auto; padding: 20px; display: grid; gap: 18px; align-content: start; }
   .icon-btn { all: unset; cursor: pointer; margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--ink-2); }
   .icon-btn:hover { background: var(--sheet-2); color: var(--ink); }
   .icon-btn:focus-visible { outline: 2px solid var(--ink); }
-  .top-right .icon-btn { margin-left: 0; }
-  .timeline { list-style: none; margin: 0; padding: 0; display: grid; }
-  .timeline li { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; padding-bottom: 14px; position: relative; }
-  .timeline li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); background: var(--sheet); margin-top: 5px; }
-  .timeline li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 19px; bottom: 0; width: 2px; background: var(--rule); }
-  .timeline li.bad::before { border-color: var(--critical); }
-  .timeline li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
-  .trace { font-family: var(--mono); font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
-
-  /* WhatsApp-style bubbles (simulator + drawer) */
-  .bubble { padding: 9px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 86%; border: 1px solid var(--rule); line-height: 1.5; }
-  .bubble.you { background: var(--you); border-color: transparent; justify-self: end; border-bottom-right-radius: 3px; }
-  .bubble.bot { background: var(--bot); justify-self: start; border-bottom-left-radius: 3px; }
-  .bubble.wait { color: var(--muted); font-style: italic; }
-  .bubble-time { font-size: 11px; color: var(--muted); margin-top: 4px; text-align: right; }
-
-  /* ---------- Simulator ---------- */
-  .sim { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .phone { display: flex; flex-direction: column; height: min(680px, calc(100vh - 200px)); min-height: 440px; }
-  .thread { flex: 1; overflow-y: auto; padding: 18px; display: grid; gap: 10px; align-content: start; background: var(--sheet-2); }
-  .composer { border-top: 1px solid var(--rule); padding: 12px; display: grid; gap: 10px; }
-  .composer textarea { min-height: 72px; resize: vertical; }
-  .composer-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .composer-row label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
-  .examples { display: grid; padding-top: 4px; padding-bottom: 4px; }
-  .example { all: unset; cursor: pointer; padding: 10px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13.5px; }
-  .example:last-child { border-bottom: 0; }
-  .example:hover { color: var(--ink); }
-  .example:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .inspect { display: grid; gap: 18px; }
+  .top-right .icon-btn { margin-left: 0; border: 1px solid var(--rule-strong); border-radius: 6px; }
   dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
   dl.facts dt { color: var(--muted); }
   dl.facts dd { margin: 0; }
@@ -293,22 +196,18 @@
   .auth-box input[type="password"] { width: 100%; padding: 9px 11px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--sheet); }
 
   @media (max-width: 1000px) {
-    .desk, .sim, .lower { grid-template-columns: minmax(0, 1fr); }
-    .queue { max-height: 300px; }
+    .lower { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 720px) {
     .top { position: static; }
     .top-inner { padding: 8px 16px 0; gap: 4px 16px; }
-    #updated { display: none; }
-    nav { order: 3; width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    nav { order: 3; width: 100%; }
     nav a { padding: 10px 10px; }
     main { padding: 16px; }
-    .compare { grid-template-columns: minmax(0, 1fr); }
-    .compare > section + section { border-left: 0; border-top: 1px solid var(--rule); }
-    .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ch-card { grid-template-columns: minmax(0, 1fr); }
     .overview { grid-template-columns: minmax(0, 1fr); }
-    .overview .seg { grid-column: 1; grid-row: auto; justify-self: start; order: 1; margin-top: 12px; }
+    .overview .seg { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
     .status-line { font-size: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -326,13 +225,10 @@
     <nav aria-label="Views">
       <a href="#monitor" data-view="monitor">Monitor</a>
       <a href="#channel" data-view="channel">Channel WA <span class="count" id="channel-count" hidden></span></a>
-      <a href="#review" data-view="review">Review <span class="count" id="review-count" hidden></span></a>
-      <a href="#simulator" data-view="simulator">Simulator</a>
     </nav>
     <div class="top-right">
       <a href="/cek" class="small" style="font-weight:600; text-decoration:none" target="_blank" rel="noopener noreferrer">Public checker ↗</a>
       <span class="small muted" id="updated" aria-live="polite"></span>
-      <span class="mode" id="mode"></span>
       <button type="button" class="btn quiet small" id="signout" style="padding:4px 10px" hidden>Sign out</button>
       <button type="button" class="icon-btn" id="theme"></button>
     </div>
@@ -357,7 +253,7 @@
 
     <div class="panel">
       <div class="panel-head">
-        <h3>Messages checked, by verdict</h3>
+        <h3>Checks by verdict</h3>
         <div class="legend" id="legend"></div>
         <div class="seg" style="margin-left:auto" id="chart-mode">
           <button type="button" data-mode="chart">Chart</button>
@@ -373,13 +269,13 @@
     <div class="lower">
       <div class="panel">
         <div class="panel-head">
-          <h3>Recent messages</h3>
-          <div class="chips" id="msg-filters"></div>
+          <h3>Recent checks</h3>
+          <div class="chips" id="check-filters"></div>
         </div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Message</th><th>Verdict</th><th class="num">Similarity</th><th>Reply</th><th class="num">Received</th></tr></thead>
-            <tbody id="messages"></tbody>
+            <thead><tr><th>Claim</th><th>Verdict</th><th class="num">Tokens</th><th>Source</th><th class="num">Checked</th></tr></thead>
+            <tbody id="checks"></tbody>
           </table>
         </div>
       </div>
@@ -391,7 +287,7 @@
         <div class="panel-body" style="display:grid; gap:14px">
           <div>
             <div class="stat-value" id="fc-total">0</div>
-            <p class="muted small" id="fc-sub">fact-checks from TurnBackHoax.id, cekfakta.com and reviewers</p>
+            <p class="muted small" id="fc-sub">fact-checks from TurnBackHoax.id and cekfakta.com</p>
           </div>
           <p class="small" id="ingest-msg" aria-live="polite"></p>
           <div class="table-scroll">
@@ -410,7 +306,7 @@
     <div class="view-head">
       <div>
         <h2>Channel WA queue</h2>
-        <p>Findings that users opted to share from the Anti-Timpa website. Review the AI result, copy the formatted post, and publish it manually to your WhatsApp Channel.</p>
+        <p>Findings that visitors opted to share from the Anti-Timpa website. Review the result, copy the formatted post, and publish it manually to your WhatsApp Channel.</p>
       </div>
       <div class="small muted" id="vision-usage" style="margin-left:auto"></div>
     </div>
@@ -424,79 +320,18 @@
       <a class="btn quiet" href="/cek" target="_blank" rel="noopener noreferrer">Open public checker ↗</a>
     </div>
   </section>
-
-  <!-- ===== Review ===== -->
-  <section id="view-review" hidden>
-    <div class="view-head">
-      <div>
-        <h2>Review queue</h2>
-        <p>Messages the bot couldn't match to a fact-check. Your verdict is added to the fact-check database, so the next person who sends the same message gets an answer automatically.</p>
-      </div>
-    </div>
-    <div class="desk" id="desk">
-      <div class="panel queue" id="queue" role="listbox" aria-label="Messages waiting for review"></div>
-      <div id="case"></div>
-    </div>
-    <div class="panel empty-state" id="review-empty" hidden>
-      <h3>Nothing to review</h3>
-      <p>Messages land here when the bot can't find a fact-check and the text looks like a hoax, or when it finds only a partial match.</p>
-      <a class="btn quiet" href="#simulator">Send a test message</a>
-    </div>
-  </section>
-
-  <!-- ===== Simulator ===== -->
-  <section id="view-simulator" hidden>
-    <div class="view-head">
-      <div>
-        <h2>Simulator</h2>
-        <p>Chat with the bot as if you were on WhatsApp. Messages go through the same webhook, queue and classifier as real ones.</p>
-      </div>
-    </div>
-    <div class="panel empty-state" id="sim-off" hidden>
-      <h3>The simulator is off</h3>
-      <p>The bot is connected to real WhatsApp, so test messages are disabled. Set WA_MODE=fake in .env to use the simulator.</p>
-    </div>
-    <div class="sim" id="sim">
-      <div class="panel phone">
-        <div class="panel-head">
-          <h3>Send as</h3>
-          <div class="seg" id="persona"></div>
-        </div>
-        <div class="thread" id="thread" aria-live="polite"></div>
-        <form class="composer" id="composer" novalidate>
-          <label for="sim-text" class="small muted">Paste a message you want checked</label>
-          <textarea id="sim-text" placeholder="Contoh: Info dari grup sebelah..."></textarea>
-          <div class="field-error" id="sim-error"></div>
-          <div class="composer-row">
-            <label><input type="checkbox" id="sim-fwd"> Forwarded many times</label>
-            <span class="small muted">Ctrl+Enter to send</span>
-            <button class="btn" type="submit" style="margin-left:auto">Send</button>
-          </div>
-        </form>
-      </div>
-      <div class="inspect">
-        <div class="panel">
-          <div class="panel-head"><h3>Last check</h3></div>
-          <div class="panel-body" id="inspect"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h3>Examples</h3></div>
-          <div class="panel-body examples" id="examples"></div>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <aside class="drawer" id="drawer" hidden aria-labelledby="drawer-title" role="dialog">
   <div class="drawer-head">
-    <h3 id="drawer-title">Message details</h3>
+    <h3 id="drawer-title">Check details</h3>
     <button class="icon-btn" id="drawer-close" aria-label="Close details">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="drawer-body" id="drawer-body"></div>
 </aside>
+
 <div class="auth-gate" id="auth-gate" hidden>
   <form class="panel auth-box" id="auth-form" novalidate>
     <div class="brand">
@@ -524,10 +359,11 @@ let TOKEN = (() => {
   }
   try { return sessionStorage.getItem("antihoax.admin_token") || ""; } catch { return ""; }
 })();
+
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d) { try { return localStorage.getItem("antihoax." + k) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("antihoax." + k, v); } catch { /* storage unavailable */ } },
+  set(k, v) { try { localStorage.setItem("antihoax." + k, v); } catch {} },
 };
 
 const VERDICTS = {
@@ -540,30 +376,14 @@ const VERDICTS = {
   BENAR: { name: "Benar", cls: "v-benar" },
   BELUM_TERVERIFIKASI: { name: "Belum terverifikasi", cls: "v-belum" },
 };
-const DECISIONS = ["HOAKS", "MENYESATKAN", "PENIPUAN", "BENAR", "BELUM_TERVERIFIKASI"];
-const PERSONAS = [
-  { name: "Ibu Sari", number: "6281200000001" },
-  { name: "Pak Budi", number: "6281200000002" },
-  { name: "Rina", number: "6281200000003" },
-];
-const EXAMPLES = [
-  "Daun kenikir terbukti bisa menyembuhkan kanker, dokter tidak mau kasih tau. SEBARKAN!!",
-  "Pemerintah bagi-bagi HP dan rekening baru gratis, daftar sekarang di link ini",
-  "Besok semua sekolah di Bandung diliburkan karena ada demo besar, info dari grup sebelah. Segera teruskan!",
-  "Rapat warga RT 05 diadakan hari Minggu jam 7 malam di balai warga.",
-];
 
 const state = {
   view: "monitor",
-  meta: { mode: "fake", match_weak: 0.3, match_strong: 0.45 },
+  meta: {},
   range: store.get("range", "24h"),
   chartMode: store.get("chartMode", "chart"),
-  msgFilter: "all",
+  checkFilter: "all",
   channelFilter: "pending",
-  channelPendingCount: 0,
-  queue: [],
-  selected: null,
-  persona: Number(store.get("persona", "0")) || 0,
   series: null,
 };
 
@@ -598,7 +418,7 @@ function append(el, kids) {
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Admin-Token": TOKEN } });
   if (!r.ok) {
-    const err = new Error(r.status === 401 ? "Admin token missing or wrong. Open the console as /dashboard?token=..." : `Request failed (${r.status})`);
+    const err = new Error(r.status === 401 ? "Admin password required." : `Request failed (${r.status})`);
     err.status = r.status;
     throw err;
   }
@@ -623,16 +443,16 @@ function authImg(url, cls, alt) {
   return link;
 }
 function verdictTag(label) {
-  const v = VERDICTS[label] || { name: "Processing", cls: "v-belum" };
+  const v = VERDICTS[label] || { name: label || "–", cls: "v-belum" };
   return h("span", { class: `verdict ${v.cls}` }, v.name);
 }
 function ago(t) {
   if (!t) return "";
-  const s = Math.max(0, Date.now() / 1000 - t);
-  if (s < 45) return "just now";
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
-  return `${Math.round(s / 86400)}d ago`;
+  const sec = Math.max(0, Date.now() / 1000 - t);
+  if (sec < 45) return "just now";
+  if (sec < 3600) return `${Math.round(sec / 60)}m ago`;
+  if (sec < 86400) return `${Math.round(sec / 3600)}h ago`;
+  return `${Math.round(sec / 86400)}d ago`;
 }
 const pct = x => `${Math.round((x || 0) * 100)}%`;
 const fmtN = n => n >= 10000 ? `${(n / 1000).toFixed(0)}K` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
@@ -647,51 +467,7 @@ function toast(text) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
 }
-// Render WhatsApp formatting (*bold*, _italic_, links) without innerHTML.
-function waText(text) {
-  const frag = document.createDocumentFragment();
-  const re = /(https?:\/\/[^\s]+)|\*([^*\n]+)\*|_([^_\n]+)_/g;
-  let last = 0, m;
-  text = text || "";
-  while ((m = re.exec(text))) {
-    if (m.index > last) frag.append(text.slice(last, m.index));
-    if (m[1]) frag.append(h("a", { href: m[1], target: "_blank", rel: "noopener noreferrer" }, m[1]));
-    else if (m[2]) frag.append(h("strong", null, m[2]));
-    else frag.append(h("em", null, m[3]));
-    last = re.lastIndex;
-  }
-  frag.append(text.slice(last));
-  return frag;
-}
-// Same-claim check result in words. `same`/`opposite` are null when no check ran.
-function claimText(same, opposite) {
-  if (same == null) return "not checked";
-  if (same >= (state.meta.claim_same_min ?? 0.7)) return `same claim (${pct(same)} sure)`;
-  if (opposite >= 0.9) return `says the opposite (${pct(opposite)} sure)`;
-  return `different claim (same ${pct(same)}, opposite ${pct(opposite)})`;
-}
-function meter(score) {
-  const m = state.meta;
-  // With the claim check on, similarity only decides which fact-checks get checked
-  // (gray line) and what goes to review if the claim isn't confirmed (dark line).
-  const [low, high] = m.claim_check ? [m.claim_floor, m.match_weak] : [m.match_weak, m.match_strong];
-  const status = m.claim_check
-    ? (score >= high ? "Similar" : score >= low ? "Somewhat similar" : "Not similar")
-    : (score >= high ? "Bot answers on its own" : score >= low ? "Possible match" : "No match");
-  const legend = m.claim_check
-    ? `Gray line ${Math.round(low * 100)}%: the bot checks whether it is the same claim. Dark line ${Math.round(high * 100)}%: sent to review when the claim isn't confirmed.`
-    : `Gray line ${Math.round(low * 100)}%: suggested as a possible match. Dark line ${Math.round(high * 100)}%: the bot replies with the fact-check's verdict.`;
-  const value = Math.round((score || 0) * 100);
-  return h("div", { class: "meter" },
-    h("div", { class: "meter-row" },
-      h("span", { class: "meter-value" }, `${value}%`),
-      h("span", { class: "muted small" }, status)),
-    h("div", { class: "meter-track", role: "meter", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": value, "aria-label": "Similarity to the closest fact-check" },
-      h("div", { class: "meter-fill", style: `width:${Math.min(100, value)}%` }),
-      h("div", { class: "meter-mark weak", style: `left:${low * 100}%` }),
-      h("div", { class: "meter-mark", style: `left:${high * 100}%` })),
-    h("p", { class: "muted small" }, legend));
-}
+
 const ICONS = {
   critical: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   warning: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -701,13 +477,11 @@ const ICONS = {
 };
 function icon(kind) {
   const t = document.createElement("template");
-  t.innerHTML = ICONS[kind];  // static markup only, never data
+  t.innerHTML = ICONS[kind];
   return t.content.firstChild;
 }
 
 // ---------- theme ----------
-// System follows the OS setting; Light and Dark override it. The CSS already
-// keys both themes on :root[data-theme], so this only sets that attribute.
 const THEMES = { system: "System theme", light: "Light theme", dark: "Dark theme" };
 function applyTheme(t) {
   if (t === "system") delete document.documentElement.dataset.theme;
@@ -731,10 +505,10 @@ applyTheme(["light", "dark"].includes(store.get("theme")) ? store.get("theme") :
 // ---------- routing ----------
 function showView() {
   const v = location.hash.slice(1);
-  const next = ["monitor", "channel", "review", "simulator"].includes(v) ? v : "monitor";
+  const next = ["monitor", "channel"].includes(v) ? v : "monitor";
   if (next !== state.view) window.scrollTo(0, 0);
   state.view = next;
-  for (const id of ["monitor", "channel", "review", "simulator"]) $(`#view-${id}`).hidden = id !== state.view;
+  for (const id of ["monitor", "channel"]) $(`#view-${id}`).hidden = id !== state.view;
   document.querySelectorAll("nav a").forEach(a => {
     if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -760,17 +534,18 @@ $("#chart-mode").addEventListener("click", e => {
   if (state.series) renderChart(state.series);
 });
 
-const MSG_FILTERS = [
-  ["all", "All"], ["TIMPAAN", "Timpaan"], ["FORGE", "Forge"], ["review", "Needs review"], ["problems", "Problems"],
-  ["HOAKS", "Hoaks"], ["PENIPUAN", "Penipuan"], ["MENYESATKAN", "Menyesatkan"], ["BELUM_TERVERIFIKASI", "Belum terverifikasi"],
+const CHECK_FILTERS = [
+  ["all", "All"], ["TIMPAAN", "Timpaan"], ["FORGE", "Forge"], ["HOAKS", "Hoaks"],
+  ["PENIPUAN", "Penipuan"], ["MENYESATKAN", "Menyesatkan"], ["BENAR", "Benar"],
+  ["BELUM_TERVERIFIKASI", "Belum terverifikasi"], ["pending", "Pending WA"],
 ];
-$("#msg-filters").append(...MSG_FILTERS.map(([key, name]) =>
-  h("button", { type: "button", class: "chip", "data-filter": key, "aria-pressed": String(key === state.msgFilter) }, name)));
-$("#msg-filters").addEventListener("click", e => {
+$("#check-filters").append(...CHECK_FILTERS.map(([key, name]) =>
+  h("button", { type: "button", class: "chip", "data-filter": key, "aria-pressed": String(key === state.checkFilter) }, name)));
+$("#check-filters").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  state.msgFilter = b.dataset.filter;
-  $("#msg-filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  loadMessages();
+  state.checkFilter = b.dataset.filter;
+  $("#check-filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  loadChecks();
 });
 
 async function loadMonitor() {
@@ -778,7 +553,6 @@ async function loadMonitor() {
   $("#chart-wrap").classList.remove("loading");
   renderAlerts(d.alerts);
   renderStats(d.metrics);
-  // Only redraw when the data changed, so the 3s refresh doesn't close an open tooltip
   const seriesKey = JSON.stringify(d.series);
   if (seriesKey !== state.seriesKey) {
     state.seriesKey = seriesKey;
@@ -786,7 +560,7 @@ async function loadMonitor() {
     renderChart(d.series);
   }
   renderSources(d);
-  await loadMessages();
+  await loadChecks();
 }
 
 function renderAlerts(alerts) {
@@ -796,73 +570,51 @@ function renderAlerts(alerts) {
       h("div", null, h("strong", null, a.title), h("p", null, a.detail)))));
 }
 
-function stat(label, value, sub, flag) {
+function stat(label, value, sub) {
   return h("div", { class: "stat" },
     h("span", { class: "stat-label" }, label),
     h("span", { class: "stat-value" }, value),
-    flag ? h("span", { class: `stat-flag ${flag.level}` }, icon(flag.level), flag.text) : h("span", { class: "stat-sub" }, sub));
+    h("span", { class: "stat-sub" }, sub));
 }
+
+const RANGE_WORDS = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "the last 7 days" };
 function renderStats(m) {
   const total = m.verdicts_total;
   const unverified = m.verdicts_by_label.BELUM_TERVERIFIKASI || 0;
   const matched = total - unverified;
-  const failed = (m.jobs.failed || 0) + (m.outbox.failed || 0);
-  const waiting = m.jobs.pending || 0;
-  const fbTotal = m.feedback_up + m.feedback_down;
-  const age = m.queue_oldest_pending_s;
-  const webNote = m.web_checks ? `${fmtN(m.web_checks)} from web` : "in this period";
   const tokSub = m.vision_tokens_total
     ? `${fmtN(m.vision_tokens_total)} tokens (~$${m.vision_cost_total_usd.toFixed(4)})`
-    : (m.vision_calls_total ? `${m.vision_calls_total} calls (older checks)` : "no vision calls yet");
+    : (m.vision_calls_total ? `${m.vision_calls_total} calls` : "no vision calls yet");
   $("#stats").replaceChildren(
-    stat("Checks received", fmtN(m.messages), webNote),
+    stat("Checks received", fmtN(m.checks), RANGE_WORDS[state.range] || "in this period"),
     stat("Detected / matched", fmtN(matched), total ? `${pct(matched / total)} of checks` : "no checks yet"),
     stat("Unverified", pct(m.unverified_rate), `${fmtN(unverified)} unverified`),
-    stat("Response time (p95)", fmtMs(m.end_to_end_ms_p95), `median ${fmtMs(m.end_to_end_ms_p50)}`),
-    stat("Channel WA queue", fmtN(m.channel_queue_pending || 0), m.channel_queue_pending ? "ready to publish" : "nothing pending"),
-    stat("Failed", fmtN(failed), "nothing failed",
-      failed ? { level: "critical", text: "see Problems below" } : null),
-    stat("Waiting for review", fmtN(m.review_queue_open), m.review_queue_open ? "most-forwarded first" : "queue is empty",
-      m.review_queue_open >= 10 ? { level: "warning", text: "backlog growing" } : null),
-    stat("Vision API calls", fmtN(m.vision_calls_total || 0), tokSub),
+    stat("Response time (p95)", fmtMs(m.processing_ms_p95), `median ${fmtMs(m.processing_ms_p50)}`),
+    stat("Channel WA pending", fmtN(m.channel_queue_pending), m.channel_queue_pending ? "ready to copy & post" : "queue is empty"),
+    stat("Cache hit rate", pct(m.cache_hit_rate), "repeat screenshots cost $0"),
+    stat("Vision API calls", fmtN(m.vision_calls_total), tokSub),
+    stat("Fact-checks loaded", fmtN(m.fact_checks_total), "TurnBackHoax + CekFakta"),
   );
-  renderStatus(m, { total, matched, failed, age });
-}
 
-// One sentence on what needs doing, most urgent first, with the button that does it.
-const RANGE_WORDS = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "the last 7 days" };
-function renderStatus(m, { total, matched, failed, age }) {
   const range = RANGE_WORDS[state.range] || "this period";
   const many = (n, one, other) => `${fmtN(n)} ${n === 1 ? one : other}`;
-  let line, action = null, critical = false;
-  if (failed) {
-    line = `${many(failed, "message", "messages")} didn't get a reply.`;
-    critical = true;
-    action = ["Show the failed messages", () => {
-      $('#msg-filters [data-filter="problems"]').click();
-      $("#messages").closest(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
-    }];
-  } else if (age >= 60) {
-    line = "Replies are falling behind.";
-    critical = true;
-  } else if (m.review_queue_open) {
-    line = `${many(m.review_queue_open, "message is", "messages are")} waiting for a reviewer.`;
-    action = ["Open the review queue", () => { location.hash = "#review"; }];
-  } else if (!m.messages) {
-    line = `No messages in ${range}.`;
-    if (state.meta.mode === "fake") action = ["Send a test message", () => { location.hash = "#simulator"; }];
+  let line, action = null;
+  if (m.channel_queue_pending) {
+    line = `${many(m.channel_queue_pending, "finding is", "findings are")} waiting for Channel WA.`;
+    action = ["Open Channel WA queue", () => { location.hash = "#channel"; }];
+  } else if (!m.checks) {
+    line = `No checks in ${range}.`;
+    action = ["Open public checker", () => { window.open("/cek", "_blank", "noopener"); }];
   } else {
-    line = `Every message in ${range} got a reply.`;
+    line = `${many(m.checks, "check", "checks")} completed in ${range}.`;
   }
-  const el = $("#status-line");
-  el.textContent = line;
-  el.classList.toggle("critical", critical);
+  $("#status-line").textContent = line;
   const btn = $("#status-action");
   btn.hidden = !action;
   if (action) { btn.textContent = action[0]; btn.onclick = action[1]; }
-  $("#status-sub").textContent = m.messages
-    ? `${many(m.messages, "message", "messages")} in ${range}. ${total ? `${pct(matched / total)} matched a published fact-check, ` : ""}median reply ${fmtMs(m.end_to_end_ms_p50)}.`
-    : `${fmtN(m.fact_checks_total)} fact-checks are loaded, so the bot is ready to answer.`;
+  $("#status-sub").textContent = m.checks
+    ? `${pct(matched / total)} detected or matched a fact-check · median ${fmtMs(m.processing_ms_p50)} · ${fmtN(m.fact_checks_total)} fact-checks loaded.`
+    : `${fmtN(m.fact_checks_total)} fact-checks loaded and Vision AI ${state.meta.vision_configured ? `ready (${state.meta.vision_model})` : "not configured"}.`;
 }
 
 function niceStep(max) {
@@ -893,8 +645,8 @@ function renderChart(series) {
   const max = Math.max(0, ...colTotals);
   if (!max) {
     host.replaceChildren(h("div", { class: "empty-state" },
-      h("p", null, "No messages checked in this period."),
-      h("a", { class: "btn quiet", href: "#simulator" }, "Send a test message")));
+      h("p", null, "No checks in this period."),
+      h("a", { class: "btn quiet", href: "/cek", target: "_blank", rel: "noopener noreferrer" }, "Open public checker ↗")));
     return;
   }
   if (state.chartMode === "table") {
@@ -917,7 +669,7 @@ function renderChart(series) {
   const band = plotW / buckets.length;
   const bw = Math.min(24, Math.max(3, band * 0.62));
   const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
-    "aria-label": `Stacked columns of messages per period by verdict. Highest period: ${max} messages. Use the Table view for exact values.` });
+    "aria-label": `Stacked columns of checks per period by verdict. Highest period: ${max} checks.` });
 
   for (let v = 0; v <= top; v += step) {
     svg.append(s("line", { x1: padL, x2: W - padR, y1: y(v), y2: y(v), class: v === 0 ? "axis" : "grid" }));
@@ -937,18 +689,18 @@ function renderChart(series) {
     let acc = 0;
     segs.forEach((l, k) => {
       const yTop = y(acc + b[l]);
-      const yBot = y(acc) - (k > 0 ? 2 : 0);   // 2px surface gap between stacked segments
+      const yBot = y(acc) - (k > 0 ? 2 : 0);
       acc += b[l];
       const hgt = yBot - yTop;
       if (hgt <= 0) return;
-      const r = k === segs.length - 1 ? Math.min(4, hgt, bw / 2) : 0;   // rounded data-end, square at baseline
+      const r = k === segs.length - 1 ? Math.min(4, hgt, bw / 2) : 0;
       const d = `M${x},${yBot}V${yTop + r}${r ? `Q${x},${yTop} ${x + r},${yTop}` : ""}H${x + bw - r}${r ? `Q${x + bw},${yTop} ${x + bw},${yTop + r}` : ""}V${yBot}Z`;
       g.append(s("path", { d, class: `bar ${VERDICTS[l].cls}` }));
     });
     svg.append(g);
     cols.push(g);
     const hit = s("rect", { x: padL + i * band, y: padT, width: band, height: plotH, class: "hit", tabindex: colTotals[i] ? 0 : -1,
-      "aria-label": `${bucketRange(b.t, series.bucket_s)}: ${colTotals[i]} messages` });
+      "aria-label": `${bucketRange(b.t, series.bucket_s)}: ${colTotals[i]} checks` });
     const show = () => {
       cols.forEach((c, j) => c.classList.toggle("dim", j !== i));
       showTip(b, colTotals[i], series, padL + i * band + band / 2, W);
@@ -975,76 +727,37 @@ function showTip(b, total, series, cx, W) {
 }
 function hideTip() { $("#tip").hidden = true; }
 
-function replyStatus(m) {
-  if (m.source_kind === "web") return h("span", { class: "status" }, `Web · ${m.msg_type}`);
-  if (m.job_status === "failed") return h("span", { class: "status bad" }, icon("critical"), "Processing failed");
-  if (m.outbox_status === "failed") return h("span", { class: "status bad" }, icon("critical"), "Not sent");
-  if (m.outbox_status === "sent") return h("span", { class: "status" }, m.delivery_status ? m.delivery_status[0].toUpperCase() + m.delivery_status.slice(1) : "Sent");
-  if (m.outbox_status === "pending") return h("span", { class: "status muted" }, "Sending");
-  return h("span", { class: "status muted" }, "Processing");
-}
-async function loadMessages() {
-  const rows = await api(`/api/messages?filter=${encodeURIComponent(state.msgFilter)}&limit=50`);
-  // Skip redraw when nothing changed, so keyboard focus on a row survives the refresh
-  const key = state.msgFilter + JSON.stringify(rows.map(r => [r.source_kind, r.id, r.label, r.outbox_status, r.delivery_status, r.job_status]));
-  if (key === loadMessages.key) return;
-  loadMessages.key = key;
-  const body = $("#messages");
+async function loadChecks() {
+  const rows = await api(`/api/checks?filter=${encodeURIComponent(state.checkFilter)}&limit=50`);
+  const key = state.checkFilter + JSON.stringify(rows.map(r => [r.id, r.label, r.publish_status, r.total_tokens]));
+  if (key === loadChecks.key) return;
+  loadChecks.key = key;
+  const body = $("#checks");
   if (!rows.length) {
     body.replaceChildren(h("tr", null, h("td", { colspan: 5, class: "muted" },
-      state.msgFilter === "all" ? "No checks yet. Upload an image on /cek or send one from the Simulator." : "No messages match this filter.")));
+      state.checkFilter === "all" ? "No checks yet. Upload an image or paste text on /cek." : "No checks match this filter.")));
     return;
   }
   body.replaceChildren(...rows.map(m => {
     const tr = h("tr", { class: "clickable", tabindex: 0, "aria-label": `Open details: ${(m.text || "").slice(0, 60)}` },
-      h("td", { class: "msg" }, h("div", null, m.text || `(${m.msg_type})`)),
-      h("td", null, m.label ? verdictTag(m.label) : h("span", { class: "muted" }, "–"),
-        m.cached ? h("div", { class: "muted small" }, "cached") : null),
-      h("td", { class: "num" }, m.match_score != null ? pct(m.match_score) : "–"),
-      h("td", null, replyStatus(m)),
-      h("td", { class: "num muted" }, ago(m.received_at)));
-    const open = () => m.source_kind === "web" ? openWebDrawer(m.id) : openDrawer(m.id);
+      h("td", { class: "msg" }, h("div", null, m.text)),
+      h("td", null, verdictTag(m.label), m.cached ? h("div", { class: "muted small" }, "cached") : null),
+      h("td", { class: "num" }, m.total_tokens ? fmtN(m.total_tokens) : "–"),
+      h("td", null, m.input_kind === "image" ? "Image" : "Text",
+        m.publish_status !== "none" ? h("div", { class: "muted small" }, `WA: ${m.publish_status}`) : null),
+      h("td", { class: "num muted" }, ago(m.created_at)));
+    const open = () => openWebDrawer(m.id);
     tr.addEventListener("click", open);
     tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     return tr;
   }));
 }
 
-async function openWebDrawer(id) {
-  drawerReturn = document.activeElement;
-  const w = await api(`/api/web-checks/${id}`);
-  const signals = Array.isArray(w.visual_signals) ? w.visual_signals : [];
-  const body = $("#drawer-body");
-  body.replaceChildren();
-  append(body, [
-    h("div", { style: "display:flex; gap:10px; align-items:center; flex-wrap:wrap" },
-      verdictTag(w.verdict_label),
-      w.claimed_outlet ? h("span", { class: "signal" }, `Outlet: ${w.claimed_outlet}`) : null,
-      w.cached ? h("span", { class: "signal" }, "Cached") : null),
-    w.image_url ? authImg(w.image_url, "ch-thumb", "Uploaded screenshot") : null,
-    w.extracted_claim ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Extracted claim"),
-      h("p", null, `"${w.extracted_claim}"`)) : null,
-    h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Summary"),
-      h("p", { style: "color:var(--ink-2)" }, w.summary_id)),
-    signals.length ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Signals"),
-      h("div", { class: "signals", style: "margin-top:0" }, signals.map(s => h("span", { class: "signal" }, s)))) : null,
-    h("dl", { class: "facts" },
-      h("dt", null, "Model"), h("dd", null, w.vision_model || "local only"),
-      h("dt", null, "Tokens"), h("dd", null, w.total_tokens ? `${w.total_tokens.toLocaleString()} (in ${w.prompt_tokens || 0} / out ${w.completion_tokens || 0})` : "not recorded"),
-      h("dt", null, "Est. cost"), h("dd", null, w.cost_usd != null ? `$${w.cost_usd.toFixed(5)}` : "–"),
-      h("dt", null, "Time"), h("dd", null, fmtMs(w.processing_ms)),
-      h("dt", null, "Channel WA"), h("dd", null, w.publish_status)),
-    w.fc_url ? h("p", null, h("a", { href: w.fc_url, target: "_blank", rel: "noopener noreferrer" }, `Fact-check: ${w.fc_title}`)) : null,
-  ]);
-  $("#drawer").hidden = false;
-  $("#drawer-close").focus();
-}
-
 function renderSources(d) {
   $("#fc-total").textContent = fmtN(d.metrics.fact_checks_total);
   $("#fc-sub").textContent = d.last_ingest_ok_at
-    ? `fact-checks from TurnBackHoax.id, cekfakta.com and reviewers. Last updated ${ago(d.last_ingest_ok_at)}.`
-    : "fact-checks from TurnBackHoax.id, cekfakta.com and reviewers. Not updated yet.";
+    ? `fact-checks from TurnBackHoax.id and cekfakta.com. Last updated ${ago(d.last_ingest_ok_at)}.`
+    : "fact-checks from TurnBackHoax.id and cekfakta.com. Not updated yet.";
   $("#ingests").replaceChildren(...(d.ingest_runs.length ? d.ingest_runs.map(r => h("tr", null,
     h("td", null, `${r.source}, ${ago(r.started_at)}`, r.error ? h("div", { class: "field-error" }, r.error) : null),
     h("td", { class: "num" }, r.fetched ?? "–"),
@@ -1064,45 +777,31 @@ $("#ingest").addEventListener("click", async () => {
 
 // ---------- drawer ----------
 let drawerReturn = null;
-async function openDrawer(id) {
+async function openWebDrawer(id) {
   drawerReturn = document.activeElement;
-  const m = await api(`/api/messages/${id}`);
-  const t0 = m.received_at;
-  const since = t => t ? `+${fmtMs((t - t0) * 1000)}` : "";
-  const steps = [
-    ["Received from WhatsApp", m.received_at, false],
-    ["Picked up by worker", m.job_started_at, false],
-    [m.label ? `Verdict: ${VERDICTS[m.label]?.name || m.label}` : "No verdict", m.verdict_at, !m.label && m.job_status === "failed"],
-    [m.outbox_status === "failed" ? "Reply could not be sent" : m.sent_at ? "Reply sent" : "Reply not sent yet", m.sent_at, m.outbox_status === "failed"],
-  ];
-  if (m.delivery_status) steps.push([`WhatsApp reports: ${m.delivery_status}`, null, m.delivery_status === "failed"]);
-  const reasons = JSON.parse(m.risk_reasons || "[]");
-  const errors = [m.last_error, m.send_error].filter(Boolean);
+  const w = await api(`/api/web-checks/${id}`);
+  const signals = Array.isArray(w.visual_signals) ? w.visual_signals : [];
   const body = $("#drawer-body");
   body.replaceChildren();
-  append(body, [   // append() skips null sections; replaceChildren would print "null"
-    h("div", { style: "display:grid; gap:10px" },
-      h("div", { style: "display:flex; gap:12px; align-items:center; flex-wrap:wrap" },
-        m.label ? verdictTag(m.label) : null,
-        m.cached ? h("span", { class: "signal" }, "Answered from cache") : null,
-        m.frequently_forwarded ? h("span", { class: "signal" }, "Forwarded many times") : null),
-      h("div", { class: "bubble you", style: "max-width:100%" }, m.text || `(${m.msg_type} message)`)),
-    m.reply ? h("div", { style: "display:grid; gap:8px" }, h("h3", null, "Bot reply"),
-      h("div", { class: "bubble bot", style: "max-width:100%" }, waText(m.reply))) : null,
-    m.label ? h("dl", { class: "facts" },
-      h("dt", null, "Similarity"), h("dd", null, m.match_score != null ? pct(m.match_score) : "–"),
-      h("dt", null, "Claim check"), h("dd", null, claimText(m.same_claim, m.opposite_claim)),
-      h("dt", null, "Hoax signals"), h("dd", null, reasons.length ? reasons.join(", ") : "none"),
-      h("dt", null, "Matched"), h("dd", null, m.fc_url ? h("a", { href: m.fc_url, target: "_blank", rel: "noopener noreferrer" }, m.fc_title) : "no fact-check"),
-      h("dt", null, "Rated"), h("dd", null, m.feedback.length ? m.feedback.map(f => f.value > 0 ? "helpful" : "wrong").join(", ") : "not rated")) : null,
-    h("div", { style: "display:grid; gap:10px" }, h("h3", null, "Timeline"),
-      h("ol", { class: "timeline" }, steps.map(([name, t, bad]) =>
-        h("li", { class: bad ? "bad" : null }, h("span", null, name), h("span", null, t === t0 ? "0 ms" : since(t)))))),
-    errors.length ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Errors"),
-      ...errors.map(e => h("p", { class: "trace", style: "color:var(--critical)" }, e))) : null,
-    h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Trace ID"),
-      h("p", { class: "trace" }, m.wa_message_id),
-      h("p", { class: "muted small" }, "Search the server logs for this ID to see every step.")),
+  append(body, [
+    h("div", { style: "display:flex; gap:10px; align-items:center; flex-wrap:wrap" },
+      verdictTag(w.verdict_label),
+      w.claimed_outlet ? h("span", { class: "signal" }, `Outlet: ${w.claimed_outlet}`) : null,
+      w.cached ? h("span", { class: "signal" }, "Cached") : null),
+    w.image_url ? authImg(w.image_url, "ch-thumb", "Uploaded screenshot") : null,
+    w.extracted_claim ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Extracted claim"),
+      h("p", null, `"${w.extracted_claim}"`)) : null,
+    h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Summary"),
+      h("p", { style: "color:var(--ink-2)" }, w.summary_id)),
+    signals.length ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Signals"),
+      h("div", { class: "signals" }, signals.map(s => h("span", { class: "signal" }, s)))) : null,
+    h("dl", { class: "facts" },
+      h("dt", null, "Model"), h("dd", null, w.vision_model || "local only"),
+      h("dt", null, "Tokens"), h("dd", null, w.total_tokens ? `${w.total_tokens.toLocaleString()} (in ${w.prompt_tokens || 0} / out ${w.completion_tokens || 0})` : "–"),
+      h("dt", null, "Est. cost"), h("dd", null, w.cost_usd != null ? `$${w.cost_usd.toFixed(5)}` : "–"),
+      h("dt", null, "Time"), h("dd", null, fmtMs(w.processing_ms)),
+      h("dt", null, "Channel WA"), h("dd", null, w.publish_status)),
+    w.fc_url ? h("p", null, h("a", { href: w.fc_url, target: "_blank", rel: "noopener noreferrer" }, `Fact-check: ${w.fc_title}`)) : null,
   ]);
   $("#drawer").hidden = false;
   $("#drawer-close").focus();
@@ -1113,208 +812,7 @@ function closeDrawer() {
   if (drawerReturn && document.contains(drawerReturn)) drawerReturn.focus();
 }
 $("#drawer-close").addEventListener("click", closeDrawer);
-
-// ---------- review ----------
-async function loadReview() {
-  state.queue = await api("/api/review-queue");
-  renderReviewCount();
-  if (state.view !== "review") return;
-  const empty = !state.queue.length;
-  $("#desk").hidden = empty;
-  $("#review-empty").hidden = !empty;
-  if (empty) { state.selected = null; return; }
-  if (!state.queue.some(q => q.id === state.selected)) select(state.queue[0].id, false);
-  else if (!$("#case").childElementCount) select(state.selected, false);
-  else renderQueue();
-}
-function renderReviewCount() {
-  const c = $("#review-count");
-  c.hidden = !state.queue.length;
-  c.textContent = state.queue.length;
-}
-function renderQueue() {
-  const hadFocus = document.activeElement?.closest?.("#queue");
-  $("#queue").replaceChildren(...state.queue.map(q => {
-    const btn = h("button", { type: "button", class: "q-item", role: "option", "aria-selected": String(q.id === state.selected), "data-id": q.id,
-      "aria-label": `${q.senders} ${q.senders === 1 ? "person" : "people"} sent: ${(q.text || "").slice(0, 80)}` },
-      h("span", { class: "q-spread", "aria-hidden": "true" }, h("b", null, q.senders), h("small", null, q.senders === 1 ? "person" : "people")),
-      h("span", { class: "q-main" },
-        h("span", { class: "q-text" }, q.text),
-        h("span", { class: "q-meta" },
-          q.risk_score > 0 ? h("span", null, `Hoax signals ${pct(q.risk_score)}`) : h("span", null, "No hoax signals"),
-          h("span", null, ago(q.created_at)))));
-    btn.addEventListener("click", () => select(q.id, true));
-    return btn;
-  }));
-  if (hadFocus) $(`#queue [data-id="${state.selected}"]`)?.focus();
-}
-function select(id, focusList) {
-  state.selected = id;
-  renderQueue();
-  renderCase(state.queue.find(q => q.id === id));
-  if (focusList) $(`#queue [data-id="${id}"]`)?.focus();
-}
-function renderCase(q) {
-  const reasons = JSON.parse(q.risk_reasons || "[]");
-  const hasCand = !!q.cand_id;
-  const candUsable = hasCand && DECISIONS.includes(q.cand_label) && q.match_score >= state.meta.match_weak;
-  const form = h("form", { class: "decide", novalidate: true },
-    h("div", { style: "display:flex; gap:12px; align-items:center; flex-wrap:wrap" },
-      h("h3", null, "Your verdict"),
-      candUsable ? h("button", { type: "button", class: "btn quiet", id: "use-cand", style: "margin-left:auto" },
-        `Same claim as the fact-check`, h("kbd", null, "F")) : null),
-    h("div", { class: "stamps", role: "radiogroup", "aria-label": "Verdict" },
-      DECISIONS.map((d, i) => h("div", { class: `stamp ${VERDICTS[d].cls}` },
-        h("input", { type: "radio", name: "verdict", id: `d-${d}`, value: d }),
-        h("label", { for: `d-${d}` },
-          h("span", { class: `verdict ${VERDICTS[d].cls}` }, d === "BELUM_TERVERIFIKASI" ? "Can't verify" : VERDICTS[d].name),
-          h("kbd", null, String(i + 1)))))),
-    h("div", { class: "decide-row" },
-      h("div", { class: "grow" },
-        h("input", { type: "url", id: "src-url", placeholder: "Source link, e.g. https://turnbackhoax.id/articles/...", "aria-label": "Source link" }),
-        h("div", { class: "field-error", id: "decide-error" })),
-      h("button", { type: "submit", class: "btn" }, "Save verdict")),
-    h("div", { class: "hint" },
-      h("span", null, h("kbd", null, "J"), " ", h("kbd", null, "K"), " next and previous"),
-      h("span", null, h("kbd", null, "1"), "–", h("kbd", null, "5"), " choose verdict"),
-      h("span", null, h("kbd", null, "Enter"), " save")));
-
-  const caseEl = h("div", { class: "case" },
-    h("div", { class: "panel compare" },
-      h("section", null,
-        h("div", { class: "side-label" }, "Message",
-          q.frequently_forwarded ? h("span", { class: "signal" }, "Forwarded many times") : null),
-        h("p", { class: "claim" }, q.text),
-        reasons.length ? h("div", { class: "signals" }, reasons.map(r => h("span", { class: "signal" }, r))) : null,
-        h("p", { class: "muted small", style: "margin-top:14px" },
-          q.senders > 1 ? `Sent by ${q.senders} people, first ${ago(q.first_seen)}.` : `Received ${ago(q.created_at)}.`)),
-      h("section", null,
-        h("div", { class: "side-label" }, "Closest fact-check"),
-        hasCand ? [
-          verdictTag(q.cand_label),
-          h("p", { class: "fc-title" }, q.cand_title),
-          h("p", { class: "fc-body" }, q.cand_body || ""),
-          h("p", { style: "margin:10px 0 16px" }, h("a", { href: q.cand_url, target: "_blank", rel: "noopener noreferrer" }, "Read the full fact-check")),
-          meter(q.match_score),
-          h("p", { class: "small", style: "margin-top:10px" }, h("strong", null, "Claim check: "),
-            claimText(q.same_claim, q.opposite_claim)),
-        ] : h("p", { class: "muted" }, "No similar fact-check found. Search TurnBackHoax.id or CekFakta.com, then paste the link below."))),
-    h("div", { class: "panel" }, form));
-  $("#case").replaceChildren(caseEl);
-
-  const err = form.querySelector("#decide-error");
-  form.addEventListener("input", () => { err.textContent = ""; });
-  form.querySelector("#use-cand")?.addEventListener("click", () => useCandidate(q));
-  form.addEventListener("submit", e => { e.preventDefault(); saveDecision(q, form); });
-}
-function useCandidate(q) {
-  const radio = $(`#d-${q.cand_label}`);
-  if (!radio) return;
-  radio.checked = true;
-  $("#src-url").value = q.cand_url || "";
-  $("#decide-error").textContent = "";
-  document.querySelector(".decide button[type=submit]").focus();
-}
-async function saveDecision(q, form) {
-  const choice = form.querySelector("input[name=verdict]:checked")?.value;
-  const url = form.querySelector("#src-url").value.trim();
-  const err = form.querySelector("#decide-error");
-  if (!choice) { err.textContent = "Choose a verdict first."; return; }
-  if (choice !== "BELUM_TERVERIFIKASI" && !/^https?:\/\/\S+$/.test(url)) {
-    err.textContent = "Add the link to the source that backs this verdict.";
-    form.querySelector("#src-url").focus();
-    return;
-  }
-  try {
-    const r = await api(`/api/review/${q.id}`, { method: "POST", body: JSON.stringify({ label: choice, url: url || null }) });
-    const idx = state.queue.findIndex(x => x.id === q.id);
-    state.queue.splice(idx, 1);
-    toast(choice === "BELUM_TERVERIFIKASI" ? "Marked as can't verify." : `Saved as ${VERDICTS[choice].name}.${r.fact_check_added ? " Added to fact-checks." : ""}`);
-    renderReviewCount();
-    if (state.queue.length) select(state.queue[Math.min(idx, state.queue.length - 1)].id, true);
-    else loadReview();
-  } catch (e) { err.textContent = e.message; }
-}
-function moveSelection(delta) {
-  const i = state.queue.findIndex(q => q.id === state.selected);
-  const next = state.queue[i + delta];
-  if (next) select(next.id, true);
-}
-
-// ---------- simulator ----------
-$("#persona").append(...PERSONAS.map((p, i) => h("button", { type: "button", "data-i": i, "aria-pressed": String(i === state.persona) }, p.name)));
-$("#persona").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  state.persona = Number(b.dataset.i); store.set("persona", state.persona);
-  $("#persona").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  lastThreadKey = "";
-  loadSimulator();
-});
-$("#examples").append(...EXAMPLES.map(t => h("button", { type: "button", class: "example", onclick: () => {
-  $("#sim-text").value = t; $("#sim-error").textContent = ""; $("#sim-text").focus();
-} }, t)));
-$("#sim-text").addEventListener("input", () => { $("#sim-error").textContent = ""; });
-$("#sim-text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#composer").requestSubmit(); } });
-$("#composer").addEventListener("submit", async e => {
-  e.preventDefault();
-  const box = $("#sim-text"), text = box.value.trim();
-  if (!text) { $("#sim-error").textContent = "Type or paste a message first."; box.focus(); return; }
-  box.value = "";   // clear right away so typing during the request isn't merged in
-  try {
-    await api("/dev/simulate", { method: "POST", body: JSON.stringify({
-      sender: PERSONAS[state.persona].number, text, forwarded: true, frequently_forwarded: $("#sim-fwd").checked }) });
-    loadSimulator();
-  } catch (err) { box.value = text; $("#sim-error").textContent = err.message; }
-});
-
-let lastThreadKey = "", lastInspectId = null;
-async function loadSimulator() {
-  const off = state.meta.mode !== "fake";
-  $("#sim").hidden = off; $("#sim-off").hidden = !off;
-  if (off) return;
-  const rows = await api(`/dev/conversation?sender=${PERSONAS[state.persona].number}`);
-  const key = JSON.stringify(rows.map(r => [r.id, !!r.reply]));
-  if (key !== lastThreadKey) {
-    lastThreadKey = key;
-    const thread = $("#thread");
-    thread.replaceChildren(...(rows.length ? rows.flatMap(r => [
-      h("div", { class: "bubble you" }, r.text, h("div", { class: "bubble-time" }, new Date(r.received_at * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))),
-      r.reply ? h("div", { class: "bubble bot" }, waText(r.reply)) : h("div", { class: "bubble bot wait" }, "Checking…"),
-    ]) : [h("p", { class: "muted", style: "text-align:center; padding:40px 12px" }, `No messages from ${PERSONAS[state.persona].name} yet. Pick an example on the right or paste a message below.`)]));
-    thread.scrollTop = thread.scrollHeight;
-  }
-  const last = rows.filter(r => r.reply).at(-1);
-  if (last && last.id !== lastInspectId) { lastInspectId = last.id; renderInspect(await api(`/api/messages/${last.id}`)); }
-  if (!last) { lastInspectId = null; $("#inspect").replaceChildren(h("p", { class: "muted" }, "Send a message to see how the bot scored it.")); }
-}
-function renderInspect(m) {
-  const reasons = JSON.parse(m.risk_reasons || "[]");
-  $("#inspect").replaceChildren(h("div", { style: "display:grid; gap:16px" },
-    h("div", { style: "display:flex; gap:12px; align-items:center; flex-wrap:wrap" },
-      m.label ? verdictTag(m.label) : h("span", { class: "muted" }, "Not a claim (greeting, help or feedback)"),
-      m.cached ? h("span", { class: "signal" }, "Answered from cache") : null),
-    m.label ? meter(m.match_score || 0) : null,
-    m.label ? h("dl", { class: "facts" },
-      h("dt", null, "Matched"), h("dd", null, m.fc_url ? h("a", { href: m.fc_url, target: "_blank", rel: "noopener noreferrer" }, m.fc_title) : "no fact-check above the threshold"),
-      h("dt", null, "Claim check"), h("dd", null, claimText(m.same_claim, m.opposite_claim)),
-      h("dt", null, "Hoax signals"), h("dd", null, `${pct(m.risk_score)}${reasons.length ? `: ${reasons.join(", ")}` : ""}`),
-      h("dt", null, "Review"), h("dd", null, m.needs_review ? "sent to the review queue" : "not needed"),
-      h("dt", null, "Reply time"), h("dd", null, m.sent_at ? fmtMs((m.sent_at - m.received_at) * 1000) : "–")) : null,
-    h("button", { type: "button", class: "btn quiet", style: "justify-self:start", onclick: () => openDrawer(m.id) }, "Open full details")));
-}
-
-// ---------- keyboard ----------
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeDrawer(); return; }
-  if (state.view !== "review" || !state.selected || e.ctrlKey || e.metaKey || e.altKey) return;
-  const typing = e.target.matches("input[type=url], input[type=text], textarea");
-  if (typing) return;
-  const k = e.key.toLowerCase();
-  if (k === "j" || e.key === "ArrowDown") { e.preventDefault(); moveSelection(1); }
-  else if (k === "k" || e.key === "ArrowUp") { e.preventDefault(); moveSelection(-1); }
-  else if (k === "f") { const q = state.queue.find(x => x.id === state.selected); if (q && $("#use-cand")) useCandidate(q); }
-  else if (/^[1-5]$/.test(e.key)) { const r = $(`#d-${DECISIONS[Number(e.key) - 1]}`); if (r) { r.checked = true; r.focus(); $("#decide-error").textContent = ""; } }
-});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 
 // ---------- channel WA queue ----------
 const CHANNEL_FILTERS = [
@@ -1378,7 +876,7 @@ async function loadChannel() {
           h("span", { class: "muted small", style: "margin-left:auto" }, `#${item.id} · ${ago(item.created_at)}`)),
         item.extracted_claim ? h("div", { style: "font-weight:600" }, `"${item.extracted_claim}"`) : null,
         h("p", { class: "small", style: "color:var(--ink-2)" }, item.summary_id),
-        signals.length ? h("div", { class: "signals", style: "margin-top:0" }, signals.map(s => h("span", { class: "signal" }, s))) : null,
+        signals.length ? h("div", { class: "signals" }, signals.map(s => h("span", { class: "signal" }, s))) : null,
         h("div", { class: "ch-wa-box" }, item.wa_post_text || ""),
         h("div", { class: "ch-actions" },
           h("button", {
@@ -1404,18 +902,15 @@ async function loadChannel() {
   }));
 }
 
-// ---------- refresh loop ----------
-let refreshing = false, refreshAgain = false;
+// ---------- refresh loop + auth ----------
+let refreshing = false, refreshAgain = false, pollTimer = null;
 async function refresh() {
-  // A view switch during a running refresh must not be dropped, so queue one more pass
   if (refreshing) { refreshAgain = true; return; }
   refreshing = true;
   try {
     if (state.view === "monitor") await loadMonitor();
-    else if (state.view === "simulator") await loadSimulator();
     await loadChannel();
-    await loadReview();
-    $("#updated").textContent = "";   // the header stays still while things work
+    $("#updated").textContent = "";
     refresh.lastOk = new Date();
   } catch (e) {
     if (e.status === 401) {
@@ -1425,14 +920,13 @@ async function refresh() {
       return;
     }
     const since = refresh.lastOk ? ` Last update ${refresh.lastOk.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : "";
-    $("#updated").textContent = e.status ? e.message : `Can't reach the bot server.${since}`;
+    $("#updated").textContent = e.status ? e.message : `Can't reach the server.${since}`;
   } finally {
     refreshing = false;
     if (refreshAgain) { refreshAgain = false; refresh(); }
   }
 }
 
-let pollTimer = null;
 function setLocked(locked) {
   $("header.top").hidden = locked;
   $("main").hidden = locked;
@@ -1446,9 +940,6 @@ function setLocked(locked) {
 function bootConsole() {
   setLocked(false);
   $("#signout").hidden = !TOKEN;
-  const mode = $("#mode");
-  mode.textContent = state.meta.mode === "fake" ? "Test mode" : "Live on WhatsApp";
-  mode.classList.toggle("live", state.meta.mode !== "fake");
   showView();
   if (!pollTimer) pollTimer = setInterval(refresh, 3000);
 }

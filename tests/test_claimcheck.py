@@ -3,7 +3,7 @@ import dataclasses
 
 import pytest
 
-from antihoax import classifier, config, replies
+from antihoax import classifier, config
 from antihoax.claimcheck import ClaimCheck
 
 HOAX = "Minum air garam hangat menyembuhkan demam berdarah dalam sehari"
@@ -40,7 +40,6 @@ def test_confirmed_same_claim_gets_verdict_and_confident_wording(claim_on):
     claim_on({"Air Garam": (0.98, 0.0)})
     v = classifier.classify(HOAX)
     assert v.label == "HOAKS" and v.claim_confirmed
-    assert "memuat klaim" in replies.verdict_reply(v)
 
 
 def test_same_topic_different_claim_gets_no_verdict(claim_on):
@@ -55,7 +54,7 @@ def test_opposite_claim_gets_no_verdict_but_is_still_reviewed(claim_on):
     claim_on({"Air Garam": (0.0, 0.99)})
     v = classifier.classify(HOAX)
     assert v.label == "BELUM_TERVERIFIKASI" and v.needs_review
-    assert "topik yang sama" in replies.verdict_reply(v)
+    assert v.claim.contradiction >= 0.9
 
 
 def test_opposite_claim_blocks_the_high_similarity_shortcut(claim_on, monkeypatch):
