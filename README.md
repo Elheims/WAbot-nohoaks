@@ -4,6 +4,13 @@ Forward a WhatsApp message to the bot and it replies with whether the claim has
 already been fact-checked (HOAKS / MENYESATKAN / PENIPUAN / BENAR) or is
 BELUM TERVERIFIKASI (unverified), with the source link.
 
+> **Status (29 Nov 2026):** this bot stays a prototype. ANTI-TIMPA points people to
+> **Kalimasada**, MAFINDO's fact-check chatbot on WhatsApp (**+62 859-2160-0500**),
+> instead of running its own number: Meta's business verification blocked the Cloud
+> API, and an unofficial WhatsApp Web link got the test number restricted. This repo
+> keeps the matcher, its evaluation, the console and the fact-check films, whose last
+> shot sends viewers to Kalimasada. Kalimasada is MAFINDO's service: credit it as theirs.
+
 ## How it works
 
 For the full explanation (message flow, decision rules, sources, review loop, monitoring,
@@ -238,6 +245,56 @@ instead of crawling all 1,500 pages.
 
 Dashboard with a token: `http://localhost:8000/dashboard?token=<ADMIN_TOKEN>`.
 
+## Why not an unofficial WhatsApp link
+
+We tried linking the bot to a normal WhatsApp account as a linked device (WhatsApp
+Web, through the third-party neonize/whatsmeow library) for a one-time demo. It
+worked (a forwarded hoax got a HOAKS reply in about 3 seconds), but within the hour
+WhatsApp logged the device out, and the number was then restricted for several hours.
+It breaks WhatsApp's terms, so the code was removed. Use the Cloud API above, or the
+console's Simulator (`WA_MODE=fake`) for a demo.
+
+## Anti-Timpa web checker
+
+A public page at `/` (also `/cek`, [antihoax/static/checker.html](antihoax/static/checker.html))
+where anyone uploads a news screenshot or pastes a claim, no WhatsApp needed.
+[antihoax/timpa.py](antihoax/timpa.py) combines:
+
+1. **The image**: editing apps in the file's metadata, a compression check (ELA) for
+   pasted-in boxes, and a vision model that reads the headline and calls it *timpaan*
+   (edited), *forge* (made up), a satire meme, or normal-looking.
+2. **The fact-check matcher** above, on the claim read from the image or pasted.
+3. **Google News Indonesia** (free RSS): did real outlets publish this headline?
+
+Verdicts add TIMPAAN and FORGE to the usual labels. A news headline confirms a claim
+(BENAR) only when a credible outlet states the same claim: the same-claim check must
+agree, or, with `CLAIM_CHECK=0`, the headline must match nearly word for word. Debunk
+headlines (`[SALAH] ...`, "Cek Fakta: Hoaks ...") and fact-checkers' own articles never
+confirm a claim, since they repeat it to refute it; a matching one is mentioned in the
+result as a reason to hold off.
+
+In `.env`:
+
+```ini
+VISION_API_KEY=<OpenRouter or other OpenAI-compatible key>
+VISION_MODEL=google/gemini-4-hydrogen      # default
+VISION_DAILY_LIMIT=50                      # hard cap on paid vision calls per day
+WA_CHANNEL_URL=<optional link shown on the page>
+TRUST_PROXY=1                              # only behind nginx / ngrok / Cloudflare
+```
+
+Costs stay bounded: a result is reused for `VERDICT_CACHE_HOURS` (re-compressed copies
+of the same screenshot included), vision calls stop at the daily limit, and each visitor
+gets 20 checks per 15 minutes. The visitor is identified by their connection's address;
+`X-Forwarded-For` is read only with `TRUST_PROXY=1`, and then only the last entry, the
+one your proxy adds (anything before it is the visitor's to fake).
+
+A visitor can ask for their result to be shared on the WhatsApp Channel. It needs the
+result's own `publish_token`, returned with it, so nobody can queue other people's
+checks by guessing ids. Requests land in the console's Channel queue, which formats a
+ready-to-paste post; posting stays manual. Uploaded screenshots are kept in
+`data/uploads/` (resized JPEGs named by hash) and are not cleaned up yet.
+
 ## Deploy on Pelican (or Pterodactyl)
 
 The bot runs as one Pelican "server": a Docker container with the web app, the worker
@@ -312,6 +369,47 @@ the models, and `python run.py --backfill 30` loads fact-checks.
 - **Dashboard**: the same numbers plus recent messages, the review queue and
   ingestion runs.
 
+## Fact-check films (work in progress)
+
+Short vertical films (1080×1920, ~40 s) that tell a fact-check as a story: a hook, the
+rumour acted out with 3D props, the twist, the result, the verdict. Each line of
+narration gets its own shot, and things happen on the spoken word.
+
+A film starts from a story file, e.g. [video/stories/1042.json](video/stories/1042.json):
+the narration line by line (`say` is spoken, `show` is the caption), the shot for each
+line, and cues (the word where a label pops, the knife cuts, the stamp lands, a sound
+plays). Its `facts` list holds the fact-check's claims the story may use; every line
+must trace back to one of them.
+
+```bash
+.venv/Scripts/python video/make_video.py video/stories/1042.json --stills 110,460,995 --scale 50
+.venv/Scripts/python video/make_video.py video/stories/1042.json
+```
+
+1. **Narration** ([video/narrate.py](video/narrate.py)): ElevenLabs reads the whole script
+   in one go and returns the time of every word. Set `ELEVENLABS_API_KEY` in `.env`, and
+   optionally `ELEVENLABS_VOICE_ID` for an Indonesian narrator. Without a key you get an
+   animatic: silent, with estimated timing, to review the visuals first. Sound effects are
+   generated by ElevenLabs once and cached in `data/videos/sfx/`.
+2. **Shots** ([video/shots_blender.py](video/shots_blender.py)): Blender, run in the
+   background, builds a small studio set per line (backdrop, lights, props made in code)
+   and renders every frame. `--stills` renders a few frames to check the look.
+3. **Assembly**: ffmpeg burns in word-by-word captions (kept above the apps' buttons)
+   and mixes the voice and effects into `data/videos/<id>/video.mp4`.
+
+The last shot is a card pointing to a checker people can use themselves, read from the
+story's `checker` field (name, number, who runs it); today that is Kalimasada by MAFINDO.
+
+Narration uses ElevenLabs' free premade voice Brian (`voice_id` in the story file). The
+Indonesian library voices need a paid plan; to switch, upgrade, put the voice's id in
+`voice_id` and run the film again (the narration is re-made only when the script or
+voice changes).
+
+Rules: every shot is marked "Ilustrasi 3D", no real people are shown, and nothing
+looks like evidence that doesn't exist. Watch the film and set `checked_by_a_person` to
+`true` in the story file before posting. Needs Blender 5.x (set `BLENDER` if it isn't in
+the default Windows folder) and ffmpeg; fonts are Bahnschrift and Segoe UI from Windows.
+
 ## Keeping dependencies patched
 
 The bot is Python only (no PHP). Check installed packages against known vulnerabilities
@@ -325,9 +423,10 @@ now and then, and before deploying:
 .venv/Scripts/python -m pip_audit
 ```
 
-Last run (21 Oct 2026): clean after upgrading Pillow 12.3.0 → 13.0.0 (8 CVEs) and
-setuptools 79.0.1 → 84.2.1. When fastembed releases a version that allows Pillow 13,
-drop the manual upgrade step above.
+Last run (29 Nov 2026): clean after upgrading opentelemetry-api 1.45.1 → 1.45.2
+(CVE-2026-126360, pulled in by FastAPI). Earlier (21 Oct 2026): Pillow 12.3.0 → 13.0.0
+(8 CVEs) and setuptools 79.0.1 → 84.2.1. When fastembed releases a version that allows
+Pillow 13, drop the manual upgrade step above.
 
 ## Known limitations / next steps
 

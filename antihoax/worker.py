@@ -6,7 +6,7 @@ Run standalone:  python -m antihoax.worker
 import threading
 import time
 
-from antihoax import classifier, config, jobs, whatsapp
+from antihoax import classifier, config, jobs, timpa, whatsapp
 from antihoax.db import get_conn, init_db
 from antihoax.ingest import run_ingest
 from antihoax.log import log
@@ -78,6 +78,7 @@ def run_forever(stop: threading.Event | None = None) -> None:
     interval = config.settings.ingest_interval_min * 60
     last_ingest = 0.0
     last_recover = 0.0
+    last_cleanup = 0.0
     log("worker.start", wa_mode=config.settings.wa_mode, matcher=config.settings.matcher)
     while not stop.is_set():
         now = time.time()
@@ -95,6 +96,12 @@ def run_forever(stop: threading.Event | None = None) -> None:
         if now - last_recover >= 60:
             last_recover = now
             jobs.recover_stuck()
+        if now - last_cleanup >= 900:
+            last_cleanup = now
+            try:
+                timpa.cleanup_old_uploads()
+            except Exception as exc:
+                log("timpa.cleanup_error", level=30, error=repr(exc))
         try:
             busy = run_once()
         except Exception as exc:  # keep the loop alive; the error is logged

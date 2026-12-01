@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti-Timpa — Cek berita editan & hoaks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z' fill='%23142029'/%3E%3Cpath d='m8.5 9.5 2.5 2.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>
+  try { const t = localStorage.getItem("antihoax.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Matches dashboard.html: colour only carries verdict or real alerts.
+     Everything else is neutral ink and paper so the verdict stands out cleanly. */
+  :root {
+    color-scheme: light;
+    --base: 16px;
+    --page: #eef1f0; --sheet: #ffffff; --sheet-2: #f5f7f6;
+    --ink: #142029; --ink-2: #44525b; --muted: #66737c;
+    --rule: #dbe1e0; --rule-strong: #bfc8c7;
+    --accent: #142029; --accent-ink: #ffffff; --accent-wash: #e5eaea;
+    --v-timpaan: #d95f18; --v-forge: #e34948; --v-hoaks: #e34948;
+    --v-penipuan: #e87ba4; --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #9aa4a6;
+    --critical: #d03b3b; --critical-wash: #fbeaea;
+    --good: #0a7d0a;
+    --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
+      --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
+      --rule: #2b2f35; --rule-strong: #3e444c;
+      --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
+      --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767;
+      --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #637074;
+      --critical: #f07a7a; --critical-wash: #3a1d1e;
+      --good: #3fc23f;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
+    --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
+    --rule: #2b2f35; --rule-strong: #3e444c;
+    --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
+    --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767;
+    --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #637074;
+    --critical: #f07a7a; --critical-wash: #3a1d1e;
+    --good: #3fc23f;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 400 var(--base)/1.6 var(--font);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-color: var(--ink); }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; font-weight: 700; }
+  p { margin: 0; }
+
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--sheet);
+    border-bottom: 1px solid var(--rule);
+  }
+  .top-inner {
+    max-width: 760px; margin: 0 auto; padding: 0 20px;
+    min-height: 56px; display: flex; align-items: center; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 17px; font-weight: 800; letter-spacing: -0.01em;
+    color: var(--ink); text-decoration: none;
+  }
+  .brand-mark { width: 22px; height: 22px; flex: none; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .tool-btn {
+    border: 1px solid var(--rule-strong); background: transparent;
+    border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 600;
+    color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px;
+  }
+  .tool-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  main {
+    max-width: 760px; margin: 0 auto;
+    padding: 28px 20px 56px;
+    display: grid; gap: 20px;
+  }
+  .hero { display: grid; gap: 6px; }
+  .hero h1 { font-size: 1.55em; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero p { color: var(--ink-2); max-width: 60ch; }
+
+  .panel {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 20px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .channel-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+    padding: 14px 18px;
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
+  }
+  .channel-bar p { color: var(--ink-2); font-size: 0.92em; }
+
+  .seg {
+    display: inline-grid; grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
+  }
+  .seg button {
+    border: 0; background: transparent; padding: 10px 14px;
+    cursor: pointer; color: var(--ink-2); font-weight: 600;
+  }
+  .seg button + button { border-left: 1px solid var(--rule-strong); }
+  .seg button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
+
+  .dropzone {
+    border: 1.5px dashed var(--rule-strong);
+    background: var(--sheet-2);
+    border-radius: 8px;
+    padding: 30px 18px;
+    text-align: center;
+    cursor: pointer;
+    display: grid; gap: 6px; justify-items: center;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--ink); background: var(--accent-wash); }
+  .dropzone svg { color: var(--muted); }
+  .dropzone strong { font-size: 1.02em; color: var(--ink); }
+  .dropzone span { color: var(--muted); font-size: 0.9em; max-width: 44ch; }
+
+  .preview-wrap {
+    display: grid; gap: 12px; justify-items: center;
+    background: var(--sheet-2);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .preview-wrap img {
+    max-width: 100%; max-height: 360px;
+    border-radius: 6px; object-fit: contain;
+    border: 1px solid var(--rule);
+  }
+
+  label.field-label { display: block; font-weight: 600; font-size: 0.94em; color: var(--ink-2); margin-bottom: 6px; }
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    padding: 10px 12px;
+    background: var(--sheet);
+    line-height: 1.5;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  textarea::placeholder, input::placeholder { color: var(--muted); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 16px; border-radius: 6px;
+    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:disabled { opacity: 0.55; cursor: wait; filter: none; }
+  .btn.big { width: 100%; padding: 13px 18px; font-size: 1.02em; }
+  .btn.quiet { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
+  .btn.quiet:hover { border-color: var(--ink); filter: none; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .error-box {
+    background: var(--critical-wash);
+    border: 1px solid var(--critical);
+    color: var(--critical);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.94em;
+    font-weight: 600;
+  }
+  .loading-box {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--sheet-2);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 14px;
+    color: var(--ink-2);
+    font-size: 0.95em;
+  }
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2.5px solid var(--rule-strong);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    flex: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Verdict header: semantic colour swatch + crisp ink text (never shouts) */
+  .verdict-head {
+    display: grid; gap: 6px;
+    padding-left: 14px;
+    border-left: 4px solid var(--vc, var(--v-belum));
+  }
+  .verdict-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.3em; font-weight: 700; line-height: 1.25; color: var(--ink);
+  }
+  .verdict-label::before {
+    content: ""; width: 11px; height: 11px; border-radius: 2px;
+    background: var(--vc, var(--v-belum)); flex: none;
+  }
+  .verdict-sub { color: var(--ink-2); font-size: 0.94em; }
+  .v-timpaan { --vc: var(--v-timpaan); }
+  .v-forge { --vc: var(--v-forge); }
+  .v-hoaks { --vc: var(--v-hoaks); }
+  .v-penipuan { --vc: var(--v-penipuan); }
+  .v-menyesatkan { --vc: var(--v-menyesatkan); }
+  .v-benar { --vc: var(--v-benar); }
+  .v-belum { --vc: var(--v-belum); }
+
+  .summary-text { font-size: 1.04em; line-height: 1.65; color: var(--ink); }
+
+  .detail-block {
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    display: grid; gap: 8px;
+  }
+  .detail-block h3 { font-size: 0.88em; font-weight: 600; color: var(--muted); }
+  .signal-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); }
+  .news-list { display: grid; gap: 10px; }
+  .news-item { display: grid; gap: 2px; }
+  .news-pub { font-size: 0.85em; color: var(--muted); }
+
+  .optin {
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .optin-copy { display: grid; gap: 3px; max-width: 44ch; }
+  .optin-copy strong { font-size: 0.98em; }
+  .optin-copy span { color: var(--ink-2); font-size: 0.9em; }
+  .optin-done { font-size: 0.92em; font-weight: 600; color: var(--good); }
+
+  footer {
+    color: var(--muted); font-size: 0.86em;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding-top: 4px;
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/cek">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Anti-Timpa
+    </a>
+    <div class="top-actions">
+      <button type="button" class="tool-btn" id="font-down" title="Perkecil huruf" aria-label="Perkecil ukuran huruf">A-</button>
+      <button type="button" class="tool-btn" id="font-up" title="Perbesar huruf" aria-label="Perbesar ukuran huruf">A+</button>
+      <button type="button" class="tool-btn" id="theme" aria-label="Ganti tema"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Cek gambar berita dan pesan mencurigakan</h1>
+    <p>Unggah tangkapan layar berita atau tempel pesan WhatsApp untuk memeriksa apakah kontennya diedit (timpaan), dibuat-buat (palsu), atau sudah ada cek fakta resminya.</p>
+  </section>
+
+  <section class="channel-bar" id="channel-banner" hidden>
+    <div>
+      <strong>Channel WhatsApp Anti-Timpa</strong>
+      <p>Ikuti peringatan berita timpaan dan hoaks terbaru langsung di WhatsApp.</p>
+    </div>
+    <a class="btn quiet" id="channel-link" target="_blank" rel="noopener noreferrer">Buka Channel WA</a>
+  </section>
+
+  <section class="panel">
+    <div class="seg" role="tablist" aria-label="Jenis pengecekan">
+      <button type="button" id="tab-image" role="tab" aria-selected="true">Cek gambar berita</button>
+      <button type="button" id="tab-text" role="tab" aria-selected="false">Cek teks pesan</button>
+    </div>
+
+    <div id="panel-image" style="display:grid; gap:14px">
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih gambar berita dari galeri atau seret ke sini">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>
+        <strong>Pilih gambar atau tempel tangkapan layar</strong>
+        <span>Format JPG, PNG, atau WEBP (maks. 8 MB). Anda juga bisa langsung menekan Ctrl+V.</span>
+      </div>
+
+      <div class="preview-wrap" id="preview-wrap" hidden>
+        <img id="preview-img" alt="Pratinjau gambar yang akan diperiksa">
+        <button type="button" class="btn quiet" id="clear-img">Ganti gambar</button>
+      </div>
+
+      <div>
+        <label class="field-label" for="img-note">Catatan tambahan (opsional)</label>
+        <input type="text" id="img-note" placeholder="Contoh: Dapat dari grup keluarga, katanya berita hari ini">
+      </div>
+    </div>
+
+    <div id="panel-text" style="display:grid; gap:10px" hidden>
+      <div>
+        <label class="field-label" for="text-input">Tempel pesan yang ingin diperiksa</label>
+        <textarea id="text-input" placeholder="Contoh: Daun kenikir terbukti menyembuhkan kanker dalam 3 hari, sebarkan ke semua grup..."></textarea>
+      </div>
+    </div>
+
+    <div class="error-box" id="error-box" hidden role="alert"></div>
+
+    <button type="button" class="btn big" id="submit-btn">Periksa sekarang</button>
+
+    <div class="loading-box" id="loading-box" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loading-text">Memeriksa gambar, tanda editan, dan mencocokkan dengan cek fakta...</div>
+    </div>
+  </section>
+
+  <section class="panel" id="result-card" hidden aria-live="polite"></section>
+
+  <footer>
+    <span id="meta-line">Didukung TurnBackHoax.id (MAFINDO), CekFakta.com, dan analisis Anti-Timpa.</span>
+    <a href="/dashboard">Admin console</a>
+  </footer>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.setAttribute("class", v);
+    else if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+const ICONS = {
+  system: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  light: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  dark: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+};
+function icon(kind) {
+  const t = document.createElement("template");
+  t.innerHTML = ICONS[kind];
+  return t.content.firstChild;
+}
+
+// Theme switcher (shared with dashboard.html via localStorage "antihoax.theme")
+const THEMES = { system: "Tema sistem", light: "Tema terang", dark: "Tema gelap" };
+function applyTheme(t) {
+  if (t === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  const btn = $("#theme");
+  btn.replaceChildren(icon(t));
+  btn.dataset.theme = t;
+  btn.title = THEMES[t];
+  btn.setAttribute("aria-label", THEMES[t]);
+}
+$("#theme").addEventListener("click", () => {
+  const order = Object.keys(THEMES);
+  const next = order[(order.indexOf($("#theme").dataset.theme) + 1) % order.length];
+  try { localStorage.setItem("antihoax.theme", next); } catch {}
+  applyTheme(next);
+});
+(() => {
+  let saved = "system";
+  try { const v = localStorage.getItem("antihoax.theme"); if (v === "light" || v === "dark") saved = v; } catch {}
+  applyTheme(saved);
+})();
+
+const VERDICT_META = {
+  TIMPAAN: { cls: "v-timpaan", title: "Berita timpaan (diedit / diubah)", sub: "Gambar berita ini terdeteksi mengalami editan, tempelan, atau parodi." },
+  FORGE: { cls: "v-forge", title: "Berita palsu (dibuat-buat)", sub: "Informasi ini terdeteksi sebagai rekayasa yang tidak berasal dari media resmi." },
+  HOAKS: { cls: "v-hoaks", title: "Hoaks (terverifikasi cek fakta)", sub: "Klaim ini sudah dibantah oleh pemeriksa fakta resmi." },
+  MENYESATKAN: { cls: "v-menyesatkan", title: "Menyesatkan", sub: "Informasi ini tidak utuh, dipelintir, atau keluar dari konteks aslinya." },
+  PENIPUAN: { cls: "v-penipuan", title: "Waspada penipuan", sub: "Terdeteksi sebagai modus penipuan. Jangan klik tautan atau kirim data pribadi." },
+  BENAR: { cls: "v-benar", title: "Terverifikasi", sub: "Klaim sesuai dengan pemberitaan resmi atau cek fakta terpercaya." },
+  BELUM_TERVERIFIKASI: { cls: "v-belum", title: "Belum terverifikasi", sub: "Belum ada bukti pasti. Sebaiknya jangan disebarkan dulu." },
+};
+
+const state = {
+  mode: "image",
+  imageDataUrl: null,
+  fontPx: 16,
+  lastResult: null,
+  speaking: false,
+};
+
+function setFont(px) {
+  state.fontPx = Math.max(14, Math.min(22, px));
+  document.documentElement.style.setProperty("--base", state.fontPx + "px");
+  try { localStorage.setItem("antitimpa.font", String(state.fontPx)); } catch {}
+}
+try { const saved = Number(localStorage.getItem("antitimpa.font")); if (saved >= 14 && saved <= 22) setFont(saved); } catch {}
+$("#font-up").addEventListener("click", () => setFont(state.fontPx + 2));
+$("#font-down").addEventListener("click", () => setFont(state.fontPx - 2));
+
+function switchMode(mode) {
+  state.mode = mode;
+  $("#tab-image").setAttribute("aria-selected", String(mode === "image"));
+  $("#tab-text").setAttribute("aria-selected", String(mode === "text"));
+  $("#panel-image").hidden = mode !== "image";
+  $("#panel-text").hidden = mode !== "text";
+  showError("");
+}
+$("#tab-image").addEventListener("click", () => switchMode("image"));
+$("#tab-text").addEventListener("click", () => switchMode("text"));
+
+function showError(msg) {
+  const box = $("#error-box");
+  box.textContent = msg || "";
+  box.hidden = !msg;
+}
+
+function loadFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showError("Pilih file gambar (JPG, PNG, atau WEBP).");
+    return;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    showError("Ukuran gambar maksimal 8 MB.");
+    return;
+  }
+  showError("");
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.imageDataUrl = String(reader.result || "");
+    $("#preview-img").src = state.imageDataUrl;
+    $("#preview-wrap").hidden = false;
+    $("#dropzone").hidden = true;
+  };
+  reader.readAsDataURL(file);
+}
+
+const dropzone = $("#dropzone");
+const fileInput = $("#file-input");
+dropzone.addEventListener("click", () => fileInput.click());
+dropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } });
+fileInput.addEventListener("change", () => loadFile(fileInput.files[0]));
+dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag"); });
+dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+dropzone.addEventListener("drop", e => { e.preventDefault(); dropzone.classList.remove("drag"); loadFile(e.dataTransfer.files[0]); });
+
+document.addEventListener("paste", e => {
+  const items = e.clipboardData?.items || [];
+  for (const it of items) {
+    if (it.type && it.type.startsWith("image/")) {
+      switchMode("image");
+      loadFile(it.getAsFile());
+      return;
+    }
+  }
+});
+
+$("#clear-img").addEventListener("click", () => {
+  state.imageDataUrl = null;
+  fileInput.value = "";
+  $("#preview-wrap").hidden = true;
+  $("#dropzone").hidden = false;
+  showError("");
+});
+
+function stopSpeak() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  state.speaking = false;
+  const btn = $("#speak-btn");
+  if (btn) btn.textContent = "Bacakan hasil";
+}
+
+function toggleSpeak(text) {
+  if (!("speechSynthesis" in window)) return;
+  if (state.speaking) { stopSpeak(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "id-ID";
+  u.rate = 0.94;
+  u.onend = stopSpeak;
+  u.onerror = stopSpeak;
+  state.speaking = true;
+  const btn = $("#speak-btn");
+  if (btn) btn.textContent = "Berhenti membacakan";
+  window.speechSynthesis.speak(u);
+}
+
+function renderResult(r) {
+  stopSpeak();
+  state.lastResult = r;
+  const meta = VERDICT_META[r.verdict_label] || VERDICT_META.BELUM_TERVERIFIKASI;
+  const card = $("#result-card");
+  card.replaceChildren();
+
+  const speakContent = `${meta.title}. ${r.summary_id || ""}`;
+  const waShareUrl = `https://wa.me/?text=${encodeURIComponent(r.wa_post_text || speakContent)}`;
+  const signals = Array.isArray(r.visual_signals) ? r.visual_signals : [];
+  const news = Array.isArray(r.news_evidence) ? r.news_evidence : [];
+
+  const optInArea = h("div", { class: "optin" },
+    h("div", { class: "optin-copy" },
+      h("strong", null, "Bagikan temuan ini ke Channel WA?"),
+      h("span", null, "Hasil ini bersifat pribadi. Ajukan ke admin jika penting untuk memperingatkan pembaca lain di Channel WhatsApp Anti-Timpa."),
+    ),
+    r.publish_status === "pending" || r.publish_status === "published"
+      ? h("span", { class: "optin-done" }, "Terkirim ke antrean Channel WA")
+      : h("button", { type: "button", class: "btn", id: "optin-btn", onclick: () => submitOptIn(r.id, r.publish_token) }, "Ajukan ke Channel WA"),
+  );
+
+  const kids = [
+    h("div", { class: `verdict-head ${meta.cls}` },
+      h("div", { class: "verdict-label" }, meta.title),
+      h("div", { class: "verdict-sub" }, meta.sub),
+    ),
+    h("p", { class: "summary-text" }, r.summary_id),
+    h("div", { class: "btn-row" },
+      ("speechSynthesis" in window)
+        ? h("button", { type: "button", class: "btn quiet", id: "speak-btn", onclick: () => toggleSpeak(speakContent) }, "Bacakan hasil")
+        : null,
+      h("a", { class: "btn quiet", href: waShareUrl, target: "_blank", rel: "noopener noreferrer" }, "Bagikan ke WhatsApp"),
+      h("button", {
+        type: "button",
+        class: "btn quiet",
+        onclick: async e => {
+          try {
+            await navigator.clipboard.writeText(r.wa_post_text || speakContent);
+            e.target.textContent = "Tersalin";
+            setTimeout(() => { e.target.textContent = "Salin teks"; }, 2000);
+          } catch {}
+        },
+      }, "Salin teks"),
+    ),
+  ];
+
+  if (r.extracted_claim || r.claimed_outlet) {
+    kids.push(h("div", { class: "detail-block" },
+      h("h3", null, "Klaim yang terbaca"),
+      r.claimed_outlet ? h("div", { style: "font-size:0.9em; color:var(--muted)" }, `Media yang dicatut: ${r.claimed_outlet}`) : null,
+      r.extracted_claim ? h("div", { style: "font-weight:600" }, `"${r.extracted_claim}"`) : null,
+    ));
+  }
+
+  if (signals.length) {
+    kids.push(h("div", { class: "detail-block" },
+      h("h3", null, "Tanda yang ditemukan"),
+      h("ul", { class: "signal-list" }, signals.map(s => h("li", null, s))),
+    ));
+  }
+
+  if (r.fact_check) {
+    kids.push(h("div", { class: "detail-block" },
+      h("h3", null, "Cek fakta terkait"),
+      h("div", { style: "font-weight:600" }, r.fact_check.title),
+      r.fact_check.url
+        ? h("a", { href: r.fact_check.url, target: "_blank", rel: "noopener noreferrer" }, "Baca artikel cek fakta")
+        : null,
+    ));
+  }
+
+  if (news.length) {
+    kids.push(h("div", { class: "detail-block" },
+      h("h3", null, "Pembanding dari berita Indonesia"),
+      h("div", { class: "news-list" }, news.slice(0, 4).map(n =>
+        h("div", { class: "news-item" },
+          h("span", { class: "news-pub" }, n.publisher + (n.credible ? " · Media resmi" : "")),
+          h("a", { href: n.url, target: "_blank", rel: "noopener noreferrer" }, n.title),
+        ),
+      )),
+    ));
+  }
+
+  kids.push(optInArea);
+  card.append(...kids.filter(Boolean));
+  card.hidden = false;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function submitOptIn(checkId, token) {
+  const btn = $("#optin-btn");
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = "Mengirim...";
+  try {
+    const resp = await fetch(`/api/public/check/${checkId}/publish`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (!resp.ok) throw new Error("Gagal mengirim pengajuan.");
+    btn.replaceWith(h("span", { class: "optin-done" }, "Terkirim ke antrean Channel WA"));
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = "Ajukan ke Channel WA";
+    showError(e.message);
+  }
+}
+
+$("#submit-btn").addEventListener("click", async () => {
+  showError("");
+  const payload = {};
+  if (state.mode === "image") {
+    if (!state.imageDataUrl) {
+      showError("Pilih gambar berita terlebih dahulu.");
+      return;
+    }
+    payload.image_base64 = state.imageDataUrl;
+    payload.text = $("#img-note").value.trim() || null;
+  } else {
+    const txt = $("#text-input").value.trim();
+    if (!txt) {
+      showError("Tempel teks pesan yang ingin diperiksa terlebih dahulu.");
+      return;
+    }
+    payload.text = txt;
+  }
+
+  const btn = $("#submit-btn");
+  const loading = $("#loading-box");
+  btn.disabled = true;
+  loading.hidden = false;
+  $("#loading-text").textContent = state.mode === "image"
+    ? "Memeriksa gambar, tanda editan, dan mencocokkan dengan cek fakta..."
+    : "Mencocokkan pesan dengan database cek fakta dan berita resmi...";
+
+  try {
+    const resp = await fetch("/api/public/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.detail || `Gagal memeriksa (${resp.status}).`);
+    renderResult(data);
+  } catch (e) {
+    showError(e.message || "Terjadi kesalahan saat memeriksa.");
+  } finally {
+    btn.disabled = false;
+    loading.hidden = true;
+  }
+});
+
+(async function init() {
+  try {
+    const resp = await fetch("/api/public/meta");
+    if (!resp.ok) return;
+    const m = await resp.json();
+    if (m.wa_channel_url) {
+      $("#channel-link").href = m.wa_channel_url;
+      $("#channel-banner").hidden = false;
+    }
+    if (m.fact_checks_total) {
+      $("#meta-line").textContent = `Didukung ${m.fact_checks_total.toLocaleString("id-ID")} data cek fakta (TurnBackHoax.id & CekFakta.com).`;
+    }
+  } catch {}
+})();
+</script>
+</body>
+</html>

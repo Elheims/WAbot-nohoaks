@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Antihoax console</title>
+<title>Anti-Timpa console</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z' fill='%23142029'/%3E%3Cpath d='m8.5 9.5 2.5 2.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
   // Apply the saved theme before first paint so the page doesn't flash the other theme
@@ -11,101 +11,110 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Tokens. Verdict hues are the dataviz categorical slots, in an order validated
-     for colour-blind separation in both modes: hoaks, terkait, penipuan,
-     menyesatkan, benar. "Belum terverifikasi" is the de-emphasis gray. */
+  /* Tokens. One rule: colour means verdict (or a real alert). Everything else
+     (links, selection, buttons, meters) is ink and gray, so a coloured mark
+     always carries information.
+     Verdict hues are the dataviz categorical slots, in an order validated for
+     colour-blind separation in both modes: hoaks, terkait, penipuan,
+     menyesatkan, benar. "Belum terverifikasi" is the de-emphasis gray.
+     Type: Atkinson Hyperlegible Next, drawn for legibility; reviewers read
+     forwarded Indonesian text all day. Scale 12 / 14 / 16 / 21 / 30. */
   :root {
     color-scheme: light;
-    --page: #f0f3f2; --sheet: #ffffff; --sheet-2: #f6f8f7;
-    --ink: #142029; --ink-2: #485660; --muted: #6f7b84;
-    --rule: #d9e0df; --rule-strong: #bcc6c5;
-    --accent: #1f4fc4; --accent-ink: #ffffff; --accent-wash: #e4ebfa;
+    --page: #eef1f0; --sheet: #ffffff; --sheet-2: #f5f7f6;
+    --ink: #142029; --ink-2: #44525b; --muted: #66737c;
+    --rule: #dbe1e0; --rule-strong: #bfc8c7;
+    --accent: #142029; --accent-ink: #ffffff; --accent-wash: #e5eaea;
     --v-hoaks: #e34948; --v-terkait: #6250d6; --v-penipuan: #e87ba4;
-    --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #b9c1c0;
+    --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #b9c1c0; --v-timpaan: #d95f18;
     --critical: #d03b3b; --critical-wash: #fbeaea; --warning: #b77f00; --warning-wash: #fdf3dc;
     --good: #0a7d0a;
-    --you: #dde8fb; --bot: #ffffff;
-    --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --you: #e2eae8; --bot: #ffffff;
+    --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --page: #0e1316; --sheet: #161d21; --sheet-2: #1c2428;
-      --ink: #e6ecee; --ink-2: #b3bec3; --muted: #8b979e;
-      --rule: #2a3439; --rule-strong: #3d494f;
-      --accent: #7da2f5; --accent-ink: #0e1316; --accent-wash: #1f2b45;
+      --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
+      --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
+      --rule: #2b2f35; --rule-strong: #3e444c;
+      --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
       --v-hoaks: #e66767; --v-terkait: #9085e9; --v-penipuan: #d55181;
-      --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759;
+      --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759; --v-timpaan: #f08344;
       --critical: #f07a7a; --critical-wash: #3a1d1e; --warning: #fab219; --warning-wash: #3a2e12;
       --good: #3fc23f;
-      --you: #22355a; --bot: #1c2428;
+      --you: #26363a; --bot: #1c2428;
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0e1316; --sheet: #161d21; --sheet-2: #1c2428;
-    --ink: #e6ecee; --ink-2: #b3bec3; --muted: #8b979e;
-    --rule: #2a3439; --rule-strong: #3d494f;
-    --accent: #7da2f5; --accent-ink: #0e1316; --accent-wash: #1f2b45;
+    --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
+    --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
+    --rule: #2b2f35; --rule-strong: #3e444c;
+    --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
     --v-hoaks: #e66767; --v-terkait: #9085e9; --v-penipuan: #d55181;
-    --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759;
+    --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759; --v-timpaan: #f08344;
     --critical: #f07a7a; --critical-wash: #3a1d1e; --warning: #fab219; --warning-wash: #3a2e12;
     --good: #3fc23f;
-    --you: #22355a; --bot: #1c2428;
+    --you: #26363a; --bot: #1c2428;
   }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { background: var(--page); color: var(--ink); font: 400 14px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  body { background: var(--page); color: var(--ink); font: 400 14px/1.55 var(--font); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
   button, input, textarea, select { font: inherit; color: inherit; }
-  a { color: var(--accent); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   [hidden] { display: none !important; }
-  h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.01em; }
-  h2 { font-size: 20px; line-height: 1.3; }
-  h3 { font-size: 15px; font-weight: 600; }
+  h1, h2, h3 { margin: 0; font-weight: 700; }
+  h2 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; }
+  h3 { font-size: 16px; font-weight: 700; }
   p { margin: 0; }
   .muted { color: var(--muted); }
   .small { font-size: 12.5px; }
 
   /* Header */
   .top { position: sticky; top: 0; z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--rule); }
-  .top-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; min-height: 56px; flex-wrap: wrap; }
-  .brand { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .top-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; min-height: 56px; flex-wrap: wrap; }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: 0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .brand-mark { width: 22px; height: 22px; flex: none; }
-  .brand span { font-weight: 400; color: var(--ink-2); }
+  .brand span { font-weight: 400; letter-spacing: 0; color: var(--muted); }
   nav { display: flex; gap: 4px; align-self: stretch; }
   nav a { display: flex; align-items: center; gap: 8px; padding: 0 12px; text-decoration: none; color: var(--ink-2); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   nav a:hover { color: var(--ink); }
-  nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
-  .count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 12px; line-height: 20px; text-align: center; }
-  .top-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-  .mode { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--rule-strong); color: var(--ink-2); }
-  .mode.live { border-color: var(--good); color: var(--good); }
+  nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .count { min-width: 20px; padding: 0 6px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: 12px; line-height: 20px; text-align: center; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .mode { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .mode::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+  .mode.live::before { background: var(--good); }
+  #updated:not(:empty) { color: var(--critical); font-weight: 600; }
 
-  main { max-width: 1280px; margin: 0 auto; padding: 24px; }
-  .view-head { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
+  .view-head { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
   .view-head p { color: var(--ink-2); max-width: 62ch; }
-  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
   .panel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
   .panel-body { padding: 16px 18px; }
 
   /* Controls */
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.quiet { background: transparent; color: var(--accent); border-color: var(--rule-strong); }
-  .btn.quiet:hover { border-color: var(--accent); filter: none; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn:hover { filter: brightness(1.15); }
+  .btn.quiet { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
+  .btn.quiet:hover { border-color: var(--ink); filter: none; }
   .btn:disabled { opacity: .55; cursor: default; filter: none; }
   .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden; }
   .seg button { border: 0; background: transparent; padding: 6px 12px; cursor: pointer; color: var(--ink-2); font-weight: 500; }
   .seg button + button { border-left: 1px solid var(--rule-strong); }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { border: 1px solid var(--rule-strong); background: transparent; border-radius: 999px; padding: 3px 11px; cursor: pointer; color: var(--ink-2); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
-  .chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--sheet-2); font-weight: 600; }
+  .chip { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 3px 10px; cursor: pointer; color: var(--ink-2); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .chip:hover { color: var(--ink); background: var(--sheet-2); }
+  .chip[aria-pressed="true"] { border-color: var(--rule-strong); color: var(--ink); background: var(--sheet-2); font-weight: 600; }
   input[type="url"], input[type="text"], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--sheet); }
   input::placeholder, textarea::placeholder { color: var(--muted); }
   .field-error { color: var(--critical); font-size: 12.5px; min-height: 18px; margin-top: 4px; }
@@ -115,28 +124,43 @@
   .verdict::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--vc, var(--v-belum)); flex: none; }
   .v-hoaks { --vc: var(--v-hoaks); } .v-terkait { --vc: var(--v-terkait); } .v-penipuan { --vc: var(--v-penipuan); }
   .v-menyesatkan { --vc: var(--v-menyesatkan); } .v-benar { --vc: var(--v-benar); } .v-belum { --vc: var(--v-belum); }
+  .v-timpaan { --vc: var(--v-timpaan); } .v-forge { --vc: var(--v-hoaks); }
+
+  /* ---------- Channel WA queue ---------- */
+  .ch-grid { display: grid; gap: 14px; }
+  .ch-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
+  .ch-card.no-img { grid-template-columns: minmax(0, 1fr); }
+  .ch-thumb { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet-2); }
+  .ch-body { display: grid; gap: 12px; min-width: 0; }
+  .ch-wa-box { background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; max-height: 220px; overflow-y: auto; }
+  .ch-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  @media (max-width: 720px) { .ch-card { grid-template-columns: minmax(0, 1fr); } }
 
   /* Similarity meter */
   .meter { display: grid; gap: 6px; }
   .meter-row { display: flex; align-items: baseline; gap: 10px; }
-  .meter-value { font-size: 22px; font-weight: 700; }
-  .meter-track { position: relative; height: 8px; border-radius: 4px; background: var(--accent-wash); }
-  .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--accent); }
-  .meter-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+  .meter-value { font-size: 21px; font-weight: 700; }
+  .meter-track { position: relative; height: 6px; border-radius: 3px; background: var(--rule); }
+  .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 3px; background: var(--ink-2); }
+  .meter-mark { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--sheet); }
   .meter-mark.weak { background: var(--muted); }
 
   /* ---------- Review desk ---------- */
   .desk { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; align-items: start; }
   .queue { padding: 6px; display: grid; gap: 2px; max-height: calc(100vh - 190px); overflow-y: auto; }
-  .q-item { all: unset; box-sizing: border-box; display: grid; gap: 6px; padding: 10px 12px 10px 14px; border-radius: 6px; cursor: pointer; border-left: 3px solid transparent; }
+  /* Queue items lead with spread: how many different people forwarded the message,
+     which is also the order of the queue. */
+  .q-item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 12px 12px 12px 10px; border-radius: 6px; cursor: pointer; border-left: 3px solid transparent; }
   .q-item:hover { background: var(--sheet-2); }
-  .q-item[aria-selected="true"] { background: var(--accent-wash); border-left-color: var(--accent); border-radius: 0 6px 6px 0; }
-  .q-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .q-item[aria-selected="true"] { background: var(--accent-wash); border-left-color: var(--ink); border-radius: 0 6px 6px 0; }
+  .q-item:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .q-spread { display: grid; justify-items: center; align-content: start; line-height: 1.1; padding-top: 1px; }
+  .q-spread b { font-size: 21px; font-weight: 800; }
+  .q-spread small { font-size: 11.5px; color: var(--muted); }
+  .q-main { display: grid; gap: 4px; min-width: 0; }
   .q-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .q-meta { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12.5px; }
-  .q-meta strong { color: var(--ink); font-weight: 600; }
-  .risk-bar { width: 44px; height: 4px; border-radius: 2px; background: var(--rule); position: relative; overflow: hidden; }
-  .risk-bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink-2); }
+  .q-meta span:last-child { margin-left: auto; }
 
   .case { display: grid; gap: 18px; }
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
@@ -155,17 +179,24 @@
   .stamp label { display: grid; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--rule-strong); border-radius: 8px; cursor: pointer; height: 100%; }
   .stamp label:hover { border-color: var(--ink-2); }
   .stamp input:checked + label { border-color: var(--vc); background: var(--sheet-2); box-shadow: inset 0 0 0 1.5px var(--vc); }
-  .stamp input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stamp input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 2px; }
   .stamp kbd { justify-self: start; }
   kbd { font: 600 11px/1 var(--font); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--rule-strong); border-bottom-width: 2px; color: var(--ink-2); background: var(--sheet); }
   .decide-row { display: flex; gap: 10px; align-items: start; flex-wrap: wrap; }
   .decide-row .grow { flex: 1 1 280px; }
   .hint { color: var(--muted); font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-  .empty-state { padding: 48px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .empty-state { padding: 36px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
   .empty-state p { color: var(--ink-2); max-width: 46ch; }
 
   /* ---------- Monitor ---------- */
-  .filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  /* The Monitor opens with one sentence saying what needs doing; the numbers sit
+     under it as a quiet row, not as tiles. */
+  .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; margin-bottom: 28px; }
+  .status-line { font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+  .status-line.critical { color: var(--critical); }
+  .overview .seg { grid-column: 2; grid-row: 1; }
+  .status-sub { grid-column: 1; color: var(--ink-2); max-width: 70ch; }
+  .overview .btn { grid-column: 1; justify-self: start; margin-top: 8px; }
   .alerts { display: grid; gap: 8px; margin-bottom: 16px; }
   .alert { display: flex; gap: 12px; align-items: start; padding: 12px 16px; border-radius: 8px; border: 1px solid; }
   .alert.critical { background: var(--critical-wash); border-color: var(--critical); }
@@ -173,12 +204,10 @@
   .alert svg { flex: none; margin-top: 2px; }
   .alert.critical svg { color: var(--critical); } .alert.warning svg { color: var(--warning); }
   .alert p { color: var(--ink-2); }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
-  .stat { padding: 16px 18px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: grid; gap: 2px; align-content: start; min-width: 0; }
-  .stat:nth-child(4n) { border-right: 0; }
-  .stat:nth-last-child(-n+4) { border-bottom: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; margin-bottom: 28px; }
+  .stat { display: grid; gap: 1px; align-content: start; min-width: 0; }
   .stat-label { color: var(--ink-2); font-size: 13px; }
-  .stat-value { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+  .stat-value { font-size: 21px; font-weight: 700; line-height: 1.3; }
   .stat-sub { color: var(--muted); font-size: 12.5px; }
   .stat-flag { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; }
   .stat-flag.critical { color: var(--critical); } .stat-flag.warning { color: var(--warning); }
@@ -206,7 +235,7 @@
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
   th { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
   tbody tr.clickable { cursor: pointer; }
   tbody tr.clickable:hover { background: var(--sheet-2); }
   tbody tr:last-child td { border-bottom: 0; }
@@ -223,11 +252,11 @@
   .drawer-body { overflow-y: auto; padding: 20px; display: grid; gap: 22px; align-content: start; }
   .icon-btn { all: unset; cursor: pointer; margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--ink-2); }
   .icon-btn:hover { background: var(--sheet-2); color: var(--ink); }
-  .icon-btn:focus-visible { outline: 2px solid var(--accent); }
-  .top-right .icon-btn { margin-left: 0; border: 1px solid var(--rule-strong); border-radius: 999px; }
+  .icon-btn:focus-visible { outline: 2px solid var(--ink); }
+  .top-right .icon-btn { margin-left: 0; }
   .timeline { list-style: none; margin: 0; padding: 0; display: grid; }
   .timeline li { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; padding-bottom: 14px; position: relative; }
-  .timeline li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent); background: var(--sheet); margin-top: 5px; }
+  .timeline li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); background: var(--sheet); margin-top: 5px; }
   .timeline li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 19px; bottom: 0; width: 2px; background: var(--rule); }
   .timeline li.bad::before { border-color: var(--critical); }
   .timeline li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
@@ -248,25 +277,25 @@
   .composer textarea { min-height: 72px; resize: vertical; }
   .composer-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .composer-row label { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
-  .examples { display: grid; gap: 8px; }
-  .example { all: unset; cursor: pointer; padding: 8px 12px; border: 1px dashed var(--rule-strong); border-radius: 8px; color: var(--ink-2); font-size: 13px; }
-  .example:hover { border-color: var(--accent); color: var(--ink); }
-  .example:focus-visible { outline: 2px solid var(--accent); }
+  .examples { display: grid; padding-top: 4px; padding-bottom: 4px; }
+  .example { all: unset; cursor: pointer; padding: 10px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13.5px; }
+  .example:last-child { border-bottom: 0; }
+  .example:hover { color: var(--ink); }
+  .example:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .inspect { display: grid; gap: 18px; }
   dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
   dl.facts dt { color: var(--muted); }
   dl.facts dd { margin: 0; }
 
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 10px 16px; border-radius: 8px; font-weight: 500; z-index: 30; max-width: calc(100vw - 32px); }
+  .auth-gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+  .auth-box { width: min(360px, 100%); padding: 24px; display: grid; gap: 14px; }
+  .auth-box input[type="password"] { width: 100%; padding: 9px 11px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--sheet); }
 
   @media (max-width: 1000px) {
     .desk, .sim, .lower { grid-template-columns: minmax(0, 1fr); }
     .queue { max-height: 300px; }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat:nth-child(4n) { border-right: 1px solid var(--rule); }
-    .stat:nth-child(2n) { border-right: 0; }
-    .stat:nth-last-child(-n+4) { border-bottom: 1px solid var(--rule); }
-    .stat:nth-last-child(-n+2) { border-bottom: 0; }
   }
   @media (max-width: 720px) {
     .top { position: static; }
@@ -278,7 +307,9 @@
     .compare { grid-template-columns: minmax(0, 1fr); }
     .compare > section + section { border-left: 0; border-top: 1px solid var(--rule); }
     .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .stat-value { font-size: 24px; }
+    .overview { grid-template-columns: minmax(0, 1fr); }
+    .overview .seg { grid-column: 1; grid-row: auto; justify-self: start; order: 1; margin-top: 12px; }
+    .status-line { font-size: 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; }
@@ -286,37 +317,43 @@
 </style>
 </head>
 <body>
-<header class="top">
+<header class="top" hidden>
   <div class="top-inner">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Antihoax <span>console</span>
+      Anti-Timpa <span>console</span>
     </div>
     <nav aria-label="Views">
       <a href="#monitor" data-view="monitor">Monitor</a>
+      <a href="#channel" data-view="channel">Channel WA <span class="count" id="channel-count" hidden></span></a>
       <a href="#review" data-view="review">Review <span class="count" id="review-count" hidden></span></a>
       <a href="#simulator" data-view="simulator">Simulator</a>
     </nav>
     <div class="top-right">
+      <a href="/cek" class="small" style="font-weight:600; text-decoration:none" target="_blank" rel="noopener noreferrer">Public checker ↗</a>
       <span class="small muted" id="updated" aria-live="polite"></span>
       <span class="mode" id="mode"></span>
+      <button type="button" class="btn quiet small" id="signout" style="padding:4px 10px" hidden>Sign out</button>
       <button type="button" class="icon-btn" id="theme"></button>
     </div>
   </div>
 </header>
 
-<main>
+<main hidden>
   <!-- ===== Monitor ===== -->
   <section id="view-monitor" hidden>
-    <div class="filters" role="group" aria-label="Time range">
-      <div class="seg" id="range">
+    <div class="overview">
+      <h2 class="status-line" id="status-line" aria-live="polite"></h2>
+      <div class="seg" id="range" role="group" aria-label="Time range">
         <button type="button" data-range="1h">Last hour</button>
         <button type="button" data-range="24h">24 hours</button>
         <button type="button" data-range="7d">7 days</button>
       </div>
+      <p class="status-sub" id="status-sub"></p>
+      <button type="button" class="btn" id="status-action" hidden></button>
     </div>
     <div class="alerts" id="alerts"></div>
-    <div class="panel stats" id="stats"></div>
+    <div class="stats" id="stats"></div>
 
     <div class="panel">
       <div class="panel-head">
@@ -365,6 +402,26 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== Channel WA ===== -->
+  <section id="view-channel" hidden>
+    <div class="view-head">
+      <div>
+        <h2>Channel WA queue</h2>
+        <p>Findings that users opted to share from the Anti-Timpa website. Review the AI result, copy the formatted post, and publish it manually to your WhatsApp Channel.</p>
+      </div>
+      <div class="small muted" id="vision-usage" style="margin-left:auto"></div>
+    </div>
+    <div class="filters">
+      <div class="chips" id="channel-filters"></div>
+    </div>
+    <div class="ch-grid" id="channel-list"></div>
+    <div class="panel empty-state" id="channel-empty" hidden>
+      <h3>No items in this queue</h3>
+      <p>When someone checks a screenshot or message on the public website and clicks "Ajukan ke Channel WA", it shows up here ready to copy.</p>
+      <a class="btn quiet" href="/cek" target="_blank" rel="noopener noreferrer">Open public checker ↗</a>
     </div>
   </section>
 
@@ -440,11 +497,33 @@
   </div>
   <div class="drawer-body" id="drawer-body"></div>
 </aside>
+<div class="auth-gate" id="auth-gate" hidden>
+  <form class="panel auth-box" id="auth-form" novalidate>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Anti-Timpa <span>console</span>
+    </div>
+    <p class="small muted">Enter the admin password to continue.</p>
+    <div>
+      <input type="password" id="auth-pass" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password">
+      <div class="field-error" id="auth-error"></div>
+    </div>
+    <button type="submit" class="btn" style="width:100%; justify-content:center">Sign in</button>
+  </form>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
 "use strict";
-const TOKEN = new URLSearchParams(location.search).get("token") || "";
+let TOKEN = (() => {
+  const q = new URLSearchParams(location.search).get("token");
+  if (q) {
+    try { sessionStorage.setItem("antihoax.admin_token", q); } catch {}
+    history.replaceState(null, "", location.pathname + location.hash);
+    return q;
+  }
+  try { return sessionStorage.getItem("antihoax.admin_token") || ""; } catch { return ""; }
+})();
 const $ = s => document.querySelector(s);
 const store = {
   get(k, d) { try { return localStorage.getItem("antihoax." + k) ?? d; } catch { return d; } },
@@ -452,6 +531,8 @@ const store = {
 };
 
 const VERDICTS = {
+  TIMPAAN: { name: "Berita Timpaan", cls: "v-timpaan" },
+  FORGE: { name: "Berita Forge", cls: "v-forge" },
   HOAKS: { name: "Hoaks", cls: "v-hoaks" },
   TERKAIT: { name: "Terkait", cls: "v-terkait" },
   PENIPUAN: { name: "Penipuan", cls: "v-penipuan" },
@@ -478,6 +559,8 @@ const state = {
   range: store.get("range", "24h"),
   chartMode: store.get("chartMode", "chart"),
   msgFilter: "all",
+  channelFilter: "pending",
+  channelPendingCount: 0,
   queue: [],
   selected: null,
   persona: Number(store.get("persona", "0")) || 0,
@@ -520,6 +603,24 @@ async function api(path, opts = {}) {
     throw err;
   }
   return r.json();
+}
+const _imgCache = new Map();
+function authImg(url, cls, alt) {
+  const img = h("img", { class: cls, alt });
+  const link = h("a", { target: "_blank", rel: "noopener noreferrer" }, img);
+  const load = async () => {
+    let blobUrl = _imgCache.get(url);
+    if (!blobUrl) {
+      const r = await fetch(url, { headers: { "X-Admin-Token": TOKEN } });
+      if (!r.ok) return;
+      blobUrl = URL.createObjectURL(await r.blob());
+      _imgCache.set(url, blobUrl);
+    }
+    img.src = blobUrl;
+    link.href = blobUrl;
+  };
+  load().catch(() => {});
+  return link;
 }
 function verdictTag(label) {
   const v = VERDICTS[label] || { name: "Processing", cls: "v-belum" };
@@ -630,10 +731,10 @@ applyTheme(["light", "dark"].includes(store.get("theme")) ? store.get("theme") :
 // ---------- routing ----------
 function showView() {
   const v = location.hash.slice(1);
-  const next = ["monitor", "review", "simulator"].includes(v) ? v : "monitor";
+  const next = ["monitor", "channel", "review", "simulator"].includes(v) ? v : "monitor";
   if (next !== state.view) window.scrollTo(0, 0);
   state.view = next;
-  for (const id of ["monitor", "review", "simulator"]) $(`#view-${id}`).hidden = id !== state.view;
+  for (const id of ["monitor", "channel", "review", "simulator"]) $(`#view-${id}`).hidden = id !== state.view;
   document.querySelectorAll("nav a").forEach(a => {
     if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -660,7 +761,7 @@ $("#chart-mode").addEventListener("click", e => {
 });
 
 const MSG_FILTERS = [
-  ["all", "All"], ["review", "Needs review"], ["problems", "Problems"],
+  ["all", "All"], ["TIMPAAN", "Timpaan"], ["FORGE", "Forge"], ["review", "Needs review"], ["problems", "Problems"],
   ["HOAKS", "Hoaks"], ["PENIPUAN", "Penipuan"], ["MENYESATKAN", "Menyesatkan"], ["BELUM_TERVERIFIKASI", "Belum terverifikasi"],
 ];
 $("#msg-filters").append(...MSG_FILTERS.map(([key, name]) =>
@@ -709,19 +810,59 @@ function renderStats(m) {
   const waiting = m.jobs.pending || 0;
   const fbTotal = m.feedback_up + m.feedback_down;
   const age = m.queue_oldest_pending_s;
+  const webNote = m.web_checks ? `${fmtN(m.web_checks)} from web` : "in this period";
+  const tokSub = m.vision_tokens_total
+    ? `${fmtN(m.vision_tokens_total)} tokens (~$${m.vision_cost_total_usd.toFixed(4)})`
+    : (m.vision_calls_total ? `${m.vision_calls_total} calls (older checks)` : "no vision calls yet");
   $("#stats").replaceChildren(
-    stat("Messages received", fmtN(m.messages), "in this period"),
-    stat("Matched a fact-check", fmtN(matched), total ? `${pct(matched / total)} of checks` : "no checks yet"),
-    stat("Unverified", pct(m.unverified_rate), `${fmtN(unverified)} with no fact-check`),
-    stat("Reply time (p95)", fmtMs(m.end_to_end_ms_p95), `median ${fmtMs(m.end_to_end_ms_p50)}`),
-    stat("Waiting in queue", fmtN(waiting), "all caught up",
-      age >= 60 ? { level: "critical", text: `oldest ${Math.round(age)}s` } : age >= 15 ? { level: "warning", text: `oldest ${Math.round(age)}s` } : null),
+    stat("Checks received", fmtN(m.messages), webNote),
+    stat("Detected / matched", fmtN(matched), total ? `${pct(matched / total)} of checks` : "no checks yet"),
+    stat("Unverified", pct(m.unverified_rate), `${fmtN(unverified)} unverified`),
+    stat("Response time (p95)", fmtMs(m.end_to_end_ms_p95), `median ${fmtMs(m.end_to_end_ms_p50)}`),
+    stat("Channel WA queue", fmtN(m.channel_queue_pending || 0), m.channel_queue_pending ? "ready to publish" : "nothing pending"),
     stat("Failed", fmtN(failed), "nothing failed",
       failed ? { level: "critical", text: "see Problems below" } : null),
-    stat("Waiting for review", fmtN(m.review_queue_open), m.review_queue_open ? "open the Review tab" : "queue is empty",
+    stat("Waiting for review", fmtN(m.review_queue_open), m.review_queue_open ? "most-forwarded first" : "queue is empty",
       m.review_queue_open >= 10 ? { level: "warning", text: "backlog growing" } : null),
-    stat("Helpful replies", fbTotal ? pct(m.feedback_up / fbTotal) : "–", fbTotal ? `${m.feedback_up} of ${fbTotal} ratings` : "no ratings yet"),
+    stat("Vision API calls", fmtN(m.vision_calls_total || 0), tokSub),
   );
+  renderStatus(m, { total, matched, failed, age });
+}
+
+// One sentence on what needs doing, most urgent first, with the button that does it.
+const RANGE_WORDS = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "the last 7 days" };
+function renderStatus(m, { total, matched, failed, age }) {
+  const range = RANGE_WORDS[state.range] || "this period";
+  const many = (n, one, other) => `${fmtN(n)} ${n === 1 ? one : other}`;
+  let line, action = null, critical = false;
+  if (failed) {
+    line = `${many(failed, "message", "messages")} didn't get a reply.`;
+    critical = true;
+    action = ["Show the failed messages", () => {
+      $('#msg-filters [data-filter="problems"]').click();
+      $("#messages").closest(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }];
+  } else if (age >= 60) {
+    line = "Replies are falling behind.";
+    critical = true;
+  } else if (m.review_queue_open) {
+    line = `${many(m.review_queue_open, "message is", "messages are")} waiting for a reviewer.`;
+    action = ["Open the review queue", () => { location.hash = "#review"; }];
+  } else if (!m.messages) {
+    line = `No messages in ${range}.`;
+    if (state.meta.mode === "fake") action = ["Send a test message", () => { location.hash = "#simulator"; }];
+  } else {
+    line = `Every message in ${range} got a reply.`;
+  }
+  const el = $("#status-line");
+  el.textContent = line;
+  el.classList.toggle("critical", critical);
+  const btn = $("#status-action");
+  btn.hidden = !action;
+  if (action) { btn.textContent = action[0]; btn.onclick = action[1]; }
+  $("#status-sub").textContent = m.messages
+    ? `${many(m.messages, "message", "messages")} in ${range}. ${total ? `${pct(matched / total)} matched a published fact-check, ` : ""}median reply ${fmtMs(m.end_to_end_ms_p50)}.`
+    : `${fmtN(m.fact_checks_total)} fact-checks are loaded, so the bot is ready to answer.`;
 }
 
 function niceStep(max) {
@@ -835,6 +976,7 @@ function showTip(b, total, series, cx, W) {
 function hideTip() { $("#tip").hidden = true; }
 
 function replyStatus(m) {
+  if (m.source_kind === "web") return h("span", { class: "status" }, `Web · ${m.msg_type}`);
   if (m.job_status === "failed") return h("span", { class: "status bad" }, icon("critical"), "Processing failed");
   if (m.outbox_status === "failed") return h("span", { class: "status bad" }, icon("critical"), "Not sent");
   if (m.outbox_status === "sent") return h("span", { class: "status" }, m.delivery_status ? m.delivery_status[0].toUpperCase() + m.delivery_status.slice(1) : "Sent");
@@ -844,28 +986,58 @@ function replyStatus(m) {
 async function loadMessages() {
   const rows = await api(`/api/messages?filter=${encodeURIComponent(state.msgFilter)}&limit=50`);
   // Skip redraw when nothing changed, so keyboard focus on a row survives the refresh
-  const key = state.msgFilter + JSON.stringify(rows.map(r => [r.id, r.label, r.outbox_status, r.delivery_status, r.job_status]));
+  const key = state.msgFilter + JSON.stringify(rows.map(r => [r.source_kind, r.id, r.label, r.outbox_status, r.delivery_status, r.job_status]));
   if (key === loadMessages.key) return;
   loadMessages.key = key;
   const body = $("#messages");
   if (!rows.length) {
     body.replaceChildren(h("tr", null, h("td", { colspan: 5, class: "muted" },
-      state.msgFilter === "all" ? "No messages yet. Send one from the Simulator." : "No messages match this filter.")));
+      state.msgFilter === "all" ? "No checks yet. Upload an image on /cek or send one from the Simulator." : "No messages match this filter.")));
     return;
   }
   body.replaceChildren(...rows.map(m => {
     const tr = h("tr", { class: "clickable", tabindex: 0, "aria-label": `Open details: ${(m.text || "").slice(0, 60)}` },
       h("td", { class: "msg" }, h("div", null, m.text || `(${m.msg_type})`)),
       h("td", null, m.label ? verdictTag(m.label) : h("span", { class: "muted" }, "–"),
-        m.cached ? h("div", { class: "muted small" }, "repeat message") : null),
+        m.cached ? h("div", { class: "muted small" }, "cached") : null),
       h("td", { class: "num" }, m.match_score != null ? pct(m.match_score) : "–"),
       h("td", null, replyStatus(m)),
       h("td", { class: "num muted" }, ago(m.received_at)));
-    const open = () => openDrawer(m.id);
+    const open = () => m.source_kind === "web" ? openWebDrawer(m.id) : openDrawer(m.id);
     tr.addEventListener("click", open);
     tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
     return tr;
   }));
+}
+
+async function openWebDrawer(id) {
+  drawerReturn = document.activeElement;
+  const w = await api(`/api/web-checks/${id}`);
+  const signals = Array.isArray(w.visual_signals) ? w.visual_signals : [];
+  const body = $("#drawer-body");
+  body.replaceChildren();
+  append(body, [
+    h("div", { style: "display:flex; gap:10px; align-items:center; flex-wrap:wrap" },
+      verdictTag(w.verdict_label),
+      w.claimed_outlet ? h("span", { class: "signal" }, `Outlet: ${w.claimed_outlet}`) : null,
+      w.cached ? h("span", { class: "signal" }, "Cached") : null),
+    w.image_url ? authImg(w.image_url, "ch-thumb", "Uploaded screenshot") : null,
+    w.extracted_claim ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Extracted claim"),
+      h("p", null, `"${w.extracted_claim}"`)) : null,
+    h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Summary"),
+      h("p", { style: "color:var(--ink-2)" }, w.summary_id)),
+    signals.length ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Signals"),
+      h("div", { class: "signals", style: "margin-top:0" }, signals.map(s => h("span", { class: "signal" }, s)))) : null,
+    h("dl", { class: "facts" },
+      h("dt", null, "Model"), h("dd", null, w.vision_model || "local only"),
+      h("dt", null, "Tokens"), h("dd", null, w.total_tokens ? `${w.total_tokens.toLocaleString()} (in ${w.prompt_tokens || 0} / out ${w.completion_tokens || 0})` : "not recorded"),
+      h("dt", null, "Est. cost"), h("dd", null, w.cost_usd != null ? `$${w.cost_usd.toFixed(5)}` : "–"),
+      h("dt", null, "Time"), h("dd", null, fmtMs(w.processing_ms)),
+      h("dt", null, "Channel WA"), h("dd", null, w.publish_status)),
+    w.fc_url ? h("p", null, h("a", { href: w.fc_url, target: "_blank", rel: "noopener noreferrer" }, `Fact-check: ${w.fc_title}`)) : null,
+  ]);
+  $("#drawer").hidden = false;
+  $("#drawer-close").focus();
 }
 
 function renderSources(d) {
@@ -963,13 +1135,14 @@ function renderReviewCount() {
 function renderQueue() {
   const hadFocus = document.activeElement?.closest?.("#queue");
   $("#queue").replaceChildren(...state.queue.map(q => {
-    const btn = h("button", { type: "button", class: "q-item", role: "option", "aria-selected": String(q.id === state.selected), "data-id": q.id },
-      h("span", { class: "q-text" }, q.text),
-      h("span", { class: "q-meta" },
-        q.senders > 1 ? h("span", null, h("strong", null, `${q.senders} people`), " sent this") : h("span", null, "1 person"),
-        h("span", { title: `Hoax signals ${pct(q.risk_score)}`, style: "display:inline-flex; gap:6px; align-items:center" },
-          h("span", { class: "risk-bar", "aria-hidden": "true" }, h("i", { style: `width:${pct(q.risk_score)}` })), `signals ${pct(q.risk_score)}`),
-        h("span", { style: "margin-left:auto" }, ago(q.created_at))));
+    const btn = h("button", { type: "button", class: "q-item", role: "option", "aria-selected": String(q.id === state.selected), "data-id": q.id,
+      "aria-label": `${q.senders} ${q.senders === 1 ? "person" : "people"} sent: ${(q.text || "").slice(0, 80)}` },
+      h("span", { class: "q-spread", "aria-hidden": "true" }, h("b", null, q.senders), h("small", null, q.senders === 1 ? "person" : "people")),
+      h("span", { class: "q-main" },
+        h("span", { class: "q-text" }, q.text),
+        h("span", { class: "q-meta" },
+          q.risk_score > 0 ? h("span", null, `Hoax signals ${pct(q.risk_score)}`) : h("span", null, "No hoax signals"),
+          h("span", null, ago(q.created_at)))));
     btn.addEventListener("click", () => select(q.id, true));
     return btn;
   }));
@@ -1143,6 +1316,94 @@ document.addEventListener("keydown", e => {
   else if (/^[1-5]$/.test(e.key)) { const r = $(`#d-${DECISIONS[Number(e.key) - 1]}`); if (r) { r.checked = true; r.focus(); $("#decide-error").textContent = ""; } }
 });
 
+// ---------- channel WA queue ----------
+const CHANNEL_FILTERS = [
+  ["pending", "Pending"],
+  ["published", "Published"],
+  ["dismissed", "Dismissed"],
+  ["recent", "All web checks"],
+];
+$("#channel-filters").append(...CHANNEL_FILTERS.map(([key, name]) =>
+  h("button", { type: "button", class: "chip", "data-filter": key, "aria-pressed": String(key === state.channelFilter) }, name)));
+$("#channel-filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.channelFilter = b.dataset.filter;
+  $("#channel-filters").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  loadChannel.key = "";
+  loadChannel();
+});
+
+async function setChannelStatus(id, status) {
+  try {
+    await api(`/api/channel-queue/${id}`, { method: "POST", body: JSON.stringify({ status }) });
+    toast(status === "published" ? "Marked as published to WA Channel." : status === "dismissed" ? "Dismissed from queue." : "Moved back to pending.");
+    loadChannel.key = "";
+    await loadChannel();
+  } catch (e) { toast(e.message); }
+}
+
+async function loadChannel() {
+  const pendingData = await api("/api/channel-queue?status=pending");
+  const pendingCount = pendingData.items.length;
+  const badge = $("#channel-count");
+  badge.hidden = !pendingCount;
+  badge.textContent = pendingCount;
+  const u = pendingData.usage;
+  if (u) {
+    const tokPart = u.tokens_today ? ` · ${u.tokens_today.toLocaleString()} tokens (~$${u.cost_today_usd.toFixed(4)})` : "";
+    $("#vision-usage").textContent = u.configured
+      ? `Vision today: ${u.used_today}${u.daily_limit ? ` / ${u.daily_limit}` : ""}${tokPart} · ${u.model}`
+      : "Vision API key not set in .env";
+  }
+  if (state.view !== "channel") return;
+  const data = state.channelFilter === "pending"
+    ? pendingData
+    : await api(`/api/channel-queue?status=${encodeURIComponent(state.channelFilter)}`);
+  const items = data.items || [];
+  const key = state.channelFilter + JSON.stringify(items.map(x => [x.id, x.publish_status]));
+  if (key === loadChannel.key) return;
+  loadChannel.key = key;
+
+  $("#channel-empty").hidden = items.length > 0;
+  $("#channel-list").replaceChildren(...items.map(item => {
+    const signals = Array.isArray(item.visual_signals) ? item.visual_signals : [];
+    return h("article", { class: `panel ch-card${item.image_url ? "" : " no-img"}` },
+      item.image_url ? authImg(item.image_url, "ch-thumb", "Uploaded screenshot") : null,
+      h("div", { class: "ch-body" },
+        h("div", { style: "display:flex; gap:10px; align-items:center; flex-wrap:wrap" },
+          verdictTag(item.verdict_label),
+          item.claimed_outlet ? h("span", { class: "signal" }, `Outlet: ${item.claimed_outlet}`) : null,
+          h("span", { class: "signal" }, item.publish_status),
+          item.cached ? h("span", { class: "signal" }, "cached") : null,
+          h("span", { class: "muted small", style: "margin-left:auto" }, `#${item.id} · ${ago(item.created_at)}`)),
+        item.extracted_claim ? h("div", { style: "font-weight:600" }, `"${item.extracted_claim}"`) : null,
+        h("p", { class: "small", style: "color:var(--ink-2)" }, item.summary_id),
+        signals.length ? h("div", { class: "signals", style: "margin-top:0" }, signals.map(s => h("span", { class: "signal" }, s))) : null,
+        h("div", { class: "ch-wa-box" }, item.wa_post_text || ""),
+        h("div", { class: "ch-actions" },
+          h("button", {
+            type: "button",
+            class: "btn",
+            onclick: async () => {
+              try {
+                await navigator.clipboard.writeText(item.wa_post_text || "");
+                toast("Copied post for WhatsApp Channel!");
+              } catch { toast("Could not access clipboard."); }
+            },
+          }, "Copy for WA Channel"),
+          item.publish_status !== "published"
+            ? h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "published") }, "Mark published")
+            : null,
+          item.publish_status !== "dismissed"
+            ? h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "dismissed") }, "Dismiss")
+            : h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "pending") }, "Restore"),
+          item.fc_url ? h("a", { href: item.fc_url, target: "_blank", rel: "noopener noreferrer", class: "small", style: "margin-left:auto" }, "Fact-check source ↗") : null,
+        ),
+      ),
+    );
+  }));
+}
+
 // ---------- refresh loop ----------
 let refreshing = false, refreshAgain = false;
 async function refresh() {
@@ -1152,25 +1413,88 @@ async function refresh() {
   try {
     if (state.view === "monitor") await loadMonitor();
     else if (state.view === "simulator") await loadSimulator();
+    await loadChannel();
     await loadReview();
-    $("#updated").textContent = `Updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+    $("#updated").textContent = "";   // the header stays still while things work
+    refresh.lastOk = new Date();
   } catch (e) {
-    $("#updated").textContent = e.message;
+    if (e.status === 401) {
+      TOKEN = "";
+      try { sessionStorage.removeItem("antihoax.admin_token"); } catch {}
+      setLocked(true);
+      return;
+    }
+    const since = refresh.lastOk ? ` Last update ${refresh.lastOk.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : "";
+    $("#updated").textContent = e.status ? e.message : `Can't reach the bot server.${since}`;
   } finally {
     refreshing = false;
     if (refreshAgain) { refreshAgain = false; refresh(); }
   }
 }
 
-(async function start() {
-  setPressed($("#range"), "range", state.range);
-  setPressed($("#chart-mode"), "mode", state.chartMode);
-  try { state.meta = await api("/api/meta"); } catch { /* shown by refresh */ }
+let pollTimer = null;
+function setLocked(locked) {
+  $("header.top").hidden = locked;
+  $("main").hidden = locked;
+  $("#auth-gate").hidden = !locked;
+  if (locked) {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    $("#auth-pass").focus();
+  }
+}
+
+function bootConsole() {
+  setLocked(false);
+  $("#signout").hidden = !TOKEN;
   const mode = $("#mode");
   mode.textContent = state.meta.mode === "fake" ? "Test mode" : "Live on WhatsApp";
   mode.classList.toggle("live", state.meta.mode !== "fake");
   showView();
-  setInterval(refresh, 3000);
+  if (!pollTimer) pollTimer = setInterval(refresh, 3000);
+}
+
+$("#auth-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("#auth-pass");
+  const err = $("#auth-error");
+  const val = input.value.trim();
+  if (!val) { err.textContent = "Enter the password."; input.focus(); return; }
+  err.textContent = "";
+  TOKEN = val;
+  try {
+    state.meta = await api("/api/meta");
+    try { sessionStorage.setItem("antihoax.admin_token", TOKEN); } catch {}
+    input.value = "";
+    bootConsole();
+  } catch (ex) {
+    TOKEN = "";
+    err.textContent = ex.status === 401 ? "Wrong password." : ex.message;
+    input.select();
+  }
+});
+
+$("#signout").addEventListener("click", () => {
+  TOKEN = "";
+  try { sessionStorage.removeItem("antihoax.admin_token"); } catch {}
+  _imgCache.clear();
+  setLocked(true);
+});
+
+(async function start() {
+  setPressed($("#range"), "range", state.range);
+  setPressed($("#chart-mode"), "mode", state.chartMode);
+  try {
+    state.meta = await api("/api/meta");
+    bootConsole();
+  } catch (ex) {
+    if (ex.status === 401) {
+      TOKEN = "";
+      try { sessionStorage.removeItem("antihoax.admin_token"); } catch {}
+      setLocked(true);
+    } else {
+      bootConsole();
+    }
+  }
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => state.series && renderChart(state.series), 120); });
 })();

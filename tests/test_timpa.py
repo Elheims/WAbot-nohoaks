@@ -1,0 +1,333 @@
+"""Unit tests for the Anti-Timpa image/text checker and WA Channel queue."""
+import base64
+import dataclasses
+import io
+
+import pytest
+from PIL import Image
+
+from antihoax import config, timpa
+
+
+def _make_sample_image_b64(color=(40, 90, 180), size=(320, 200)) -> str:
+    img = Image.new("RGB", size, color=color)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def test_prepare_image_saves_jpeg_and_returns_forensics():
+    h, fname, jpeg_bytes, forensics = timpa.prepare_image(_make_sample_image_b64())
+    assert len(h) == 64
+    assert fname.endswith(".jpg")
+    assert (timpa.uploads_dir() / fname).is_file()
+    assert jpeg_bytes[:2] == b"\xff\xd8"
+    assert forensics["orig_format"] == "PNG"
+    assert forensics["orig_size"] == [320, 200]
+    assert "ela_mean" in forensics
+
+
+def test_prepare_image_rejects_invalid_data():
+    with pytest.raises(timpa.TimpaError) as exc:
+        timpa.prepare_image("not-valid-base64!!!")
+    assert exc.value.status_code == 400
+
+
+def test_text_check_matches_fact_check_without_vision(seeded):
+    res = timpa.analyze_web_submission(
+        text="Minum air garam hangat menyembuhkan demam berdarah dalam sehari, sebarkan!",
+        news_fn=lambda q, limit=5: [],
+    )
+    assert res["input_kind"] == "text"
+    assert res["verdict_label"] == "HOAKS"
+    assert res["vision_model"] is None
+    assert res["fact_check"]["url"].endswith("1-air-garam-dbd")
+    assert "HOAKS" in res["wa_post_text"]
+
+
+def test_image_timpaan_verdict_and_cache():
+    calls = {"n": 0}
+
+    def fake_vision(_jpeg, _note):
+        calls["n"] += 1
+        return {
+            "is_news_or_claim": True,
+            "extracted_claim": "Presiden Umumkan Libur 30 Hari Mulai Besok",
+            "claimed_outlet": "CNN Indonesia",
+            "assessment": "timpaan",
+            "confidence": 0.91,
+            "visual_signals": ["Wajah meme tampak ditempel pada foto berita", "Font judul tidak seragam"],
+            "explanation_id": "Grafis ini terlihat merupakan editan meme yang mengubah judul dan foto asli.",
+            "search_keywords": "Presiden umumkan libur 30 hari",
+            "model": "google/gemini-4-hydrogen",
+        }
+
+    b64 = _make_sample_image_b64((200, 30, 30))
+    first = timpa.analyze_web_submission(
+        image_base64=b64,
+        vision_fn=fake_vision,
+        news_fn=lambda q, limit=5: [],
+    )
+    assert first["verdict_label"] == "TIMPAAN"
+    assert first["cached"] == 0
+    assert first["claimed_outlet"] == "CNN Indonesia"
+    assert "Wajah meme" in first["visual_signals"][0]
+    assert "WASPADA BERITA TIMPAAN" in first["wa_post_text"]
+    assert calls["n"] == 1
+
+    # Uploading the exact same screenshot again hits SHA-256 cache (0 extra Vision calls)
+    second = timpa.analyze_web_submission(
+        image_base64=b64,
+        vision_fn=fake_vision,
+        news_fn=lambda q, limit=5: [],
+    )
+    assert second["cached"] == 1
+    assert second["verdict_label"] == "TIMPAAN"
+    assert calls["n"] == 1
+
+
+def test_image_forge_verdict():
+    def fake_vision(_jpeg, _note):
+        return {
+            "is_news_or_claim": True,
+            "extracted_claim": "Bank Nasional Membagikan Saldo Gratis Rp5 Juta Hari Ini",
+            "claimed_outlet": None,
+            "assessment": "forge",
+            "confidence": 0.88,
+            "visual_signals": ["Selebaran promo tidak mencantumkan sumber resmi"],
+            "explanation_id": "Pengumuman ini merupakan rekayasa buatan yang tidak ditemukan di media resmi.",
+            "search_keywords": "Bank Nasional saldo gratis 5 juta",
+            "model": "google/gemini-4-hydrogen",
+        }
+
+    res = timpa.analyze_web_submission(
+        image_base64=_make_sample_image_b64((15, 140, 60)),
+        vision_fn=fake_vision,
+        news_fn=lambda q, limit=5: [],
+    )
+    assert res["verdict_label"] == "FORGE"
+    assert "BERITA PALSU" in res["wa_post_text"]
+
+
+def test_authentic_image_corroborated_by_credible_news():
+    def fake_vision(_jpeg, _note):
+        return {
+            "is_news_or_claim": True,
+            "extracted_claim": "BMKG Prakiraan Hujan Lebat di Pulau Jawa Akhir Pekan Ini",
+            "claimed_outlet": "Kompas",
+            "assessment": "authentic_looking",
+            "confidence": 0.85,
+            "visual_signals": [],
+            "explanation_id": "Tampilan tangkapan layar terlihat normal tanpa tanda editan.",
+            "search_keywords": "BMKG prakiraan hujan lebat Pulau Jawa",
+            "model": "google/gemini-4-hydrogen",
+        }
+
+    fake_news = [{
+        "title": "BMKG Prakiraan Hujan Lebat di Pulau Jawa Akhir Pekan Ini",
+        "publisher": "Kompas.com",
+        "url": "https://www.kompas.com/contoh-hujan",
+        "published_at": "Tue, 01 Dec 2026 03:00:00 GMT",
+        "credible": True,
+    }]
+    res = timpa.analyze_web_submission(
+        image_base64=_make_sample_image_b64((30, 80, 150)),
+        vision_fn=fake_vision,
+        news_fn=lambda q, limit=5: fake_news,
+    )
+    assert res["verdict_label"] == "BENAR"
+    assert res["news_evidence"][0]["publisher"] == "Kompas.com"
+
+
+def test_daily_vision_limit_is_enforced(monkeypatch):
+    monkeypatch.setattr(config, "settings", dataclasses.replace(
+        config.settings, vision_api_key="sk-test", vision_daily_limit=1,
+    ))
+    timpa.analyze_web_submission(
+        image_base64=_make_sample_image_b64((1, 2, 3)),
+        vision_fn=lambda _j, _n: {
+            "is_news_or_claim": True, "extracted_claim": "Klaim satu dua tiga",
+            "claimed_outlet": None, "assessment": "uncertain", "confidence": 0.4,
+            "visual_signals": [], "explanation_id": "Belum jelas.",
+            "search_keywords": "klaim satu", "model": "google/gemini-4-hydrogen",
+        },
+        news_fn=lambda q, limit=5: [],
+    )
+    assert timpa.vision_usage_today()["used_today"] == 1
+    with pytest.raises(timpa.TimpaError) as exc:
+        timpa.inspect_image_with_vision(b"\xff\xd8\xff\xd9")
+    assert exc.value.status_code == 429
+
+
+def test_channel_publish_optin_and_status_flow(seeded):
+    res = timpa.analyze_web_submission(
+        text="Minum air garam hangat menyembuhkan demam berdarah dalam sehari!",
+        news_fn=lambda q, limit=5: [],
+    )
+    assert res["publish_status"] == "none"
+    assert timpa.list_channel_queue("pending") == []
+
+    with pytest.raises(timpa.TimpaError) as exc:  # a guessed id alone is not enough
+        timpa.request_publish(res["id"], note="spam", token="wrong")
+    assert exc.value.status_code == 403
+    assert timpa.list_channel_queue("pending") == []
+
+    opted = timpa.request_publish(res["id"], note="Banyak beredar di grup RT", token=res["publish_token"])
+    assert opted["publish_requested"] == 1
+    assert opted["publish_status"] == "pending"
+    assert len(timpa.list_channel_queue("pending")) == 1
+
+    pub = timpa.update_channel_status(res["id"], "published")
+    assert pub["publish_status"] == "published"
+    assert pub["published_at"] is not None
+    assert timpa.list_channel_queue("pending") == []
+    assert len(timpa.list_channel_queue("published")) == 1
+
+
+def test_recompressed_whatsapp_copy_hits_perceptual_cache():
+    from PIL import ImageDraw
+
+    img = Image.new("RGB", (320, 200), (245, 245, 245))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([0, 0, 320, 60], fill=(180, 20, 20))
+    draw.rectangle([20, 80, 300, 130], fill=(20, 30, 50))
+    draw.ellipse([220, 140, 300, 195], fill=(40, 140, 90))
+
+    png_buf, jpg_buf = io.BytesIO(), io.BytesIO()
+    img.save(png_buf, format="PNG")
+    img.save(jpg_buf, format="JPEG", quality=55)
+    png_b64 = "data:image/png;base64," + base64.b64encode(png_buf.getvalue()).decode("ascii")
+    jpg_b64 = "data:image/jpeg;base64," + base64.b64encode(jpg_buf.getvalue()).decode("ascii")
+
+    calls = {"n": 0}
+
+    def fake_vision(_jpeg, _note):
+        calls["n"] += 1
+        return {
+            "is_news_or_claim": True, "extracted_claim": "Judul berita editan tes",
+            "claimed_outlet": "ContohNews", "assessment": "timpaan", "confidence": 0.9,
+            "visual_signals": ["Kotak teks menimpa teks asli."],
+            "explanation_id": "Teks judul tampak ditimpa.", "search_keywords": "berita editan tes",
+            "model": "google/gemini-4-hydrogen",
+        }
+
+    first = timpa.analyze_web_submission(image_base64=png_b64, vision_fn=fake_vision, news_fn=lambda q, limit=5: [])
+    second = timpa.analyze_web_submission(image_base64=jpg_b64, vision_fn=fake_vision, news_fn=lambda q, limit=5: [])
+    assert first["cached"] == 0 and second["cached"] == 1
+    assert calls["n"] == 1
+
+
+def test_cleanup_old_uploads_deletes_expired_private_but_keeps_pending():
+    from antihoax.db import get_conn
+
+    def fake_vision(_jpeg, _note):
+        return {
+            "is_news_or_claim": True, "extracted_claim": "Contoh klaim berita tes",
+            "claimed_outlet": None, "assessment": "forge", "confidence": 0.9,
+            "visual_signals": [], "explanation_id": "Tes.", "search_keywords": "contoh",
+            "model": "google/gemini-4-hydrogen",
+        }
+
+    priv = timpa.analyze_web_submission(image_base64=_make_sample_image_b64((10, 20, 30)),
+                                        vision_fn=fake_vision, news_fn=lambda q, limit=5: [])
+    pend = timpa.analyze_web_submission(image_base64=_make_sample_image_b64((200, 100, 50)),
+                                        vision_fn=fake_vision, news_fn=lambda q, limit=5: [])
+    timpa.request_publish(pend["id"], token=pend.get("publish_token"))
+
+    priv_path = timpa.uploads_dir() / priv["image_file"]
+    pend_path = timpa.uploads_dir() / pend["image_file"]
+    assert priv_path.is_file() and pend_path.is_file()
+
+    # Backdate both rows by 2 hours
+    with get_conn() as conn:
+        conn.execute("UPDATE web_checks SET created_at = created_at - 7200")
+
+    removed = timpa.cleanup_old_uploads(private_ttl_s=3600)
+    assert removed == 1
+    assert not priv_path.exists()
+    assert pend_path.is_file()
+
+
+# --- news cross-check: a debunk is never a confirmation -------------------------------------
+
+def _news(title, publisher="Kompas.com", credible=True):
+    return {"title": title, "publisher": publisher, "url": "https://example.com/" + str(abs(hash(title))),
+            "published_at": "", "credible": credible}
+
+
+def test_debunk_headline_does_not_confirm_the_hoax():
+    claim = "Vaksin Covid mengandung chip pelacak"
+    news = [_news("[SALAH] Vaksin Covid Mengandung Chip Pelacak", "TurnBackHoax"),
+            _news("Cek Fakta: Hoaks Vaksin Covid Mengandung Chip Pelacak")]
+    res = timpa.analyze_web_submission(text=claim, news_fn=lambda q, limit=5: news)
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+    assert "membantah klaim serupa" in res["summary_id"]
+    assert all(n["debunk"] for n in res["news_evidence"])
+
+
+def test_fact_checker_headline_never_corroborates_even_without_debunk_words():
+    ev = timpa._evaluate_news_evidence("Pemerintah bagikan HP gratis untuk pelajar",
+                                       None, [_news("Pemerintah Bagikan HP Gratis untuk Pelajar", "CekFakta.com")])
+    assert ev["corroborated"] is False
+
+
+def test_shared_words_alone_do_not_confirm():
+    # same topic, different statement: 4 of 5 words shared, but not the same headline
+    ev = timpa._evaluate_news_evidence("Harga BBM naik besok pagi",
+                                       None, [_news("Menteri pastikan harga BBM tidak naik besok, stok aman sampai akhir tahun")])
+    assert ev["corroborated"] is False
+
+
+def test_same_claim_check_decides_when_it_is_on(monkeypatch):
+    class Checker:
+        def __init__(self, same, opposite):
+            self.same, self.opposite = same, opposite
+
+        def check(self, claim, fc):
+            return type("CC", (), {"entailment": self.same, "contradiction": self.opposite})()
+
+    monkeypatch.setattr(config, "settings", dataclasses.replace(config.settings, claim_check=True))
+    exact = [_news("BMKG Prakiraan Hujan Lebat di Pulau Jawa Akhir Pekan Ini")]
+    monkeypatch.setattr(timpa.classifier, "get_checker", lambda: Checker(0.2, 0.1))
+    assert timpa._evaluate_news_evidence(exact[0]["title"], None, exact)["corroborated"] is False  # model disagrees
+    monkeypatch.setattr(timpa.classifier, "get_checker", lambda: Checker(0.95, 0.02))
+    assert timpa._evaluate_news_evidence(exact[0]["title"], None, exact)["corroborated"] is True
+
+
+# --- public endpoints: rate limit and opt-in ------------------------------------------------
+
+def _client():
+    from fastapi.testclient import TestClient
+    from antihoax import app as app_module
+    app_module._RATE_BUCKETS.clear()
+    return TestClient(app_module.app), app_module
+
+
+def test_rate_limit_ignores_a_faked_forwarded_for_header(monkeypatch):
+    client, app_module = _client()
+    monkeypatch.setattr(app_module.timpa, "analyze_web_submission", lambda **kw: {"ok": True})
+    codes = [client.post("/api/public/check", json={"text": "satu dua tiga empat"},
+                         headers={"X-Forwarded-For": f"10.0.0.{n}"}).status_code for n in range(21)]
+    assert codes[:20] == [200] * 20 and codes[20] == 429  # 21 different "addresses", one visitor
+
+
+def test_behind_a_trusted_proxy_the_proxys_entry_is_used(monkeypatch):
+    client, app_module = _client()
+    monkeypatch.setattr(config, "settings", dataclasses.replace(config.settings, trust_proxy=True))
+    monkeypatch.setattr(app_module.timpa, "analyze_web_submission", lambda **kw: {"ok": True})
+    # the visitor fakes the first entry each time; the proxy appends the real address last
+    codes = [client.post("/api/public/check", json={"text": "satu dua tiga empat"},
+                         headers={"X-Forwarded-For": f"1.1.1.{n}, 203.0.113.7"}).status_code for n in range(21)]
+    assert codes[20] == 429
+    other = client.post("/api/public/check", json={"text": "satu dua tiga empat"},
+                        headers={"X-Forwarded-For": "203.0.113.8"})
+    assert other.status_code == 200
+
+
+def test_publish_endpoint_needs_the_checks_token(seeded):
+    client, _ = _client()
+    res = client.post("/api/public/check", json={"text": "Minum air garam hangat menyembuhkan demam berdarah"}).json()
+    assert client.post(f"/api/public/check/{res['id']}/publish", json={}).status_code == 422
+    assert client.post(f"/api/public/check/{res['id']}/publish", json={"token": "guess"}).status_code == 403
+    ok = client.post(f"/api/public/check/{res['id']}/publish", json={"token": res["publish_token"]})
+    assert ok.status_code == 200 and ok.json()["publish_status"] == "pending"

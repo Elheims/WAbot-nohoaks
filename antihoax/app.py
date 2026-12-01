@@ -3,18 +3,20 @@
 Run:  uvicorn antihoax.app:app --reload
 """
 import json
+import re
 import secrets
 import threading
 import time
 import uuid
+from collections import defaultdict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from antihoax import classifier, config, jobs, metrics, whatsapp
+from antihoax import classifier, config, jobs, metrics, timpa, whatsapp
 from antihoax.db import get_conn, init_db
 from antihoax.ingest import run_ingest
 from antihoax.log import log
@@ -25,6 +27,7 @@ STATIC = Path(__file__).parent / "static"
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     init_db()
+    timpa.cleanup_old_uploads()
     stop = threading.Event()
     thread = None
     if config.settings.inline_worker:
@@ -135,16 +138,128 @@ def conversation(sender: str = "6281200000000", limit: int = 30):
     return [dict(r) for r in reversed(rows)]
 
 
+# --- Anti-Timpa public web checker -------------------------------------------
+
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS: dict[str, list[float]] = defaultdict(list)
+_UPLOAD_NAME_RE = re.compile(r"^[a-f0-9]{24}\.jpg$")
+
+
+def _client_ip(request: Request) -> str:
+    """The visitor's address. X-Forwarded-For is only trusted behind our own proxy
+    (TRUST_PROXY=1), and then only its last entry, the one that proxy added: the
+    entries before it are whatever the visitor sent."""
+    direct = request.client.host if request.client else "unknown"
+    if config.settings.trust_proxy:
+        forwarded = [p.strip() for p in (request.headers.get("x-forwarded-for") or "").split(",") if p.strip()]
+        if forwarded:
+            return forwarded[-1]
+    return direct
+
+
+def _check_public_rate_limit(request: Request, bucket: str = "check", max_req: int = 20, window_s: int = 900) -> None:
+    key = f"{bucket}:{_client_ip(request)}"
+    now = time.time()
+    cutoff = now - window_s
+    with _RATE_LOCK:
+        hits = [t for t in _RATE_BUCKETS[key] if t >= cutoff]
+        if len(hits) >= max_req:
+            _RATE_BUCKETS[key] = hits
+            raise HTTPException(status_code=429, detail="Terlalu banyak permintaan. Coba lagi beberapa menit lagi.")
+        hits.append(now)
+        _RATE_BUCKETS[key] = hits
+
+
+class PublicCheckRequest(BaseModel):
+    text: str | None = None
+    image_base64: str | None = None
+
+
+class PublishOptInRequest(BaseModel):
+    token: str  # the publish_token returned with the check result
+    note: str | None = None
+
+
+class ChannelStatusUpdate(BaseModel):
+    status: str  # pending | published | dismissed
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+@app.get("/cek", response_class=HTMLResponse)
+def public_checker():
+    return (STATIC / "checker.html").read_text(encoding="utf-8")
+
+
+@app.get("/api/public/meta")
+def public_meta():
+    with get_conn() as conn:
+        fc_total = conn.execute("SELECT COUNT(*) FROM fact_checks").fetchone()[0]
+    usage = timpa.vision_usage_today()
+    return {
+        "vision_configured": usage["configured"],
+        "vision_remaining": usage["remaining"],
+        "wa_channel_url": config.settings.wa_channel_url,
+        "fact_checks_total": fc_total,
+    }
+
+
+def _strip_private_fields(result: dict) -> dict:
+    """Public /cek responses do not expose internal upload filenames or raw model dumps."""
+    return {k: v for k, v in result.items() if k not in ("image_file", "image_url", "vision_raw")}
+
+
+@app.post("/api/public/check")
+def public_check(payload: PublicCheckRequest, request: Request):
+    _check_public_rate_limit(request)
+    try:
+        return _strip_private_fields(
+            timpa.analyze_web_submission(text=payload.text, image_base64=payload.image_base64)
+        )
+    except timpa.TimpaError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.post("/api/public/check/{check_id}/publish")
+def public_request_publish(check_id: int, body: PublishOptInRequest, request: Request):
+    _check_public_rate_limit(request, bucket="publish", max_req=10)
+    try:
+        return _strip_private_fields(timpa.request_publish(check_id, body.note, body.token))
+    except timpa.TimpaError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.get("/api/uploads/{filename}", dependencies=[Depends(require_admin)])
+def get_upload(filename: str):
+    if not _UPLOAD_NAME_RE.match(filename):
+        raise HTTPException(status_code=404)
+    path = timpa.uploads_dir() / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+    return FileResponse(path, media_type="image/jpeg")
+
+
 # --- Dashboard API -------------------------------------------------------------
-
-@app.get("/", include_in_schema=False)
-def root():
-    return RedirectResponse("/dashboard")
-
 
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
     return (STATIC / "dashboard.html").read_text(encoding="utf-8")
+
+
+@app.get("/api/channel-queue", dependencies=[Depends(require_admin)])
+def channel_queue(status: str = Query(default="pending", pattern="^(pending|published|dismissed|all|recent)$"),
+                  limit: int = Query(default=50, le=200)):
+    return {
+        "items": timpa.list_channel_queue(status=status, limit=limit),
+        "usage": timpa.vision_usage_today(),
+    }
+
+
+@app.post("/api/channel-queue/{check_id}", dependencies=[Depends(require_admin)])
+def set_channel_status(check_id: int, body: ChannelStatusUpdate):
+    try:
+        return timpa.update_channel_status(check_id, body.status)
+    except timpa.TimpaError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 @app.get("/api/meta", dependencies=[Depends(require_admin)])
@@ -196,6 +311,7 @@ def overview(range: str = Query(default="24h", pattern="^(1h|24h|7d)$")):
 def list_messages(filter: str = Query(default="all"), limit: int = Query(default=50, le=200)):
     """filter: all | problems | review | <LABEL>"""
     where, args = "", []
+    include_web = filter == "all" or filter in metrics.LABELS
     if filter == "problems":
         where = " WHERE j.status='failed' OR o.status='failed'"
     elif filter == "review":
@@ -203,9 +319,48 @@ def list_messages(filter: str = Query(default="all"), limit: int = Query(default
     elif filter in metrics.LABELS:
         where, args = " WHERE v.label=?", [filter]
     with get_conn() as conn:
-        rows = conn.execute(MESSAGE_ROW_SQL + where + " ORDER BY m.id DESC LIMIT ?",
-                            (*args, limit)).fetchall()
-    return [dict(r) for r in rows]
+        wa_rows = [{**dict(r), "source_kind": "whatsapp"} for r in conn.execute(
+            MESSAGE_ROW_SQL + where + " ORDER BY m.id DESC LIMIT ?", (*args, limit)
+        ).fetchall()]
+        web_rows = []
+        if include_web:
+            w_where = " WHERE w.verdict_label=?" if filter in metrics.LABELS else ""
+            w_args = [filter] if filter in metrics.LABELS else []
+            for r in conn.execute(
+                "SELECT w.*, f.title fc_title, f.url fc_url"
+                " FROM web_checks w LEFT JOIN fact_checks f ON f.id=w.fact_check_id"
+                + w_where + " ORDER BY w.id DESC LIMIT ?",
+                (*w_args, limit),
+            ).fetchall():
+                web_rows.append({
+                    "id": r["id"],
+                    "source_kind": "web",
+                    "wa_message_id": f"web.{r['id']}",
+                    "msg_type": r["input_kind"],
+                    "text": r["extracted_claim"] or r["input_text"] or f"({r['input_kind']})",
+                    "received_at": r["created_at"],
+                    "label": r["verdict_label"],
+                    "match_score": r["match_score"],
+                    "cached": r["cached"],
+                    "outbox_status": "web",
+                    "delivery_status": r["input_kind"],
+                    "job_status": "done",
+                    "fc_title": r["fc_title"],
+                    "fc_url": r["fc_url"],
+                    "total_tokens": r["total_tokens"],
+                    "cost_usd": r["cost_usd"],
+                })
+    combined = sorted(wa_rows + web_rows, key=lambda x: x["received_at"], reverse=True)
+    return combined[:limit]
+
+
+@app.get("/api/web-checks/{check_id}", dependencies=[Depends(require_admin)])
+def web_check_detail(check_id: int):
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM web_checks WHERE id=?", (check_id,)).fetchone()
+        if not row:
+            raise HTTPException(status_code=404)
+        return timpa._hydrate_row(conn, row)
 
 
 @app.get("/api/messages/{message_id}", dependencies=[Depends(require_admin)])
