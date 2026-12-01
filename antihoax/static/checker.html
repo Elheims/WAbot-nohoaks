@@ -12,13 +12,15 @@
     if (t === "light" || t === "dark") r.dataset.theme = t;
     if (localStorage.getItem("antitimpa.contrast") === "high") r.dataset.contrast = "high";
     if (localStorage.getItem("antitimpa.spacing") === "wide") r.dataset.spacing = "wide";
-    const f = Number(localStorage.getItem("antitimpa.font"));
-    if (f >= 14 && f <= 24) r.style.setProperty("--base", f + "px");
+    if (localStorage.getItem("antitimpa.dyslexic") === "1") r.dataset.dyslexic = "1";
+    const pct = Number(localStorage.getItem("antitimpa.fontPct"));
+    if (pct >= 90 && pct <= 150) r.style.setProperty("--base", (16 * pct / 100) + "px");
   } catch {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css">
 <style>
   /* Matches dashboard.html: colour only carries verdict or real alerts.
      Everything else is neutral ink and paper so the verdict stands out cleanly. */
@@ -85,6 +87,10 @@
   :root[data-contrast="high"] .a11y-menu { border-width: 2px; }
   :root[data-contrast="high"] a { text-decoration: underline; text-decoration-thickness: 2px; }
   :root[data-spacing="wide"] body { line-height: 1.9; letter-spacing: 0.02em; word-spacing: 0.08em; }
+  :root[data-dyslexic="1"] { --font: "OpenDyslexicRegular", "OpenDyslexic", "Lexend", system-ui, sans-serif; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important; }
+  }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -150,6 +156,21 @@
   }
   .a11y-seg button + button { border-left: 1px solid var(--rule-strong); }
   .a11y-seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+  .a11y-stepper {
+    display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
+  }
+  .a11y-stepper button {
+    border: 0; background: transparent; padding: 7px 0;
+    cursor: pointer; font-size: 16px; font-weight: 700; color: var(--ink);
+  }
+  .a11y-stepper button:hover:not(:disabled) { background: var(--sheet-2); }
+  .a11y-stepper button:disabled { opacity: 0.35; cursor: default; }
+  .a11y-stepper span {
+    text-align: center; font-size: 13.5px; font-weight: 700;
+    border-left: 1px solid var(--rule-strong); border-right: 1px solid var(--rule-strong);
+    padding: 7px 0; font-variant-numeric: tabular-nums;
+  }
   .a11y-toggle {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 4px 0; cursor: pointer;
@@ -366,10 +387,10 @@
 
         <div class="a11y-group">
           <span class="a11y-label">Ukuran huruf</span>
-          <div class="a11y-seg" id="a11y-font" role="group" aria-label="Ukuran huruf">
-            <button type="button" data-font="16">Normal</button>
-            <button type="button" data-font="19">Besar</button>
-            <button type="button" data-font="22">Sangat besar</button>
+          <div class="a11y-stepper" role="group" aria-label="Ukuran huruf">
+            <button type="button" id="font-dec" aria-label="Perkecil ukuran huruf">−</button>
+            <span id="font-val" aria-live="polite">100%</span>
+            <button type="button" id="font-inc" aria-label="Perbesar ukuran huruf">+</button>
           </div>
         </div>
 
@@ -383,6 +404,10 @@
         </div>
 
         <div class="a11y-group">
+          <div class="a11y-toggle" data-switch="dyslexic">
+            <span>Font ramah disleksia</span>
+            <button type="button" class="switch" id="sw-dyslexic" role="switch" aria-checked="false" aria-label="Font ramah disleksia"></button>
+          </div>
           <div class="a11y-toggle" data-switch="contrast">
             <span>Kontras tinggi</span>
             <button type="button" class="switch" id="sw-contrast" role="switch" aria-checked="false" aria-label="Kontras tinggi"></button>
@@ -500,8 +525,9 @@ const VERDICT_META = {
 const state = {
   mode: "image",
   imageDataUrl: null,
-  fontPx: 16,
+  fontPct: 100,
   theme: "system",
+  dyslexic: false,
   contrast: false,
   spacing: false,
   autoSpeak: false,
@@ -516,15 +542,18 @@ function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
 
 function applyA11y() {
   const r = document.documentElement;
-  r.style.setProperty("--base", state.fontPx + "px");
+  r.style.setProperty("--base", (16 * state.fontPct / 100) + "px");
   if (state.theme === "system") delete r.dataset.theme; else r.dataset.theme = state.theme;
+  if (state.dyslexic) r.dataset.dyslexic = "1"; else delete r.dataset.dyslexic;
   if (state.contrast) r.dataset.contrast = "high"; else delete r.dataset.contrast;
   if (state.spacing) r.dataset.spacing = "wide"; else delete r.dataset.spacing;
 
-  $("#a11y-font").querySelectorAll("button").forEach(b =>
-    b.setAttribute("aria-pressed", String(Number(b.dataset.font) === state.fontPx)));
+  $("#font-val").textContent = `${state.fontPct}%`;
+  $("#font-dec").disabled = state.fontPct <= 90;
+  $("#font-inc").disabled = state.fontPct >= 150;
   $("#a11y-theme").querySelectorAll("button").forEach(b =>
     b.setAttribute("aria-pressed", String(b.dataset.theme === state.theme)));
+  $("#sw-dyslexic").setAttribute("aria-checked", String(state.dyslexic));
   $("#sw-contrast").setAttribute("aria-checked", String(state.contrast));
   $("#sw-spacing").setAttribute("aria-checked", String(state.spacing));
   $("#sw-autospeak").setAttribute("aria-checked", String(state.autoSpeak));
@@ -532,10 +561,11 @@ function applyA11y() {
 }
 
 (() => {
-  const f = Number(lsGet("antitimpa.font", "16"));
-  state.fontPx = [16, 19, 22].includes(f) ? f : 16;
+  const pct = Number(lsGet("antitimpa.fontPct", "100"));
+  state.fontPct = (pct >= 90 && pct <= 150) ? pct : 100;
   const t = lsGet("antihoax.theme", "system");
   state.theme = ["system", "light", "dark"].includes(t) ? t : "system";
+  state.dyslexic = lsGet("antitimpa.dyslexic", "") === "1";
   state.contrast = lsGet("antitimpa.contrast", "") === "high";
   state.spacing = lsGet("antitimpa.spacing", "") === "wide";
   state.autoSpeak = lsGet("antitimpa.autospeak", "") === "1";
@@ -555,12 +585,13 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !$("#a11y-menu").hidden) { setMenuOpen(false); $("#a11y-btn").focus(); }
 });
 
-$("#a11y-font").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  state.fontPx = Number(b.dataset.font);
-  lsSet("antitimpa.font", String(state.fontPx));
+function stepFont(delta) {
+  state.fontPct = Math.max(90, Math.min(150, state.fontPct + delta));
+  lsSet("antitimpa.fontPct", String(state.fontPct));
   applyA11y();
-});
+}
+$("#font-dec").addEventListener("click", () => stepFont(-10));
+$("#font-inc").addEventListener("click", () => stepFont(10));
 $("#a11y-theme").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   state.theme = b.dataset.theme;
@@ -570,15 +601,16 @@ $("#a11y-theme").addEventListener("click", e => {
 document.querySelectorAll(".a11y-toggle").forEach(row => {
   row.addEventListener("click", () => {
     const kind = row.dataset.switch;
-    if (kind === "contrast") { state.contrast = !state.contrast; state.contrast ? lsSet("antitimpa.contrast", "high") : lsDel("antitimpa.contrast"); }
+    if (kind === "dyslexic") { state.dyslexic = !state.dyslexic; state.dyslexic ? lsSet("antitimpa.dyslexic", "1") : lsDel("antitimpa.dyslexic"); }
+    else if (kind === "contrast") { state.contrast = !state.contrast; state.contrast ? lsSet("antitimpa.contrast", "high") : lsDel("antitimpa.contrast"); }
     else if (kind === "spacing") { state.spacing = !state.spacing; state.spacing ? lsSet("antitimpa.spacing", "wide") : lsDel("antitimpa.spacing"); }
     else if (kind === "autospeak") { state.autoSpeak = !state.autoSpeak; state.autoSpeak ? lsSet("antitimpa.autospeak", "1") : lsDel("antitimpa.autospeak"); }
     applyA11y();
   });
 });
 $("#a11y-reset").addEventListener("click", () => {
-  state.fontPx = 16; state.theme = "system"; state.contrast = false; state.spacing = false; state.autoSpeak = false;
-  ["antitimpa.font", "antihoax.theme", "antitimpa.contrast", "antitimpa.spacing", "antitimpa.autospeak"].forEach(lsDel);
+  state.fontPct = 100; state.theme = "system"; state.dyslexic = false; state.contrast = false; state.spacing = false; state.autoSpeak = false;
+  ["antitimpa.fontPct", "antitimpa.font", "antihoax.theme", "antitimpa.dyslexic", "antitimpa.contrast", "antitimpa.spacing", "antitimpa.autospeak"].forEach(lsDel);
   applyA11y();
 });
 
