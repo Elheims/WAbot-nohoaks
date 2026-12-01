@@ -1,15 +1,16 @@
-# Anti-hoax WhatsApp bot (prototype)
+# Anti-Timpa (web checker & anti-hoax prototype)
 
-Forward a WhatsApp message to the bot and it replies with whether the claim has
-already been fact-checked (HOAKS / MENYESATKAN / PENIPUAN / BENAR) or is
-BELUM TERVERIFIKASI (unverified), with the source link.
+Upload a news screenshot or paste a suspicious WhatsApp forward on the public web
+checker (`/` or `/cek`) to see whether the image looks edited (**TIMPAAN**), made up
+(**FORGE**), or already fact-checked (**HOAKS / MENYESATKAN / PENIPUAN / BENAR**), with
+sources and an opt-in queue to share warnings on your **WhatsApp Channel**.
 
-> **Status (29 Nov 2026):** this bot stays a prototype. ANTI-TIMPA points people to
-> **Kalimasada**, MAFINDO's fact-check chatbot on WhatsApp (**+62 859-2160-0500**),
-> instead of running its own number: Meta's business verification blocked the Cloud
-> API, and an unofficial WhatsApp Web link got the test number restricted. This repo
-> keeps the matcher, its evaluation, the console and the fact-check films, whose last
-> shot sends viewers to Kalimasada. Kalimasada is MAFINDO's service: credit it as theirs.
+> **Status (1 Dec 2026):** Meta's business verification blocked the WhatsApp Cloud API,
+> and an unofficial WhatsApp Web link got the test number restricted, so the project
+> now runs as the **Anti-Timpa web checker** paired with a **manually curated WhatsApp
+> Channel** (managed from `/dashboard#channel`). The WhatsApp Cloud API bot code stays
+> in the repo as a prototype, and the sample film in `video/stories/1042.json` still
+> credits MAFINDO's Kalimasada (`+62 859-2160-0500`) on its closing card.
 
 ## How it works
 
