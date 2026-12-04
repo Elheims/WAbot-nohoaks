@@ -279,7 +279,35 @@ def _extract_json_object(text: str) -> dict:
                 return obj
         except json.JSONDecodeError:
             pass
-    raise TimpaError("Respons Vision AI tidak dapat dibaca. Coba lagi sebentar.", 502)
+    raise TimpaError("Respons Vision AI tidak dapat dibaca. Coba lagi sebentar.", 503)
+
+
+# Output cap per Vision call; the model's hidden thinking counts toward it (about 800
+# tokens on a simple screenshot), so 1200 cut busy posters off mid-JSON. Only tokens
+# used are billed. A cut-off answer is retried once with the larger cap.
+VISION_MAX_TOKENS = (3000, 6000)
+
+
+def _post_vision(url: str, headers: dict, payload: dict) -> dict:
+    """POST to the Vision endpoint. Failures are 503, not 502: Cloudflare in front of
+    the site replaces a 502 with its own page, so the visitor would lose our message."""
+    try:
+        resp = httpx.post(url, headers=headers, json=payload, timeout=60)
+        # Fallback if a provider/model rejects optional `reasoning` or `response_format`
+        if resp.status_code == 400:
+            fallback_payload = {k: v for k, v in payload.items() if k not in ("reasoning", "response_format")}
+            resp = httpx.post(url, headers=headers, json=fallback_payload, timeout=60)
+        if resp.status_code == 402:
+            raise TimpaError("Saldo/limit kredit API Vision sudah habis.", 402)
+        if resp.status_code == 429:
+            raise TimpaError("Server AI sedang padat (rate limit). Coba lagi beberapa detik.", 429)
+        resp.raise_for_status()
+        return resp.json()
+    except TimpaError:
+        raise
+    except Exception as exc:
+        log("timpa.vision_error", level=40, error=repr(exc))
+        raise TimpaError("Gagal menghubungi layanan Vision AI. Coba lagi sebentar.", 503) from exc
 
 
 def inspect_image_with_vision(jpeg_bytes: bytes, user_note: str = "") -> dict:
@@ -305,7 +333,7 @@ def inspect_image_with_vision(jpeg_bytes: bytes, user_note: str = "") -> dict:
     payload = {
         "model": s.vision_model,
         "temperature": 0.1,
-        "max_tokens": 1200,
+        "max_tokens": VISION_MAX_TOKENS[0],
         "reasoning": {"effort": "minimal"},
         "response_format": {"type": "json_object"},
         "messages": [
@@ -326,43 +354,33 @@ def inspect_image_with_vision(jpeg_bytes: bytes, user_note: str = "") -> dict:
         "X-Title": "Anti-Timpa",
     }
     url = f"{s.vision_base_url.rstrip('/')}/chat/completions"
-    try:
-        resp = httpx.post(url, headers=headers, json=payload, timeout=60)
-        # Fallback if a provider/model rejects optional `reasoning` or `response_format`
-        if resp.status_code == 400:
-            fallback_payload = {k: v for k, v in payload.items() if k not in ("reasoning", "response_format")}
-            resp = httpx.post(url, headers=headers, json=fallback_payload, timeout=60)
-        if resp.status_code == 402:
-            raise TimpaError("Saldo/limit kredit API Vision sudah habis.", 402)
-        if resp.status_code == 429:
-            raise TimpaError("Server AI sedang padat (rate limit). Coba lagi beberapa detik.", 429)
-        resp.raise_for_status()
-        data = resp.json()
-    except TimpaError:
-        raise
-    except Exception as exc:
-        log("timpa.vision_error", level=40, error=repr(exc))
-        raise TimpaError("Gagal menghubungi layanan Vision AI. Periksa koneksi atau API key.", 502) from exc
+    usages = []
+    for attempt, cap in enumerate(VISION_MAX_TOKENS):
+        payload["max_tokens"] = cap
+        data = _post_vision(url, headers, payload)
+        usages.append(data.get("usage") or {})
+        content = ""
+        finish_reason = None
+        try:
+            choice = data["choices"][0]
+            finish_reason = choice.get("finish_reason")
+            msg_content = choice["message"].get("content")
+            if isinstance(msg_content, list):
+                content = "\n".join(p.get("text", "") for p in msg_content if isinstance(p, dict))
+            else:
+                content = str(msg_content or "")
+        except (KeyError, IndexError, TypeError) as exc:
+            raise TimpaError("Respons Vision AI kosong. Coba lagi sebentar.", 503) from exc
 
-    content = ""
-    finish_reason = None
-    try:
-        choice = data["choices"][0]
-        finish_reason = choice.get("finish_reason")
-        msg_content = choice["message"].get("content")
-        if isinstance(msg_content, list):
-            content = "\n".join(p.get("text", "") for p in msg_content if isinstance(p, dict))
-        else:
-            content = str(msg_content or "")
-    except (KeyError, IndexError, TypeError) as exc:
-        raise TimpaError("Respons Vision AI kosong.", 502) from exc
-
-    try:
-        parsed = _extract_json_object(content)
-    except TimpaError:
-        log("timpa.vision_parse_failed", level=40, model=data.get("model") or s.vision_model,
-            finish_reason=finish_reason, preview=content[:400])
-        raise
+        try:
+            parsed = _extract_json_object(content)
+            break
+        except TimpaError:
+            log("timpa.vision_parse_failed", level=40, model=data.get("model") or s.vision_model,
+                finish_reason=finish_reason, max_tokens=cap, preview=content[:400])
+            # Cut off before the JSON ended (its thinking counts toward the cap): once more, with room.
+            if finish_reason != "length" or attempt == len(VISION_MAX_TOKENS) - 1:
+                raise
     raw_assess = str(parsed.get("a") or parsed.get("assessment") or "uncertain").strip().lower()
     if raw_assess == "authentic":
         raw_assess = "authentic_looking"
@@ -391,17 +409,14 @@ def inspect_image_with_vision(jpeg_bytes: bytes, user_note: str = "") -> dict:
     if note and not note.endswith((".", "!", "?")):
         note += "."
 
-    usage = data.get("usage") or {}
-    p_tok = int(usage.get("prompt_tokens") or 0)
-    c_tok = int(usage.get("completion_tokens") or 0)
-    t_tok = int(usage.get("total_tokens") or (p_tok + c_tok))
-    raw_cost = usage.get("cost")
-    if raw_cost is not None:
-        try:
-            cost_usd = float(raw_cost)
-        except (TypeError, ValueError):
-            cost_usd = None
-    else:
+    # A retried call was billed for both attempts: count both.
+    p_tok = sum(int(u.get("prompt_tokens") or 0) for u in usages)
+    c_tok = sum(int(u.get("completion_tokens") or 0) for u in usages)
+    t_tok = sum(int(u.get("total_tokens") or 0) for u in usages) or (p_tok + c_tok)
+    try:
+        costs = [float(u["cost"]) for u in usages if u.get("cost") is not None]
+        cost_usd = sum(costs) if len(costs) == len(usages) else None
+    except (TypeError, ValueError):
         cost_usd = None
     if cost_usd is None and (p_tok or c_tok):
         # Fallback estimate using Gemini 4 Hydrogen rate ($1.50/1M in, $7.50/1M out)

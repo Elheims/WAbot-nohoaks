@@ -583,3 +583,67 @@ def test_a_debunk_written_as_salah_comma_never_confirms_the_hoax():
     res = timpa.analyze_web_submission(text=claim, news_fn=lambda q, limit=5: news)
     assert res["verdict_label"] != "BENAR"
     assert res["news_evidence"][0]["debunk"] is True
+
+
+# --- Vision answers cut off by the token cap ------------------------------------------------
+
+FULL_VISION_JSON = ('{"claim": "Rupiah Anjlok? Tenang Wong Desa Ora Nganggo Dollar", "outlet": "BEM FT UNDIP",'
+                    ' "a": "satire_meme", "c": 0.85, "flags": ["satire_parody"], "note": "Poster satir.",'
+                    ' "q": "rupiah anjlok wong desa dollar"}')
+
+
+def _fake_vision_api(monkeypatch, answers):
+    """answers: list of (content, finish_reason) returned in order; records each max_tokens."""
+    monkeypatch.setattr(config, "settings", dataclasses.replace(config.settings, vision_api_key="sk-test"))
+    caps = []
+
+    class Resp:
+        status_code = 200
+        def __init__(self, content, reason):
+            self._data = {"model": "google/gemini-4-hydrogen",
+                          "choices": [{"finish_reason": reason, "message": {"content": content}}],
+                          "usage": {"prompt_tokens": 1500, "completion_tokens": 1000, "total_tokens": 2500, "cost": 0.01}}
+        def raise_for_status(self): pass
+        def json(self): return self._data
+
+    def post(url, headers=None, json=None, timeout=None):
+        caps.append(json["max_tokens"])
+        return Resp(*answers[len(caps) - 1])
+
+    monkeypatch.setattr(timpa.httpx, "post", post)
+    return caps
+
+
+def test_vision_answer_cut_off_is_retried_with_more_room(monkeypatch):
+    caps = _fake_vision_api(monkeypatch, [(FULL_VISION_JSON[:120], "length"), (FULL_VISION_JSON, "stop")])
+    v = timpa.inspect_image_with_vision(b"\xff\xd8\xff\xd9")
+    assert caps == list(timpa.VISION_MAX_TOKENS)
+    assert v["assessment"] == "satire_meme" and v["extracted_claim"].startswith("Rupiah Anjlok")
+    assert v["total_tokens"] == 5000 and v["cost_usd"] == pytest.approx(0.02)  # both calls were billed
+
+
+def test_vision_answer_cut_off_twice_is_a_503_with_a_readable_message(monkeypatch):
+    _fake_vision_api(monkeypatch, [(FULL_VISION_JSON[:120], "length")] * 2)
+    with pytest.raises(timpa.TimpaError) as exc:
+        timpa.inspect_image_with_vision(b"\xff\xd8\xff\xd9")
+    assert exc.value.status_code == 503  # Cloudflare replaces a 502 with its own page
+    assert "Coba lagi" in str(exc.value)
+
+
+def test_unreadable_vision_answer_that_was_not_cut_off_is_not_retried(monkeypatch):
+    caps = _fake_vision_api(monkeypatch, [("maaf, saya tidak bisa", "stop")])
+    with pytest.raises(timpa.TimpaError) as exc:
+        timpa.inspect_image_with_vision(b"\xff\xd8\xff\xd9")
+    assert exc.value.status_code == 503 and len(caps) == 1
+
+
+def test_vision_connection_failure_is_a_503(monkeypatch):
+    monkeypatch.setattr(config, "settings", dataclasses.replace(config.settings, vision_api_key="sk-test"))
+
+    def boom(*a, **k):
+        raise timpa.httpx.ConnectError("down")
+
+    monkeypatch.setattr(timpa.httpx, "post", boom)
+    with pytest.raises(timpa.TimpaError) as exc:
+        timpa.inspect_image_with_vision(b"\xff\xd8\xff\xd9")
+    assert exc.value.status_code == 503
