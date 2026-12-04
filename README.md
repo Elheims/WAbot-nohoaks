@@ -170,7 +170,7 @@ Tests:
 
 1. **Image analysis:** Checks EXIF editing-app tags and JPEG Error Level Analysis (ELA) locally, then sends a resized (max 1024px) JPEG to the configured Gemini Vision model (`google/gemini-4-hydrogen` via OpenRouter by default) using compact flag codes expanded into consistent Indonesian phrasing.
 2. **Fact-check matching:** Matches the extracted or pasted claim against stored TurnBackHoax.id + cekfakta.com articles using a 50/50 hybrid index (char 3–5-gram TF-IDF + `paraphrase-multilingual-mpnet-base-v2`) confirmed by bidirectional multilingual NLI (`mDeBERTa-v3-base-xnli-multilingual-nli-2mil7`).
-3. **Google News Indonesia cross-check:** Queries free Google News ID RSS to verify whether credible Indonesian outlets published the claim. Debunk headlines (`[SALAH] ...`, `"Cek Fakta: Hoaks ..."`) and fact-checker outlets never corroborate a claim as `BENAR`.
+3. **Google News Indonesia cross-check:** Queries free Google News ID RSS to verify whether credible Indonesian outlets published the claim. Debunk headlines (`[SALAH] ...`, `"Cek Fakta: Hoaks ..."`) and fact-checker outlets never corroborate a claim as `BENAR`. A debunk whose headline, without its verdict words, states the same claim (claim check ≥ 85%, or a near-exact match when it is off) gives `HOAKS` when it comes from a fact-checker or from two different outlets; correction-style headlines (`"Video Ini Bukan ..."`) never count.
 4. **Cost & abuse guardrails:**
    - **Perceptual cache (64-bit dHash, Hamming distance ≤ 4):** Re-uploads and WhatsApp re-compressed copies of the same screenshot reuse the cached result for **\$0**.
    - **Hard daily cap (`VISION_DAILY_LIMIT`):** Stops paid Vision calls once the daily cap is reached.

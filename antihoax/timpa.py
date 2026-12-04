@@ -29,6 +29,7 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 from antihoax import classifier, config
+from antihoax.claimcheck import CORRECTION_TITLE_RE
 from antihoax.db import get_conn
 from antihoax.log import log
 from antihoax.matching import normalize
@@ -463,9 +464,24 @@ DEBUNK_RE = re.compile(
 FACT_CHECKERS = ("turnbackhoax", "cekfakta", "mafindo", "cek fakta")
 
 
+def _is_fact_checker(item: dict) -> bool:
+    return any(f in (item.get("publisher") or "").lower() for f in FACT_CHECKERS)
+
+
 def _is_debunk(item: dict) -> bool:
-    return bool(DEBUNK_RE.search(item.get("title") or "")) or any(
-        f in (item.get("publisher") or "").lower() for f in FACT_CHECKERS)
+    return bool(DEBUNK_RE.search(item.get("title") or "")) or _is_fact_checker(item)
+
+
+def _debunk_core(title: str) -> str:
+    """The claim a debunk headline reports, without its verdict words:
+    "[Hoaks] Asap Rokok Mampu Membunuh Virus Corona" -> "Asap Rokok Mampu Membunuh Virus Corona"."""
+    core = DEBUNK_RE.sub(" ", title or "")
+    core = re.sub(r"\s+", " ", core)
+    return re.sub(r"^[\s:;,.!?|\-–—]+|[\s:;,.!?|\-–—]+$", "", core)
+
+
+DEBUNK_SAME_MIN = 0.85   # same-claim check must be this sure the debunked claim is the visitor's
+DEBUNK_NLI_BUDGET = 3    # at most this many extra model runs per check, for debunk headlines
 
 
 def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: list[dict]) -> dict:
@@ -474,9 +490,15 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
     A credible outlet corroborates only with a headline that states the same claim and
     is not a debunk: the same-claim check must agree when it is on; without it, the
     headline must be a near-exact match both ways. Shared words alone never confirm.
-    Debunk headlines that match the claim are kept as `debunks` (a reason to warn)."""
+
+    Debunk headlines that match the claim are kept as `debunks` (a reason to warn).
+    One `refutes` the claim when, without its verdict words, it states the SAME claim:
+    the same-claim check agrees (or, without it, a near-exact match both ways), and it
+    is not a correction-style headline ("Video Ini Bukan ..."), which the model misreads.
+    `debunked` needs a refuting headline from a fact-checker, or from two outlets."""
     if not claim or not news_items:
-        return {"corroborated": False, "outlet_contradicted": False, "debunks": [], "items": news_items}
+        return {"corroborated": False, "outlet_contradicted": False, "debunks": [],
+                "debunked": False, "refuting": [], "items": news_items}
 
     outlet_low = (claimed_outlet or "").lower()
     corroborated = False
@@ -486,13 +508,28 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
 
     use_nli = config.settings.claim_check
     checker = classifier.get_checker() if use_nli else None
+    debunk_budget = DEBUNK_NLI_BUDGET
 
     for idx, item in enumerate(news_items):
         overlap = _token_overlap(claim, item["title"])
         both_ways = _token_overlap(claim, item["title"], of_longer=True)  # every word of both, not just the shorter
         debunk = _is_debunk(item)
         same = opposite = None
-        if checker is not None and idx < 3 and overlap >= 0.25:
+        refutes = False
+        if debunk:
+            core = _debunk_core(item["title"])
+            if overlap >= 0.5 and core and not CORRECTION_TITLE_RE.search(core):
+                if checker is None:
+                    refutes = _token_overlap(claim, core, of_longer=True) >= 0.8
+                elif debunk_budget > 0:
+                    debunk_budget -= 1
+                    try:
+                        cc = checker.check(claim, {"title": core, "body": ""})
+                        same, opposite = round(cc.entailment, 3), round(cc.contradiction, 3)
+                        refutes = same >= DEBUNK_SAME_MIN and opposite < 0.5
+                    except Exception:
+                        same = opposite = None
+        elif checker is not None and idx < 3 and overlap >= 0.25:
             try:
                 cc = checker.check(claim, {"title": item["title"], "body": ""})
                 same, opposite = round(cc.entailment, 3), round(cc.contradiction, 3)
@@ -500,7 +537,7 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
                 same = opposite = None
 
         row = {**item, "overlap": round(overlap, 2), "same_claim": same, "opposite_claim": opposite,
-               "debunk": debunk}
+               "debunk": debunk, "refutes": refutes}
         enriched.append(row)
 
         if debunk:
@@ -518,10 +555,17 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
                 if opposite is not None and opposite >= 0.85 and (same or 0) < 0.5:
                     outlet_contradicted = True
 
+    refuting = [r for r in debunks if r["refutes"]]
+    outlets = {(r.get("publisher") or "").strip().lower() for r in refuting}
+    debunked = bool(refuting) and (any(_is_fact_checker(r) for r in refuting) or len(outlets) >= 2)
+    # Fact-checkers first, so the summary names the most authoritative source.
+    refuting.sort(key=lambda r: not _is_fact_checker(r))
     return {
         "corroborated": corroborated,
         "outlet_contradicted": outlet_contradicted,
         "debunks": debunks,
+        "debunked": debunked,
+        "refuting": refuting if debunked else [],
         "items": enriched,
     }
 
@@ -590,7 +634,21 @@ def fuse_verdict(
                 signals,
             )
 
-    # 3. Corroborated by credible Indonesian news outlets (and no strong edit signals)
+    # 3. Already debunked: the same claim, refuted by a fact-checker or by two outlets.
+    #    Checked before corroboration: a debunk outweighs a matching news headline.
+    if news_eval.get("debunked"):
+        refuting = news_eval["refuting"]
+        first = refuting[0]
+        others = len({(r.get("publisher") or "").strip().lower() for r in refuting}) - 1
+        also = f" (dan {others} sumber lain)" if others > 0 else ""
+        expl = (vision or {}).get("explanation_id") or ""
+        summary = (
+            f"Klaim ini sudah dibantah sebagai hoaks oleh {first['publisher']}{also}: "
+            f"\"{first['title']}\". {expl} Sebaiknya jangan disebarkan."
+        )
+        return "HOAKS", 0.8, re.sub(r"\s+", " ", summary).strip(), signals
+
+    # 4. Corroborated by credible Indonesian news outlets (and no strong edit signals)
     if news_eval.get("corroborated"):
         expl = (vision or {}).get("explanation_id") or ""
         summary = (
@@ -599,7 +657,7 @@ def fuse_verdict(
         )
         return "BENAR", 0.8, summary, signals
 
-    # 4. Honest fallback: unverified (with a pointer when a debunk article looks related)
+    # 5. Honest fallback: unverified (with a pointer when a debunk article looks related)
     parts = ["Kami belum menemukan bukti pasti atau cek fakta resmi untuk memastikan kebenaran informasi ini."]
     if news_eval.get("debunks"):
         d = news_eval["debunks"][0]
@@ -649,7 +707,12 @@ def format_wa_channel_post(row: dict) -> str:
             news = json.loads(news)
         except json.JSONDecodeError:
             news = []
-    credible_news = [n for n in (news or []) if n.get("credible")][:2]
+    refuting = [n for n in (news or []) if n.get("refutes")][:2]
+    if refuting and label == "HOAKS" and not row.get("fc_url"):
+        lines.append("\n🔗 *Sudah dibantah oleh:*")
+        for n in refuting:
+            lines.append(f"• {n['publisher']}: {n['title']}\n  {n['url']}")
+    credible_news = [n for n in (news or []) if n.get("credible") and not n.get("refutes")][:2]
     if credible_news:
         lines.append("\n📰 *Pembanding berita resmi:*")
         for n in credible_news:

@@ -209,8 +209,16 @@ A credible headline **corroborates** the claim only when it states the same clai
 - with it off, the headline and the claim must share at least 80% of the words of the longer one.
 
 Sharing a few words is never enough. **Debunk headlines** (`[SALAH] …`, "Cek Fakta: Hoaks
-…", "tidak benar", "dibantah"…) and fact-checker outlets never corroborate. A debunk that
-looks related is kept and mentioned in the explanation instead.
+…", "tidak benar", "dibantah"…) and fact-checker outlets never corroborate.
+
+A debunk can instead **refute** the claim. Its verdict words are removed ("[Hoaks] Asap Rokok
+Mampu Membunuh Virus Corona" → "Asap Rokok Mampu Membunuh Virus Corona"), and what is left
+must state the same claim: "same claim" ≥ 85% and "opposite" below 50% with the claim check
+on, or 80% of the words of the longer one with it off. A headline that states the
+correction ("Video Ini Bukan …", "Vaksin Tidak Aman") never refutes, because the model reads
+those badly and they may debunk the opposite of the visitor's claim. The claim counts as
+**debunked** when a fact-checker refutes it, or two different outlets do. A debunk that only
+looks related is kept and mentioned in the explanation.
 
 If the outlet named on the image publishes a headline that the NLI model says states the
 **opposite**, that is evidence the graphic was altered.
@@ -230,7 +238,9 @@ flowchart TD
     D -->|yes| T3[TIMPAAN]
     D -->|no| E{"Vision: forge ≥ 0.55<br/>and no credible news?"}
     E -->|yes| FG[FORGE]
-    E -->|no| N{"Credible news states<br/>the same claim?"}
+    E -->|no| DB{"Debunked: a fact-checker<br/>or two outlets refute it?"}
+    DB -->|yes| HK["HOAKS<br/>+ who debunked it"]
+    DB -->|no| N{"Credible news states<br/>the same claim?"}
     N -->|yes| BN[BENAR]
     N -->|no| U["BELUM TERVERIFIKASI<br/>+ related debunk, warning signs"]
 ```

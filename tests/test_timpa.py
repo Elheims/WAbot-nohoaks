@@ -275,14 +275,72 @@ def _news(title, publisher="Kompas.com", credible=True):
             "published_at": "", "credible": credible}
 
 
-def test_debunk_headline_does_not_confirm_the_hoax():
+def test_debunk_of_the_same_claim_by_a_fact_checker_gives_hoaks_never_benar():
     claim = "Vaksin Covid mengandung chip pelacak"
     news = [_news("[SALAH] Vaksin Covid Mengandung Chip Pelacak", "TurnBackHoax"),
             _news("Cek Fakta: Hoaks Vaksin Covid Mengandung Chip Pelacak")]
     res = timpa.analyze_web_submission(text=claim, news_fn=lambda q, limit=5: news)
+    assert res["verdict_label"] == "HOAKS"
+    assert "dibantah sebagai hoaks oleh TurnBackHoax" in res["summary_id"]
+    assert all(n["debunk"] for n in res["news_evidence"])
+
+
+def test_two_outlets_debunking_the_same_claim_give_hoaks():
+    # the cigarette-smoke check from the live site: two debunks, neither a fact-checker
+    news = [_news("[Hoaks] Asap Rokok Mampu Membunuh Virus Corona", "CSIRT Bulelengkab", credible=False),
+            _news("Cek Fakta: Asap Rokok Mampu Membunuh Virus Corona Hoaks!", "Prohealth.id", credible=False),
+            _news("Nikotin Diteliti untuk Lawan Corona", "Halodoc", credible=False)]
+    res = timpa.analyze_web_submission(text="asap rokok dapat membunuh virus corona",
+                                       news_fn=lambda q, limit=5: news)
+    assert res["verdict_label"] == "HOAKS"
+    assert "CSIRT Bulelengkab (dan 1 sumber lain)" in res["summary_id"]
+    assert "Sudah dibantah oleh" in res["wa_post_text"]
+
+
+def test_one_outlet_debunk_is_only_a_pointer():
+    news = [_news("[Hoaks] Asap Rokok Mampu Membunuh Virus Corona", "CSIRT Bulelengkab", credible=False)]
+    res = timpa.analyze_web_submission(text="asap rokok dapat membunuh virus corona",
+                                       news_fn=lambda q, limit=5: news)
     assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
     assert "membantah klaim serupa" in res["summary_id"]
-    assert all(n["debunk"] for n in res["news_evidence"])
+
+
+def test_debunk_of_the_opposite_claim_does_not_make_it_a_hoax():
+    # "[HOAKS] Vaksin tidak aman" refutes the OPPOSITE of "vaksin aman": it must not mark it a hoax
+    news = [_news("[HOAKS] Vaksin Covid Tidak Aman untuk Lansia", "TurnBackHoax"),
+            _news("Hoaks: Vaksin Covid Tidak Aman untuk Lansia", "Kompas.com")]
+    res = timpa.analyze_web_submission(text="Vaksin Covid aman untuk lansia",
+                                       news_fn=lambda q, limit=5: news)
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+
+
+def test_debunk_outweighs_a_matching_news_headline():
+    claim = "Bansos Rp5 juta cair untuk semua warga besok"
+    news = [_news("Bansos Rp5 Juta Cair untuk Semua Warga Besok"),
+            _news("[SALAH] Bansos Rp5 Juta Cair untuk Semua Warga Besok", "TurnBackHoax")]
+    res = timpa.analyze_web_submission(text=claim, news_fn=lambda q, limit=5: news)
+    assert res["verdict_label"] == "HOAKS"
+
+
+def test_same_claim_check_decides_debunks_and_sees_the_claim_without_verdict_words(monkeypatch):
+    seen = []
+
+    class Checker:
+        def __init__(self, same):
+            self.same = same
+
+        def check(self, claim, fc):
+            seen.append(fc["title"])
+            return type("CC", (), {"entailment": self.same, "contradiction": 0.02})()
+
+    monkeypatch.setattr(config, "settings", dataclasses.replace(config.settings, claim_check=True))
+    news = [_news("[SALAH] Air Kelapa Hijau Netralkan Racun Vaksin", "TurnBackHoax")]
+    claim = "Air kelapa hijau bisa menetralkan racun vaksin"
+    monkeypatch.setattr(timpa.classifier, "get_checker", lambda: Checker(0.3))
+    assert timpa._evaluate_news_evidence(claim, None, news)["debunked"] is False  # model: not the same claim
+    monkeypatch.setattr(timpa.classifier, "get_checker", lambda: Checker(0.95))
+    assert timpa._evaluate_news_evidence(claim, None, news)["debunked"] is True
+    assert seen[-1] == "Air Kelapa Hijau Netralkan Racun Vaksin"
 
 
 def test_fact_checker_headline_never_corroborates_even_without_debunk_words():
