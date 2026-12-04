@@ -9,6 +9,77 @@ get a clear verdict (**TIMPAAN / FORGE / HOAKS / MENYESATKAN / PENIPUAN / BENAR 
 BELUM TERVERIFIKASI**), visual warning signs, source links, Indonesian read-aloud, and
 an optional button to submit the finding to the admin **Channel WA** queue.
 
+**Try it live: [hoax.ferla.id](https://hoax.ferla.id)**
+
+## How to use
+
+The site is in Bahasa Indonesia and works on a phone or a computer. Nothing to install,
+no account needed.
+
+### Check a news screenshot
+
+1. Open [hoax.ferla.id](https://hoax.ferla.id) and stay on the **Cek gambar berita** tab.
+2. Tap **Pilih gambar atau tempel tangkapan layar** to pick the image from your gallery,
+   drag it onto the box, or press `Ctrl+V` to paste a screenshot (JPG, PNG or WEBP, up to 8 MB).
+3. Optional: in **Catatan tambahan**, say where you got it, e.g. *"Dapat dari grup
+   keluarga, katanya berita hari ini"*.
+4. Press **Periksa sekarang**. Image checks take a few seconds.
+
+### Check a forwarded message
+
+1. Switch to the **Cek teks pesan** tab.
+2. Paste the WhatsApp message (at least 3 words) into **Tempel pesan yang ingin diperiksa**.
+3. Press **Periksa sekarang**.
+
+### Read the result
+
+| Verdict | Meaning | What to do |
+|---|---|---|
+| 🎭 **TIMPAAN** | A real-looking news graphic whose headline or photo was edited, or a meme that passes for news | Don't share it |
+| 🚫 **FORGE** | News or a flyer made up from scratch; no real outlet published it | Don't share it |
+| 🚫 **HOAKS** | Already ruled false by a fact-checker (TurnBackHoax.id, CekFakta.com) | Don't share it; open the fact-check link |
+| ⚠️ **MENYESATKAN** | Partly true but misleading, or out of context | Don't share it as it is |
+| 🚨 **PENIPUAN** | A known scam | Don't click links or send money or data |
+| ✅ **BENAR** | Matches a fact-check or credible Indonesian news | Check the linked source before sharing |
+| ❔ **BELUM TERVERIFIKASI** | Not enough evidence either way yet | Wait for official news before sharing |
+
+Under the verdict you'll find the explanation, the warning signs found in the image, links
+to the fact-check and related news, and these buttons:
+
+- **Bacakan hasil**: reads the result aloud in Indonesian.
+- **Bagikan ke WhatsApp** / **Salin teks**: share the result with the person who sent you
+  the message.
+- **Ajukan ke Channel WA**: suggest the finding for the Anti-Timpa WhatsApp Channel.
+  Results stay private unless you press this; the team reviews every submission before
+  posting.
+
+### Make it easier to read
+
+Press **Aksesibilitas** (top right) to set:
+
+- **Ukuran huruf**: text size, 90% to 150%
+- **Tema layar**: Otomatis, Terang (light) or Gelap (dark)
+- **Font ramah disleksia**: the OpenDyslexic font
+- **Kontras tinggi**: high contrast
+- **Spasi baca lega**: more space between lines
+- **Bacakan hasil otomatis**: read every result aloud automatically
+
+**Kembalikan ke standar** resets everything. Your choices are remembered on that device.
+
+### Good to know
+
+- **The checker can be wrong.** It points out warning signs and sources; it doesn't replace
+  official news or a fact-checker. When in doubt, don't share.
+- **Privacy:** screenshots are analysed by an AI model (Gemini, via OpenRouter) and deleted
+  from the server after 1 hour unless you submit them to the Channel. Text checks are
+  matched on the server and searched on Google News.
+- **Limits:** up to 20 checks per 15 minutes per visitor, and a daily cap on image checks
+  to keep costs down. If you hit one, try again later; text checks keep working.
+- **For a WhatsApp chatbot,** use MAFINDO's Kalimasada at 0859-2160-0500.
+
+The **Admin console** link at the bottom of the page is for the Anti-Timpa team only
+(it needs the admin password); see [Run locally](#run-locally).
+
 ## How it works
 
 ```
