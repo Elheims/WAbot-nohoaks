@@ -74,6 +74,11 @@ CREATE TABLE IF NOT EXISTS web_checks (
 );
 CREATE INDEX IF NOT EXISTS idx_web_checks_hash ON web_checks(content_hash, created_at);
 CREATE INDEX IF NOT EXISTS idx_web_checks_publish ON web_checks(publish_status, created_at);
+
+CREATE TABLE IF NOT EXISTS app_state (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 

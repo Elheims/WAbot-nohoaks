@@ -263,6 +263,11 @@ def set_channel_status(check_id: int, body: ChannelStatusUpdate):
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
+@app.post("/api/cache/clear", dependencies=[Depends(require_admin)])
+def clear_cache():
+    return timpa.clear_verdict_cache()
+
+
 @app.post("/api/ingest", dependencies=[Depends(require_admin)])
 def ingest_now():
     return run_ingest()

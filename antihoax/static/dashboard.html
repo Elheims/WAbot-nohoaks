@@ -547,6 +547,7 @@
           </table>
         </div>
       </div>
+      <div style="display:grid; gap:18px">
       <div class="panel">
         <div class="panel-head">
           <h3>Sumber cek fakta</h3>
@@ -565,6 +566,17 @@
             </table>
           </div>
         </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Cache hasil</h3>
+          <button type="button" class="btn quiet" id="clear-cache" style="margin-left:auto">Hapus cache</button>
+        </div>
+        <div class="panel-body" style="display:grid; gap:10px">
+          <p class="muted small">Gambar atau teks yang sama memakai hasil sebelumnya. Hapus cache agar pemeriksaan berikutnya dihitung ulang dengan logika terbaru. Riwayat pemeriksaan tidak dihapus; gambar yang dicek ulang memakai kuota Vision lagi.</p>
+          <p class="small" id="cache-msg" aria-live="polite"></p>
+        </div>
+      </div>
       </div>
     </div>
   </section>
@@ -1095,6 +1107,18 @@ $("#ingest").addEventListener("click", async () => {
     await loadMonitor();
   } catch (e) { msg.textContent = e.message; msg.className = "small field-error"; }
   btn.disabled = false; btn.textContent = "Perbarui";
+});
+
+$("#clear-cache").addEventListener("click", async () => {
+  const btn = $("#clear-cache"), msg = $("#cache-msg");
+  if (!confirm("Hapus cache hasil? Pemeriksaan berikutnya akan dihitung ulang, dan gambar memakai kuota Vision lagi.")) return;
+  btn.disabled = true; btn.textContent = "Menghapus...";
+  try {
+    const r = await api("/api/cache/clear", { method: "POST" });
+    msg.textContent = r.dropped ? `Cache dihapus. ${r.dropped} hasil tidak akan dipakai ulang.` : "Cache dihapus. Tidak ada hasil yang sedang tersimpan.";
+    msg.className = "small";
+  } catch (e) { msg.textContent = e.message; msg.className = "small field-error"; }
+  btn.disabled = false; btn.textContent = "Hapus cache";
 });
 
 // ---------- drawer ----------

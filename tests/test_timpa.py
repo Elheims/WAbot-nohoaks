@@ -437,3 +437,114 @@ def test_cache_ignores_results_from_older_verdict_logic(seeded, old_logic):
     assert calls["n"] == 2
     again = timpa.analyze_web_submission(text=text, news_fn=fake_news)
     assert again["cached"] == 1 and calls["n"] == 2
+
+
+# --- unverified results: better search, honest pointers, no false warning signs -------------
+
+def test_credible_outlets_match_however_they_are_spaced():
+    assert timpa._is_credible_publisher("Jawa Pos")
+    assert timpa._is_credible_publisher("CNN Indonesia")
+    assert timpa._is_credible_publisher("Bisnis.com")
+    assert not timpa._is_credible_publisher("Gerbang Patriot")
+    assert not timpa._is_credible_publisher("")
+
+
+def _authentic_vision(claim, outlet, keywords):
+    return lambda _jpeg, _note: {
+        "is_news_or_claim": True, "extracted_claim": claim, "claimed_outlet": outlet,
+        "assessment": "authentic_looking", "confidence": 0.85, "visual_signals": [],
+        "explanation_id": "Tampilan grafis konsisten dengan template resmi.",
+        "search_keywords": keywords, "model": "google/gemini-4-hydrogen",
+    }
+
+
+def test_social_outlet_name_is_dropped_when_search_finds_too_little_and_related_news_is_named():
+    # check #16 from the live site: "USS Feed" is an Instagram account, not a news site
+    claim = "Pengabdi Setan 3: Origin resmi bagikan poster perdana, segera rilis di bioskop tahun 2027"
+    queries = []
+
+    def fake_news(q, limit=5):
+        queries.append(q)
+        if "USS Feed" in q:
+            return [_news("Film Pengabdi Setan 3: Origin Ungkap Asal-usul Teror, Tayang di Bioskop 2027", "Jawa Pos")]
+        return [_news("Film Pengabdi Setan 3: Origin Ungkap Asal-usul Teror, Tayang di Bioskop 2027", "Jawa Pos"),
+                _news("Pengabdi Setan 3: Origin Tayang Lebaran 2027 di Bioskop", "CNN Indonesia")]
+
+    res = timpa.analyze_web_submission(
+        image_base64=_make_sample_image_b64((90, 60, 30)),
+        vision_fn=_authentic_vision(claim, "USS Feed", "Pengabdi Setan 3 Origin 2027"),
+        news_fn=fake_news,
+    )
+    assert queries == ["USS Feed Pengabdi Setan 3 Origin 2027", "Pengabdi Setan 3 Origin 2027"]
+    assert [n["publisher"] for n in res["news_evidence"]] == ["Jawa Pos", "CNN Indonesia"]  # no duplicate
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+    assert "Media resmi memberitakan hal terkait" in res["summary_id"]
+    # "bagikan" and "segera" in a real headline are not chain-message warning signs
+    assert "Ciri yang perlu diwaspadai" not in res["summary_id"]
+    # the upload is a PNG screenshot: no ELA "pasted area" sign
+    assert res["forensics"]["ela_applicable"] is False and res["forensics"]["ela_hotspot"] is False
+    assert not any("ELA" in s for s in res["visual_signals"])
+
+
+def test_enough_results_with_the_outlet_name_need_no_second_search():
+    queries = []
+
+    def fake_news(q, limit=5):
+        queries.append(q)
+        return [_news(f"Prabowo Jokowi Gibran makan bakmi Solo {i}") for i in range(3)]
+
+    timpa.analyze_web_submission(
+        image_base64=_make_sample_image_b64((20, 120, 200)),
+        vision_fn=_authentic_vision("Prabowo, Jokowi, dan Gibran Makan di Warung Bakmi Solo", "Liputan 6",
+                                    "Prabowo Jokowi Gibran makan bakmi Solo"),
+        news_fn=fake_news,
+    )
+    assert len(queries) == 1
+
+
+def test_chain_message_warning_signs_still_shown_for_text_checks():
+    res = timpa.analyze_web_submission(
+        text="Segera sebarkan! Besok ada pemadaman listrik total se-Jawa selama tiga hari",
+        news_fn=lambda q, limit=5: [],
+    )
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+    assert "Ciri yang perlu diwaspadai" in res["summary_id"]
+
+
+def test_ela_is_still_reported_for_jpeg_uploads():
+    img = Image.new("RGB", (320, 200), (200, 200, 200))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=80)
+    b64 = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    _h, _f, _j, forensics = timpa.prepare_image(b64)
+    assert forensics["ela_applicable"] is True
+
+
+def test_clear_cache_makes_the_next_check_run_again_and_keeps_history(seeded):
+    from antihoax.db import get_conn
+
+    text = "Minum air garam hangat menyembuhkan demam berdarah dalam sehari, sebarkan!"
+    calls = {"n": 0}
+
+    def fake_news(_q, limit=5):
+        calls["n"] += 1
+        return []
+
+    timpa.analyze_web_submission(text=text, news_fn=fake_news)
+    assert timpa.analyze_web_submission(text=text, news_fn=fake_news)["cached"] == 1
+
+    assert timpa.clear_verdict_cache()["dropped"] == 1
+    fresh = timpa.analyze_web_submission(text=text, news_fn=fake_news)
+    assert fresh["cached"] == 0 and calls["n"] == 2
+    assert timpa.analyze_web_submission(text=text, news_fn=fake_news)["cached"] == 1  # new results cache again
+    with get_conn() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM web_checks").fetchone()[0] == 4  # nothing deleted
+
+
+def test_clear_cache_endpoint(seeded):
+    from fastapi.testclient import TestClient
+    from antihoax.app import app
+
+    with TestClient(app) as client:
+        r = client.post("/api/cache/clear")
+        assert r.status_code == 200 and r.json()["dropped"] == 0

@@ -41,7 +41,9 @@ from antihoax.matching import normalize
 # effect at once instead of after VERDICT_CACHE_HOURS. Rows from before this column
 # existed have NULL and are never reused.
 # 2: HOAKS from confirmed debunks of the same claim (e8aa95b).
-VERDICT_LOGIC_VERSION = 2
+# 3: outlet-free news retry, related-coverage pointer, ELA only on JPEG uploads,
+#    no chat-message warning signs on authentic-looking images.
+VERDICT_LOGIC_VERSION = 3
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB raw upload limit
 MAX_IMAGE_DIM = 1024               # Keeps vision tokens low while headlines stay crisp
@@ -59,6 +61,16 @@ CREDIBLE_OUTLETS = (
     "sindonews", "viva", "jpnn", "metrotvnews", "tvonenews", "turnbackhoax",
     "cekfakta", "mediaindonesia", "jawapos", "pikiran-rakyat",
 )
+
+_CREDIBLE_KEYS = tuple(re.sub(r"[^a-z0-9]", "", c) for c in CREDIBLE_OUTLETS)
+
+
+def _is_credible_publisher(publisher: str) -> bool:
+    """Match outlet names however they are spaced or punctuated: "Jawa Pos" is
+    "jawapos", "CNN Indonesia" is "cnnindonesia"."""
+    key = re.sub(r"[^a-z0-9]", "", (publisher or "").lower())
+    return bool(key) and any(c in key for c in _CREDIBLE_KEYS)
+
 
 FLAG_TEMPLATES = {
     "meme_face": "Terdapat tempelan wajah atau elemen meme yang tidak wajar pada foto.",
@@ -216,6 +228,11 @@ def prepare_image(image_base64: str) -> tuple[str, str, bytes, dict]:
 
     rgb = img.convert("RGB")
     ela = _ela_metrics(rgb)
+    # ELA reads leftover JPEG compression. A PNG/WEBP upload (a phone screenshot) has
+    # none, so sharp text banners light up as "pasted" areas: don't report a hotspot.
+    ela["ela_applicable"] = orig_format in ("JPEG", "MPO")
+    if not ela["ela_applicable"]:
+        ela["ela_hotspot"] = False
     dhash = _perceptual_dhash(rgb)
     content_hash = dhash or raw_sha
 
@@ -437,13 +454,12 @@ def search_google_news_id(query: str, limit: int = 5) -> list[dict]:
             clean_title = raw_title[: -(len(publisher) + 3)].strip()
         if not clean_title or not link:
             continue
-        pub_low = publisher.lower()
         items.append({
             "title": clean_title,
             "publisher": publisher or "Berita",
             "url": link,
             "published_at": (item.findtext("pubDate") or "").strip(),
-            "credible": any(c in pub_low for c in CREDIBLE_OUTLETS),
+            "credible": _is_credible_publisher(publisher),
         })
         if len(items) >= limit:
             break
@@ -507,7 +523,7 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
     `debunked` needs a refuting headline from a fact-checker, or from two outlets."""
     if not claim or not news_items:
         return {"corroborated": False, "outlet_contradicted": False, "debunks": [],
-                "debunked": False, "refuting": [], "items": news_items}
+                "debunked": False, "refuting": [], "related": [], "items": news_items}
 
     outlet_low = (claimed_outlet or "").lower()
     corroborated = False
@@ -564,6 +580,13 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
                 if opposite is not None and opposite >= 0.85 and (same or 0) < 0.5:
                     outlet_contradicted = True
 
+    # Credible headlines on the same subject that did not confirm the claim, best first:
+    # worth pointing to when the verdict stays unverified, never a confirmation.
+    related = [r for r in enriched
+               if r["credible"] and not r["debunk"] and r["overlap"] >= 0.5
+               and (r["opposite_claim"] or 0) < 0.5]
+    related.sort(key=lambda r: (r["same_claim"] or 0, r["overlap"]), reverse=True)
+
     refuting = [r for r in debunks if r["refutes"]]
     outlets = {(r.get("publisher") or "").strip().lower() for r in refuting}
     debunked = bool(refuting) and (any(_is_fact_checker(r) for r in refuting) or len(outlets) >= 2)
@@ -575,6 +598,7 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
         "debunks": debunks,
         "debunked": debunked,
         "refuting": refuting if debunked else [],
+        "related": related,
         "items": enriched,
     }
 
@@ -671,9 +695,17 @@ def fuse_verdict(
     if news_eval.get("debunks"):
         d = news_eval["debunks"][0]
         parts.append(f"Ada artikel yang membantah klaim serupa: {d['publisher']}, \"{d['title']}\". Periksa apakah sama.")
+    elif news_eval.get("related"):
+        rel = news_eval["related"][0]
+        parts.append(f"Media resmi memberitakan hal terkait: {rel['publisher']}, \"{rel['title']}\". "
+                     "Periksa apakah isinya sama.")
     if vision and vision.get("explanation_id"):
         parts.append(vision["explanation_id"])
-    if fc_verdict and fc_verdict.risk_reasons:
+    # The warning-sign rules are for chain messages ("sebarkan!", "segera!"). A news
+    # headline in an image that looks authentic uses those words innocently
+    # ("resmi bagikan poster", "segera rilis").
+    authentic_image = (vision or {}).get("assessment") == "authentic_looking"
+    if fc_verdict and fc_verdict.risk_reasons and not authentic_image:
         parts.append("Ciri yang perlu diwaspadai: " + ", ".join(fc_verdict.risk_reasons) + ".")
     parts.append("Sebaiknya jangan disebarkan dulu sebelum ada konfirmasi dari media resmi.")
     return "BELUM_TERVERIFIKASI", 0.0, " ".join(parts), signals
@@ -753,8 +785,35 @@ def _hydrate_row(conn, row) -> dict:
     return d
 
 
+CACHE_CLEARED_KEY = "verdict_cache_cleared_at"
+
+
+def _cache_cleared_at(conn) -> float:
+    row = conn.execute("SELECT value FROM app_state WHERE key=?", (CACHE_CLEARED_KEY,)).fetchone()
+    try:
+        return float(row["value"]) if row else 0.0
+    except ValueError:
+        return 0.0
+
+
+def clear_verdict_cache() -> dict:
+    """Stop reusing every result made so far: the next check of the same image or text
+    is computed again. History is kept; only results newer than this are reused."""
+    now = time.time()
+    with get_conn() as conn:
+        since = max(now - config.settings.verdict_cache_hours * 3600, _cache_cleared_at(conn))
+        dropped = conn.execute(
+            "SELECT COUNT(*) FROM web_checks WHERE cached=0 AND verdict_logic=? AND created_at>=?",
+            (VERDICT_LOGIC_VERSION, since),
+        ).fetchone()[0]
+        conn.execute("INSERT OR REPLACE INTO app_state (key, value) VALUES (?, ?)",
+                     (CACHE_CLEARED_KEY, repr(now)))
+    log("timpa.cache_cleared", dropped=dropped)
+    return {"cleared_at": now, "dropped": dropped}
+
+
 def _cached_web_check(conn, content_hash: str):
-    since = time.time() - config.settings.verdict_cache_hours * 3600
+    since = max(time.time() - config.settings.verdict_cache_hours * 3600, _cache_cleared_at(conn))
     exact = conn.execute(
         "SELECT * FROM web_checks WHERE content_hash=? AND created_at>=? AND cached=0"
         " AND verdict_logic=? ORDER BY id DESC LIMIT 1",
@@ -848,6 +907,20 @@ def analyze_web_submission(
         search_q = f"{claimed_outlet} {search_q}".strip()
     call_news = news_fn or search_google_news_id
     raw_news = call_news(search_q, 5) if search_q else []
+    # The outlet name narrows the search to that outlet. When it is a social account
+    # ("USS Feed") Google News has almost nothing: search again without it.
+    if claimed_outlet and len(raw_news) < 3:
+        plain_q = re.sub(re.escape(claimed_outlet), " ", search_q, flags=re.I)
+        plain_q = re.sub(r"\s+", " ", plain_q).strip()
+        if plain_q and plain_q != search_q:
+            seen = {(n.get("title") or "").strip().lower() for n in raw_news}
+            for n in call_news(plain_q, 5):
+                if len(raw_news) >= 5:
+                    break
+                key = (n.get("title") or "").strip().lower()
+                if key not in seen:
+                    seen.add(key)
+                    raw_news.append(n)
     news_eval = _evaluate_news_evidence(claim_text, claimed_outlet, raw_news)
 
     label, confidence, summary_id, visual_signals = fuse_verdict(

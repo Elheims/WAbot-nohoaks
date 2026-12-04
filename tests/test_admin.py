@@ -33,6 +33,7 @@ def test_admin_paths_need_the_token(locked, path):
 def test_admin_writes_need_the_token(locked):
     with TestClient(app) as client:
         assert client.post("/api/ingest").status_code == 401
+        assert client.post("/api/cache/clear").status_code == 401
         assert client.post("/api/channel-queue/1", json={"status": "published"}).status_code == 401
 
 
