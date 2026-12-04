@@ -530,7 +530,7 @@ function h(tag, props, ...kids) {
 const VERDICT_META = {
   TIMPAAN: { cls: "v-timpaan", title: "Berita timpaan (diedit / diubah)", sub: "Gambar berita ini terdeteksi mengalami editan, tempelan, atau parodi." },
   FORGE: { cls: "v-forge", title: "Berita palsu (dibuat-buat)", sub: "Informasi ini terdeteksi sebagai rekayasa yang tidak berasal dari media resmi." },
-  HOAKS: { cls: "v-hoaks", title: "Hoaks (terverifikasi cek fakta)", sub: "Klaim ini sudah dibantah oleh pemeriksa fakta resmi." },
+  HOAKS: { cls: "v-hoaks", title: "HOAX", speak: "Hoaks", sub: "Klaim ini sudah dibantah oleh pemeriksa fakta resmi." },
   MENYESATKAN: { cls: "v-menyesatkan", title: "Menyesatkan", sub: "Informasi ini tidak utuh, dipelintir, atau keluar dari konteks aslinya." },
   PENIPUAN: { cls: "v-penipuan", title: "Waspada penipuan", sub: "Terdeteksi sebagai modus penipuan. Jangan klik tautan atau kirim data pribadi." },
   BENAR: { cls: "v-benar", title: "Terverifikasi", sub: "Klaim sesuai dengan pemberitaan resmi atau cek fakta terpercaya." },
@@ -724,7 +724,7 @@ function renderResult(r) {
   const card = $("#result-card");
   card.replaceChildren();
 
-  const speakContent = `${meta.title}. ${r.summary_id || ""}`;
+  const speakContent = `${meta.speak || meta.title}. ${r.summary_id || ""}`;
   const waShareUrl = `https://wa.me/?text=${encodeURIComponent(r.wa_post_text || speakContent)}`;
   const signals = Array.isArray(r.visual_signals) ? r.visual_signals : [];
   const news = Array.isArray(r.news_evidence) ? r.news_evidence : [];
