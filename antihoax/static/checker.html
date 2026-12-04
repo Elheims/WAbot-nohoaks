@@ -67,6 +67,7 @@
     --v-menyesatkan-fg: #855200; --v-menyesatkan-bg: #FEF7E6; --v-menyesatkan-bd: #EED08E;
     --v-benar-fg: #126B3E; --v-benar-bg: #ECF9F1; --v-benar-bd: #A8DFBE;
     --v-belum-fg: #484F58; --v-belum-bg: #F1F3F5; --v-belum-bd: #CFD5DC;
+    --v-diberitakan-fg: #1D4ED8; --v-diberitakan-bg: #EEF3FF; --v-diberitakan-bd: #BCCCF5;
 
     --r-sheet: 26px;
     --r-card: 20px;
@@ -103,6 +104,7 @@
       --v-menyesatkan-fg: #FFD166; --v-menyesatkan-bg: #2E230B; --v-menyesatkan-bd: #6B5016;
       --v-benar-fg: #6EE09B; --v-benar-bg: #102A1C; --v-benar-bd: #215B3A;
       --v-belum-fg: #C7CCD1; --v-belum-bg: #24272B; --v-belum-bd: #484E56;
+      --v-diberitakan-fg: #93B4FF; --v-diberitakan-bg: #172033; --v-diberitakan-bd: #2F4A85;
     }
   }
 
@@ -127,6 +129,7 @@
     --v-menyesatkan-fg: #FFD166; --v-menyesatkan-bg: #2E230B; --v-menyesatkan-bd: #6B5016;
     --v-benar-fg: #6EE09B; --v-benar-bg: #102A1C; --v-benar-bd: #215B3A;
     --v-belum-fg: #C7CCD1; --v-belum-bg: #24272B; --v-belum-bd: #484E56;
+      --v-diberitakan-fg: #93B4FF; --v-diberitakan-bg: #172033; --v-diberitakan-bd: #2F4A85;
   }
 
   :root[data-contrast="high"] {
@@ -576,6 +579,7 @@
   .v-menyesatkan { --v-fg: var(--v-menyesatkan-fg); --v-bg: var(--v-menyesatkan-bg); --v-bd: var(--v-menyesatkan-bd); }
   .v-benar { --v-fg: var(--v-benar-fg); --v-bg: var(--v-benar-bg); --v-bd: var(--v-benar-bd); }
   .v-belum { --v-fg: var(--v-belum-fg); --v-bg: var(--v-belum-bg); --v-bd: var(--v-belum-bd); }
+  .v-diberitakan { --v-fg: var(--v-diberitakan-fg); --v-bg: var(--v-diberitakan-bg); --v-bd: var(--v-diberitakan-bd); }
   /* A confirmed hoax is the one verdict that must not be missed: a solid red block
      with white text (5.4:1), the same in light and dark themes. */
   .verdict-hero.v-hoaks { --hoaks-solid: #c62f2f; background: var(--hoaks-solid); border-color: var(--hoaks-solid); }
@@ -1122,6 +1126,7 @@ const VERDICT_META = {
   MENYESATKAN: { cls: "v-menyesatkan", icon: "i-triangle-alert", title: "Menyesatkan", advice: "Jangan diteruskan apa adanya" },
   PENIPUAN: { cls: "v-penipuan", icon: "i-shield-alert", title: "Waspada Penipuan", advice: "Jangan klik tautan atau kirim data" },
   BENAR: { cls: "v-benar", icon: "i-shield-check", title: "Terverifikasi", advice: "Cocok dengan sumber resmi" },
+  DIBERITAKAN: { cls: "v-diberitakan", icon: "i-newspaper", title: "Diberitakan Media Resmi", advice: "Baca beritanya · Isi belum tentu sama" },
   BELUM_TERVERIFIKASI: { cls: "v-belum", icon: "i-help-circle", title: "Belum Terverifikasi", advice: "Tunggu berita resmi dulu" },
 };
 

@@ -39,7 +39,7 @@
     --v-penipuan: #C73A72;
     --v-menyesatkan: #C68300;
     --v-benar: #1A9454;
-    --v-belum: #8C939B;
+    --v-belum: #8C939B; --v-diberitakan: #3B6FE0;
     --critical: #B42318;
     --critical-wash: #FEF0EF;
     --warning: #855200;
@@ -84,7 +84,7 @@
       --v-penipuan: #DF6697;
       --v-menyesatkan: #E2A220;
       --v-benar: #29B86B;
-      --v-belum: #6B727B;
+      --v-belum: #6B727B; --v-diberitakan: #6F95E8;
       --critical: #FF938C;
       --critical-wash: #311616;
       --warning: #FFD166;
@@ -121,7 +121,7 @@
     --v-penipuan: #DF6697;
     --v-menyesatkan: #E2A220;
     --v-benar: #29B86B;
-    --v-belum: #6B727B;
+    --v-belum: #6B727B; --v-diberitakan: #6F95E8;
     --critical: #FF938C;
     --critical-wash: #311616;
     --warning: #FFD166;
@@ -291,7 +291,7 @@
   .verdict::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--vc, var(--v-belum)); flex: none; }
   .v-timpaan { --vc: var(--v-timpaan); } .v-forge { --vc: var(--v-forge); }
   .v-hoaks { --vc: var(--v-hoaks); } .v-terkait { --vc: var(--v-terkait); } .v-penipuan { --vc: var(--v-penipuan); }
-  .v-menyesatkan { --vc: var(--v-menyesatkan); } .v-benar { --vc: var(--v-benar); } .v-belum { --vc: var(--v-belum); }
+  .v-menyesatkan { --vc: var(--v-menyesatkan); } .v-benar { --vc: var(--v-benar); } .v-belum { --vc: var(--v-belum); } .v-diberitakan { --vc: var(--v-diberitakan); }
 
   /* Monitor overview */
   .overview {
@@ -658,6 +658,7 @@ const VERDICTS = {
   PENIPUAN: { name: "Penipuan", cls: "v-penipuan" },
   MENYESATKAN: { name: "Menyesatkan", cls: "v-menyesatkan" },
   BENAR: { name: "Benar", cls: "v-benar" },
+  DIBERITAKAN: { name: "Diberitakan media resmi", cls: "v-diberitakan" },
   BELUM_TERVERIFIKASI: { name: "Belum terverifikasi", cls: "v-belum" },
 };
 
@@ -872,7 +873,7 @@ $("#chart-mode").addEventListener("click", e => {
 const CHECK_FILTERS = [
   ["all", "Semua"], ["TIMPAAN", "Timpaan"], ["FORGE", "Forge"], ["HOAKS", "Hoaks"],
   ["PENIPUAN", "Penipuan"], ["MENYESATKAN", "Menyesatkan"], ["BENAR", "Benar"],
-  ["BELUM_TERVERIFIKASI", "Belum terverifikasi"], ["pending", "Antrean WA"],
+  ["DIBERITAKAN", "Diberitakan"], ["BELUM_TERVERIFIKASI", "Belum terverifikasi"], ["pending", "Antrean WA"],
 ];
 $("#check-filters").append(...CHECK_FILTERS.map(([key, name]) =>
   h("button", { type: "button", class: "chip", "data-filter": key, "aria-pressed": String(key === state.checkFilter) }, name)));

@@ -477,8 +477,8 @@ def test_social_outlet_name_is_dropped_when_search_finds_too_little_and_related_
     )
     assert queries == ["USS Feed Pengabdi Setan 3 Origin 2027", "Pengabdi Setan 3 Origin 2027"]
     assert [n["publisher"] for n in res["news_evidence"]] == ["Jawa Pos", "CNN Indonesia"]  # no duplicate
-    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
-    assert "Media resmi memberitakan hal terkait" in res["summary_id"]
+    assert res["verdict_label"] == "DIBERITAKAN"
+    assert "Topik ini diberitakan media resmi: CNN Indonesia" in res["summary_id"]
     # "bagikan" and "segera" in a real headline are not chain-message warning signs
     assert "Ciri yang perlu diwaspadai" not in res["summary_id"]
     # the upload is a PNG screenshot: no ELA "pasted area" sign
@@ -678,3 +678,48 @@ def test_forge_stands_without_official_coverage():
     assert _forge_check([])["verdict_label"] == "FORGE"
     # a non-credible site repeating it is not official coverage
     assert _forge_check([_news("Rektor UGM Akui Ijazah Jokowi Beda", "realita.co", credible=False)])["verdict_label"] == "FORGE"
+
+
+# --- DIBERITAKAN: a genuine-looking news graphic on a subject credible outlets report ---------
+
+POSTER_CLAIM = "Pengabdi Setan 3: Origin resmi bagikan poster perdana, segera rilis di bioskop tahun 2027"
+RELATED_CNN = _news("Pengabdi Setan 3: Origin Tayang Lebaran 2027 di Bioskop", "CNN Indonesia")
+
+
+def _image_check(assessment, news):
+    vision = _authentic_vision(POSTER_CLAIM, "USS Feed", "Pengabdi Setan 3 Origin 2027")
+    v = lambda j, n: {**vision(j, n), "assessment": assessment}
+    return timpa.analyze_web_submission(image_base64=_make_sample_image_b64((10, 90, 160)),
+                                        vision_fn=v, news_fn=lambda q, limit=5: news)
+
+
+def test_authentic_news_graphic_on_a_reported_subject_is_diberitakan():
+    res = _image_check("authentic_looking", [RELATED_CNN])
+    assert res["verdict_label"] == "DIBERITAKAN"
+    assert "belum terbukti sama persis" in res["summary_id"]
+    assert "TOPIK DIBERITAKAN MEDIA RESMI" in res["wa_post_text"]
+
+
+@pytest.mark.parametrize("assessment", ["uncertain", "forge"])
+def test_not_diberitakan_when_the_image_itself_is_doubtful(assessment):
+    res = _image_check(assessment, [RELATED_CNN])
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+    assert "Media resmi memberitakan hal terkait" in res["summary_id"]
+
+
+def test_not_diberitakan_when_a_debunk_is_found_too():
+    res = _image_check("authentic_looking", [RELATED_CNN, _news(
+        "[HOAKS] Pengabdi Setan 3 Origin Resmi Bagikan Poster Perdana", "Detik", credible=True)])
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+
+
+def test_not_diberitakan_without_credible_coverage():
+    res = _image_check("authentic_looking", [_news("Pengabdi Setan 3: Origin Tayang Lebaran 2027", "Gerbang Patriot", credible=False)])
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+
+
+def test_a_text_message_on_a_reported_subject_stays_unverified():
+    # chain hoaxes exaggerate real topics; the label would lend them credibility
+    res = timpa.analyze_web_submission(text="Bansos Rp5 juta cair besok untuk semua warga, cek nama kalian",
+                                       news_fn=lambda q, limit=5: [_news("Bansos cair bulan ini untuk warga terdaftar", "Kompas.com")])
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"

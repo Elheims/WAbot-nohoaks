@@ -46,7 +46,8 @@ from antihoax.matching import normalize
 # 4: more debunk headline formats ("Salah, ...", "Menyesatkan: ...", "[KLARIFIKASI]",
 #    "Bantah"), so a debunk is never counted as news confirming the hoax.
 # 5: no FORGE when a credible outlet reports the same subject.
-VERDICT_LOGIC_VERSION = 5
+# 6: DIBERITAKAN for authentic-looking news graphics whose subject credible outlets report.
+VERDICT_LOGIC_VERSION = 6
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB raw upload limit
 MAX_IMAGE_DIM = 1024               # Keeps vision tokens low while headlines stay crisp
@@ -716,7 +717,21 @@ def fuse_verdict(
         )
         return "BENAR", 0.8, summary, signals
 
-    # 5. Honest fallback: unverified (with a pointer when a debunk article looks related)
+    # 5. A genuine-looking news graphic whose subject credible outlets report, with no
+    #    debunk in sight: say so, without claiming the exact claim is verified. Only for
+    #    images: a chain message about a real topic ("bansos cair besok") is how hoaxes
+    #    work, so text stays unverified with a pointer.
+    authentic_image = (vision or {}).get("assessment") == "authentic_looking"
+    if authentic_image and news_eval.get("related") and not news_eval.get("debunks"):
+        rel = news_eval["related"][0]
+        summary = (
+            f"Topik ini diberitakan media resmi: {rel['publisher']}, \"{rel['title']}\". "
+            "Isi klaim di gambar belum terbukti sama persis, jadi baca beritanya sebelum membagikan. "
+            f"{(vision or {}).get('explanation_id') or ''}"
+        )
+        return "DIBERITAKAN", 0.5, re.sub(r"\s+", " ", summary).strip(), signals
+
+    # 6. Honest fallback: unverified (with a pointer when a debunk article looks related)
     parts = ["Kami belum menemukan bukti pasti atau cek fakta resmi untuk memastikan kebenaran informasi ini."]
     if news_eval.get("debunks"):
         d = news_eval["debunks"][0]
@@ -730,7 +745,6 @@ def fuse_verdict(
     # The warning-sign rules are for chain messages ("sebarkan!", "segera!"). A news
     # headline in an image that looks authentic uses those words innocently
     # ("resmi bagikan poster", "segera rilis").
-    authentic_image = (vision or {}).get("assessment") == "authentic_looking"
     if fc_verdict and fc_verdict.risk_reasons and not authentic_image:
         parts.append("Ciri yang perlu diwaspadai: " + ", ".join(fc_verdict.risk_reasons) + ".")
     parts.append("Sebaiknya jangan disebarkan dulu sebelum ada konfirmasi dari media resmi.")
@@ -746,6 +760,7 @@ def format_wa_channel_post(row: dict) -> str:
         "MENYESATKAN": "⚠️ *INFO MENYESATKAN*",
         "PENIPUAN": "🚨 *WASPADA PENIPUAN*",
         "BENAR": "✅ *BERITA TERVERIFIKASI*",
+        "DIBERITAKAN": "📰 *TOPIK DIBERITAKAN MEDIA RESMI*",
         "BELUM_TERVERIFIKASI": "❔ *BELUM TERVERIFIKASI*",
     }
     label = row.get("verdict_label") or "BELUM_TERVERIFIKASI"

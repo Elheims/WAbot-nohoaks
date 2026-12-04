@@ -12,7 +12,8 @@ RANGES = {
     "24h": (86400, 3600),
     "7d": (7 * 86400, 6 * 3600),
 }
-LABELS = ["TIMPAAN", "FORGE", "HOAKS", "TERKAIT", "PENIPUAN", "MENYESATKAN", "BENAR", "BELUM_TERVERIFIKASI"]
+LABELS = ["TIMPAAN", "FORGE", "HOAKS", "TERKAIT", "PENIPUAN", "MENYESATKAN", "BENAR", "DIBERITAKAN",
+          "BELUM_TERVERIFIKASI"]
 
 
 def _percentile(values: list[float], p: float) -> float:
