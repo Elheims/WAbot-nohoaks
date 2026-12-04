@@ -45,7 +45,8 @@ from antihoax.matching import normalize
 #    no chat-message warning signs on authentic-looking images.
 # 4: more debunk headline formats ("Salah, ...", "Menyesatkan: ...", "[KLARIFIKASI]",
 #    "Bantah"), so a debunk is never counted as news confirming the hoax.
-VERDICT_LOGIC_VERSION = 4
+# 5: no FORGE when a credible outlet reports the same subject.
+VERDICT_LOGIC_VERSION = 5
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB raw upload limit
 MAX_IMAGE_DIM = 1024               # Keeps vision tokens low while headlines stay crisp
@@ -681,7 +682,10 @@ def fuse_verdict(
                 f"Judul pada gambar berbeda/bertentangan dengan berita asli dari media yang dicatut. {expl}".strip(),
                 signals,
             )
-        if assess == "forge" and conf >= 0.55 and not news_eval.get("corroborated"):
+        # "Forge" means made up, with no official source. Gemini also says it of any
+        # graphic without an outlet logo; when a credible outlet reports the same subject
+        # ("Rektor UGM akui ijazah Jokowi beda", Kompas.com), it isn't made up: unverified.
+        if assess == "forge" and conf >= 0.55 and not (news_eval.get("corroborated") or news_eval.get("related")):
             return (
                 "FORGE",
                 conf,

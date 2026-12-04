@@ -647,3 +647,34 @@ def test_vision_connection_failure_is_a_503(monkeypatch):
     with pytest.raises(timpa.TimpaError) as exc:
         timpa.inspect_image_with_vision(b"\xff\xd8\xff\xd9")
     assert exc.value.status_code == 503
+
+
+# --- "forge" needs the absence of official coverage ------------------------------------------
+
+UGM_CLAIM = "Rektor UGM akui ijazah Jokowi beda dengan 7 ijazah pembanding dan mengaku tidak pernah melihat langsung."
+
+
+def _forge_vision(_jpeg, _note):
+    return {"is_news_or_claim": True, "extracted_claim": UGM_CLAIM, "claimed_outlet": None,
+            "assessment": "forge", "confidence": 0.85, "visual_signals": [],
+            "explanation_id": "Teks klaim sensitif ditempel di atas foto tanpa logo media atau sumber resmi.",
+            "search_keywords": "Rektor UGM ijazah Jokowi beda", "model": "google/gemini-4-hydrogen"}
+
+
+def _forge_check(news):
+    return timpa.analyze_web_submission(image_base64=_make_sample_image_b64((70, 40, 110)),
+                                        vision_fn=_forge_vision, news_fn=lambda q, limit=5: news)
+
+
+def test_no_forge_when_a_credible_outlet_reports_the_same_subject():
+    # check #42 from the live site
+    res = _forge_check([_news('Secara Kasat Mata, Rektor UGM Akui Ijazah Jokowi Beda dengan Teman Kuliah '
+                              'pada Tulisan "Sarjana"', "Kompas.com")])
+    assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+    assert "Media resmi memberitakan hal terkait: Kompas.com" in res["summary_id"]
+
+
+def test_forge_stands_without_official_coverage():
+    assert _forge_check([])["verdict_label"] == "FORGE"
+    # a non-credible site repeating it is not official coverage
+    assert _forge_check([_news("Rektor UGM Akui Ijazah Jokowi Beda", "realita.co", credible=False)])["verdict_label"] == "FORGE"
