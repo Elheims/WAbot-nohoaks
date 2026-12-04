@@ -723,3 +723,59 @@ def test_a_text_message_on_a_reported_subject_stays_unverified():
     res = timpa.analyze_web_submission(text="Bansos Rp5 juta cair besok untuk semua warga, cek nama kalian",
                                        news_fn=lambda q, limit=5: [_news("Bansos cair bulan ini untuk warga terdaftar", "Kompas.com")])
     assert res["verdict_label"] == "BELUM_TERVERIFIKASI"
+
+
+# --- claims that are themselves about a hoax -------------------------------------------------
+
+KUMPARAN_CLAIM = "1 Hoaks, 62 Nyawa: Hoaks 18 mahasiswa tewas di Kendari memicu kerusuhan di Papua"
+
+
+def _kumparan_check(news):
+    def vision(_j, _n):
+        return {"is_news_or_claim": True, "extracted_claim": KUMPARAN_CLAIM, "claimed_outlet": "kumparan",
+                "assessment": "authentic_looking", "confidence": 0.9, "visual_signals": [],
+                "explanation_id": "Tata letak dan logo konsisten dengan infografis resmi kumparan.",
+                "search_keywords": "kumparan 1 hoaks 62 nyawa papua", "model": "google/gemini-4-hydrogen"}
+    return timpa.analyze_web_submission(image_base64=_make_sample_image_b64((30, 30, 30)),
+                                        vision_fn=vision, news_fn=lambda q, limit=5: news)
+
+
+def test_news_of_the_hoax_a_claim_reports_is_not_a_debunk_of_it():
+    # check #44 from the live site: kumparan's own report was filed as a debunk
+    res = _kumparan_check([_news("Polri Tangkap Penyebar Hoaks 18 Mahasiswa Papua Tewas di Kendari", "kumparan")])
+    assert res["news_evidence"][0]["debunk"] is False
+    assert res["verdict_label"] == "DIBERITAKAN"
+    assert "membantah" not in res["summary_id"]
+
+
+def test_a_fact_check_of_the_reported_hoax_never_makes_the_report_a_hoax():
+    res = _kumparan_check([
+        _news("[SALAH] 18 Mahasiswa Papua Tewas Dalam Insiden Ricuh di Kendari", "TurnBackHoax"),
+        _news("Hoaks! 18 Mahasiswa Papua Tewas di Kendari", "CekFakta"),
+    ])
+    assert res["verdict_label"] != "HOAKS"
+    assert all(n["debunk"] and not n["refutes"] for n in res["news_evidence"])  # still never a confirmation
+
+
+def test_a_denial_reported_by_a_credible_outlet_confirms_a_claim_about_the_denial():
+    claim = "Jokowi Bantah Terlibat Kasus Penyadapan di Istana"
+    res = timpa.analyze_web_submission(text=claim, news_fn=lambda q, limit=5: [
+        _news("Jokowi Bantah Terlibat Kasus Penyadapan di Istana", "Kompas.com")])
+    assert res["verdict_label"] == "BENAR"
+
+
+def test_ordinary_claims_still_get_debunked_by_hoax_headlines():
+    res = timpa.analyze_web_submission(text="asap rokok dapat membunuh virus corona", news_fn=lambda q, limit=5: [
+        _news("[Hoaks] Asap Rokok Mampu Membunuh Virus Corona", "CSIRT Bulelengkab", credible=False),
+        _news("Cek Fakta: Asap Rokok Mampu Membunuh Virus Corona Hoaks!", "Prohealth.id", credible=False)])
+    assert res["verdict_label"] == "HOAKS"
+
+
+@pytest.mark.parametrize("publisher,credible", [
+    ("Kompas.com", True), ("Entertainment - KOMPAS.com", True), ("KOMPAS.tv", True), ("detikNews", True),
+    ("20detik", True), ("ANTARA News Mataram", True), ("Pikiran Rakyat Koran", True), ("Tribun Video", True),
+    ("Media Indonesia", True), ("https://www.kompas.com/", True),
+    ("Kompasiana.com", False), ("https://www.trawlmediaindonesia.id/", False), ("tvbangsa.id", False),
+])
+def test_credible_outlet_names_must_start_a_word(publisher, credible):
+    assert timpa._is_credible_publisher(publisher) is credible

@@ -47,7 +47,8 @@ from antihoax.matching import normalize
 #    "Bantah"), so a debunk is never counted as news confirming the hoax.
 # 5: no FORGE when a credible outlet reports the same subject.
 # 6: DIBERITAKAN for authentic-looking news graphics whose subject credible outlets report.
-VERDICT_LOGIC_VERSION = 6
+# 7: claims about a hoax aren't debunked by news of that hoax; Kompasiana isn't credible.
+VERDICT_LOGIC_VERSION = 7
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB raw upload limit
 MAX_IMAGE_DIM = 1024               # Keeps vision tokens low while headlines stay crisp
@@ -69,11 +70,29 @@ CREDIBLE_OUTLETS = (
 _CREDIBLE_KEYS = tuple(re.sub(r"[^a-z0-9]", "", c) for c in CREDIBLE_OUTLETS)
 
 
+# Not newsrooms, though their names contain one: Kompasiana is Kompas's public blog.
+NOT_CREDIBLE_KEYS = ("kompasiana",)
+
+
 def _is_credible_publisher(publisher: str) -> bool:
     """Match outlet names however they are spaced or punctuated: "Jawa Pos" is
-    "jawapos", "CNN Indonesia" is "cnnindonesia"."""
-    key = re.sub(r"[^a-z0-9]", "", (publisher or "").lower())
-    return bool(key) and any(c in key for c in _CREDIBLE_KEYS)
+    "jawapos", "CNN Indonesia" is "cnnindonesia". The name must start a word ("Entertainment
+    - KOMPAS.com", "20detik" count; "trawlmediaindonesia.id" is not Media Indonesia)."""
+    words = re.findall(r"[a-z0-9]+", (publisher or "").lower())
+    key = "".join(words)
+    if not key or any(x in key for x in NOT_CREDIBLE_KEYS):
+        return False
+    starts, pos = {0}, 0
+    for w in words:
+        starts.add(pos)
+        pos += len(w)
+    for c in _CREDIBLE_KEYS:
+        i = key.find(c)
+        while i != -1:
+            if i in starts or key[i - 1].isdigit():
+                return True
+            i = key.find(c, i + 1)
+    return False
 
 
 FLAG_TEMPLATES = {
@@ -544,7 +563,12 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
     One `refutes` the claim when, without its verdict words, it states the SAME claim:
     the same-claim check agrees (or, without it, a near-exact match both ways), and it
     is not a correction-style headline ("Video Ini Bukan ..."), which the model misreads.
-    `debunked` needs a refuting headline from a fact-checker, or from two outlets."""
+    `debunked` needs a refuting headline from a fact-checker, or from two outlets.
+
+    A claim that is itself about a hoax ("1 Hoaks, 62 Nyawa: hoaks 18 mahasiswa tewas
+    memicu kerusuhan") agrees with headlines that mention the hoax ("Polri tangkap
+    penyebar hoaks 18 mahasiswa"): those are ordinary news then, not debunks of it.
+    Fact-checkers' headlines still never confirm, and nothing refutes such a claim."""
     if not claim or not news_items:
         return {"corroborated": False, "outlet_contradicted": False, "debunks": [],
                 "debunked": False, "refuting": [], "related": [], "items": news_items}
@@ -558,14 +582,15 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
     use_nli = config.settings.claim_check
     checker = classifier.get_checker() if use_nli else None
     debunk_budget = DEBUNK_NLI_BUDGET
+    about_hoax = bool(DEBUNK_RE.search(claim))
 
     for idx, item in enumerate(news_items):
         overlap = _token_overlap(claim, item["title"])
         both_ways = _token_overlap(claim, item["title"], of_longer=True)  # every word of both, not just the shorter
-        debunk = _is_debunk(item)
+        debunk = _is_fact_checker(item) if about_hoax else _is_debunk(item)
         same = opposite = None
         refutes = False
-        if debunk:
+        if debunk and not about_hoax:
             core = _debunk_core(item["title"])
             if overlap >= 0.5 and core and not CORRECTION_TITLE_RE.search(core):
                 if checker is None:
@@ -578,7 +603,7 @@ def _evaluate_news_evidence(claim: str, claimed_outlet: str | None, news_items: 
                         refutes = same >= DEBUNK_SAME_MIN and opposite < 0.5
                     except Exception:
                         same = opposite = None
-        elif checker is not None and idx < 3 and overlap >= 0.25:
+        elif not debunk and checker is not None and idx < 3 and overlap >= 0.25:
             try:
                 cc = checker.check(claim, {"title": item["title"], "body": ""})
                 same, opposite = round(cc.entailment, 3), round(cc.contradiction, 3)
