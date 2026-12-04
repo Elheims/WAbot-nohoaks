@@ -13,23 +13,32 @@ an optional button to submit the finding to the admin **Channel WA** queue.
 
 ## How to use
 
-The site is in Bahasa Indonesia and works on a phone or a computer. Nothing to install,
-no account needed.
+The site is in Bahasa Indonesia and made for phones first. It opens in any browser
+(Chrome, Safari, or straight from a link in WhatsApp): nothing to install, no account needed.
 
-### Check a news screenshot
+### Check a news picture someone sent you
 
-1. Open [hoax.ferla.id](https://hoax.ferla.id) and stay on the **Cek gambar berita** tab.
-2. Tap **Pilih gambar atau tempel tangkapan layar** to pick the image from your gallery,
-   drag it onto the box, or press `Ctrl+V` to paste a screenshot (JPG, PNG or WEBP, up to 8 MB).
-3. Optional: in **Catatan tambahan**, say where you got it, e.g. *"Dapat dari grup
+1. In WhatsApp, open the picture and save it to your gallery (or take a screenshot of it).
+2. Open [hoax.ferla.id](https://hoax.ferla.id). The **Cek gambar berita** tab is already selected.
+3. Tap the big box **Pilih gambar atau tempel tangkapan layar** and choose the picture from
+   your gallery (JPG, PNG or WEBP, up to 8 MB).
+4. Optional: in **Catatan tambahan**, write where you got it, e.g. *"Dapat dari grup
    keluarga, katanya berita hari ini"*.
-4. Press **Periksa sekarang**. Image checks take a few seconds.
+5. Tap **Periksa sekarang** and wait a few seconds.
 
 ### Check a forwarded message
 
-1. Switch to the **Cek teks pesan** tab.
-2. Paste the WhatsApp message (at least 3 words) into **Tempel pesan yang ingin diperiksa**.
-3. Press **Periksa sekarang**.
+1. In WhatsApp, press and hold the message, then tap **Salin** (Copy).
+2. Open [hoax.ferla.id](https://hoax.ferla.id) and tap the **Cek teks pesan** tab.
+3. Press and hold in the box **Tempel pesan yang ingin diperiksa**, then tap **Tempel**
+   (Paste). The message needs at least 3 words.
+4. Tap **Periksa sekarang**.
+
+**On a computer** it works the same way; you can also drag the picture onto the box or
+press `Ctrl+V` to paste a screenshot.
+
+**Tip:** add the site to your home screen (Chrome: ⋮ menu → *Tambahkan ke layar utama*;
+Safari: Share → *Add to Home Screen*) so it's one tap away next time.
 
 ### Read the result
 
@@ -43,19 +52,19 @@ no account needed.
 | ✅ **BENAR** | Matches a fact-check or credible Indonesian news | Check the linked source before sharing |
 | ❔ **BELUM TERVERIFIKASI** | Not enough evidence either way yet | Wait for official news before sharing |
 
-Under the verdict you'll find the explanation, the warning signs found in the image, links
-to the fact-check and related news, and these buttons:
+Scroll down under the verdict for the explanation, the warning signs found in the picture,
+links to the fact-check and related news, and these buttons:
 
-- **Bacakan hasil**: reads the result aloud in Indonesian.
-- **Bagikan ke WhatsApp** / **Salin teks**: share the result with the person who sent you
-  the message.
+- **Bacakan hasil**: reads the result aloud in Indonesian; handy if the text is hard to read.
+- **Bagikan ke WhatsApp**: opens WhatsApp with the result ready to send back to the group
+  or person who forwarded it. **Salin teks** copies it instead.
 - **Ajukan ke Channel WA**: suggest the finding for the Anti-Timpa WhatsApp Channel.
   Results stay private unless you press this; the team reviews every submission before
   posting.
 
 ### Make it easier to read
 
-Press **Aksesibilitas** (top right) to set:
+Tap **Aksesibilitas** at the top of the page to set:
 
 - **Ukuran huruf**: text size, 90% to 150%
 - **Tema layar**: Otomatis, Terang (light) or Gelap (dark)
