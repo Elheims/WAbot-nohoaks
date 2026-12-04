@@ -10,9 +10,8 @@ Combines three layers:
   3. Free Google News Indonesia RSS cross-checking to verify whether the claimed
      media outlet actually published the headline or a different original article.
 
-Results are cached by SHA-256 content hash in `web_checks` (only rows made by the
-current `VERDICT_LOGIC_VERSION` are reused), and paid Vision API calls are guarded
-by a hard daily limit (`VISION_DAILY_LIMIT`).
+Results are cached by SHA-256 content hash in `web_checks`, and paid Vision API
+calls are guarded by a hard daily limit (`VISION_DAILY_LIMIT`).
 """
 import base64
 import hashlib
@@ -34,14 +33,6 @@ from antihoax.claimcheck import CORRECTION_TITLE_RE
 from antihoax.db import get_conn
 from antihoax.log import log
 from antihoax.matching import normalize
-
-# Bump whenever a change to the verdict logic (fuse_verdict, _evaluate_news_evidence,
-# the classifier's thresholds, ...) can give a different label for the same input.
-# Cached web_checks rows made by another version are not reused, so a deploy takes
-# effect at once instead of after VERDICT_CACHE_HOURS. Rows from before this column
-# existed have NULL and are never reused.
-# 2: HOAKS from confirmed debunks of the same claim (e8aa95b).
-VERDICT_LOGIC_VERSION = 2
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB raw upload limit
 MAX_IMAGE_DIM = 1024               # Keeps vision tokens low while headlines stay crisp
@@ -757,16 +748,16 @@ def _cached_web_check(conn, content_hash: str):
     since = time.time() - config.settings.verdict_cache_hours * 3600
     exact = conn.execute(
         "SELECT * FROM web_checks WHERE content_hash=? AND created_at>=? AND cached=0"
-        " AND verdict_logic=? ORDER BY id DESC LIMIT 1",
-        (content_hash, since, VERDICT_LOGIC_VERSION),
+        " ORDER BY id DESC LIMIT 1",
+        (content_hash, since),
     ).fetchone()
     if exact or not content_hash.startswith("dhash:"):
         return exact
     target = int(content_hash.split(":", 1)[1], 16)
     rows = conn.execute(
         "SELECT * FROM web_checks WHERE content_hash LIKE 'dhash:%' AND created_at>=? AND cached=0"
-        " AND verdict_logic=? ORDER BY id DESC LIMIT 200",
-        (since, VERDICT_LOGIC_VERSION),
+        " ORDER BY id DESC LIMIT 200",
+        (since,),
     ).fetchall()
     for r in rows:
         try:
@@ -812,16 +803,15 @@ def analyze_web_submission(
                 " extracted_claim, claimed_outlet, verdict_label, confidence, summary_id,"
                 " visual_signals, forensics, fact_check_id, match_score, same_claim,"
                 " opposite_claim, news_evidence, vision_model, vision_raw, cached,"
-                " verdict_logic, processing_ms, created_at, publish_token)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)",
+                " processing_ms, created_at, publish_token)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)",
                 (content_hash, input_kind, cached["image_file"] or image_file,
                  clean_text or cached["input_text"], cached["extracted_claim"],
                  cached["claimed_outlet"], cached["verdict_label"], cached["confidence"],
                  cached["summary_id"], cached["visual_signals"], cached["forensics"],
                  cached["fact_check_id"], cached["match_score"], cached["same_claim"],
                  cached["opposite_claim"], cached["news_evidence"], cached["vision_model"],
-                 cached["vision_raw"], VERDICT_LOGIC_VERSION, ms, time.time(),
-                 secrets.token_urlsafe(16)),
+                 cached["vision_raw"], ms, time.time(), secrets.token_urlsafe(16)),
             )
             row = conn.execute("SELECT * FROM web_checks WHERE id=?", (cur.lastrowid,)).fetchone()
             log("timpa.cache_hit", check_id=row["id"], kind=input_kind, label=row["verdict_label"])
@@ -869,8 +859,8 @@ def analyze_web_submission(
             " visual_signals, forensics, fact_check_id, match_score, same_claim,"
             " opposite_claim, news_evidence, vision_model, vision_raw,"
             " prompt_tokens, completion_tokens, total_tokens, cost_usd, cached,"
-            " verdict_logic, processing_ms, created_at, publish_token)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)",
+            " processing_ms, created_at, publish_token)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)",
             (
                 content_hash, input_kind, image_file, clean_text or None,
                 claim_text or None, claimed_outlet, label, round(confidence, 3), summary_id,
@@ -887,7 +877,6 @@ def analyze_web_submission(
                 (vision or {}).get("completion_tokens"),
                 (vision or {}).get("total_tokens"),
                 (vision or {}).get("cost_usd"),
-                VERDICT_LOGIC_VERSION,
                 processing_ms,
                 time.time(),
                 secrets.token_urlsafe(16),

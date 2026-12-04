@@ -2,9 +2,11 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anti-Timpa — Cek berita editan & hoaks</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z' fill='%23142029'/%3E%3Cpath d='m8.5 9.5 2.5 2.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0F11" media="(prefers-color-scheme: dark)">
+<title>Anti-Timpa — Cek Berita Editan &amp; Hoaks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%230066CC'/%3E%3Cpath d='M14 5.5 7.5 8.2v5.1c0 4.2 2.8 7.6 6.5 9.2 3.7-1.6 6.5-5 6.5-9.2V8.2L14 5.5Z' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='m11 13.8 2.1 2.1 4.1-4.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
   try {
     const r = document.documentElement;
@@ -19,491 +21,1020 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css">
 <style>
-  /* Matches dashboard.html: colour only carries verdict or real alerts.
-     Everything else is neutral ink and paper so the verdict stands out cleanly. */
   :root {
     color-scheme: light;
     --base: 16px;
-    --page: #eef1f0; --sheet: #ffffff; --sheet-2: #f5f7f6;
-    --ink: #142029; --ink-2: #44525b; --muted: #66737c;
-    --rule: #dbe1e0; --rule-strong: #bfc8c7;
-    --accent: #142029; --accent-ink: #ffffff; --accent-wash: #e5eaea;
-    --v-timpaan: #d95f18; --v-forge: #e34948; --v-hoaks: #e34948;
-    --v-penipuan: #e87ba4; --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #9aa4a6;
-    --critical: #d03b3b; --critical-wash: #fbeaea;
-    --good: #0a7d0a;
-    --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --page: #F5F5F7;
+    --sheet: #FFFFFF;
+    --sheet-2: #F2F3F7;
+    --inset: #E8EAEF;
+    --nav-bg: rgba(245, 245, 247, 0.84);
+    --scrim: rgba(29, 29, 31, 0.36);
+
+    --ink: #1D1D1F;
+    --ink-2: #48484F;
+    --muted: #5C6069;
+    --rule: #E2E4EA;
+    --rule-strong: #86868B;
+
+    --accent: #0066CC;
+    --accent-hover: #0052A3;
+    --accent-active: #00448A;
+    --accent-ink: #FFFFFF;
+    --accent-wash: #EAF2FC;
+    --accent-wash-ink: #0055B3;
+    --accent-soft: #D6E7FA;
+
+    --switch-on: #248A3D;
+    --good: #146C38;
+    --good-wash: #ECF9F1;
+    --good-bd: #A8DFBE;
+    --critical: #B42318;
+    --critical-wash: #FEF0EF;
+
+    --shadow-card: 0 2px 14px rgba(29, 29, 31, 0.05), 0 1px 2px rgba(29, 29, 31, 0.03);
+    --shadow-tile: 0 4px 16px rgba(0, 102, 204, 0.09), 0 1px 3px rgba(29, 29, 31, 0.04);
+    --shadow-seg: 0 1px 3px rgba(29, 29, 31, 0.11), 0 1px 1px rgba(29, 29, 31, 0.05);
+    --shadow-pop: 0 18px 44px rgba(29, 29, 31, 0.16), 0 2px 10px rgba(29, 29, 31, 0.06);
+
+    --v-timpaan-fg: #9A3F06; --v-timpaan-bg: #FFF3EB; --v-timpaan-bd: #F3C4A4;
+    --v-forge-fg: #B42318; --v-forge-bg: #FEF0EF; --v-forge-bd: #F5B8B3;
+    --v-hoaks-fg: #B42318; --v-hoaks-bg: #FEF0EF; --v-hoaks-bd: #F5B8B3;
+    --v-penipuan-fg: #A31C52; --v-penipuan-bg: #FDF0F6; --v-penipuan-bd: #F0B6D0;
+    --v-menyesatkan-fg: #855200; --v-menyesatkan-bg: #FEF7E6; --v-menyesatkan-bd: #EED08E;
+    --v-benar-fg: #126B3E; --v-benar-bg: #ECF9F1; --v-benar-bd: #A8DFBE;
+    --v-belum-fg: #484F58; --v-belum-bg: #F1F3F5; --v-belum-bd: #CFD5DC;
+
+    --r-sheet: 26px;
+    --r-card: 20px;
+    --r-inner: 16px;
+    --r-ctrl: 13px;
+
+    /* Calm Apple deceleration curves */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-io: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Plus Jakarta Sans", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   }
+
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
-      --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
-      --rule: #2b2f35; --rule-strong: #3e444c;
-      --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
-      --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767;
-      --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #637074;
-      --critical: #f07a7a; --critical-wash: #3a1d1e;
-      --good: #3fc23f;
+      --page: #0F0F11; --sheet: #1C1C1E; --sheet-2: #252529; --inset: #2D2D33;
+      --nav-bg: rgba(15, 15, 17, 0.84); --scrim: rgba(0, 0, 0, 0.62);
+      --ink: #F5F5F7; --ink-2: #C7C7CC; --muted: #9A9AA2;
+      --rule: #313138; --rule-strong: #6E6E75;
+      --accent: #0A66D6; --accent-hover: #1A75E8; --accent-active: #0854B3;
+      --accent-ink: #FFFFFF; --accent-wash: #15253A; --accent-wash-ink: #7CC0FF; --accent-soft: #1E3858;
+      --switch-on: #2FA84F; --good: #5CE08B; --good-wash: #102A1C; --good-bd: #215B3A;
+      --critical: #FF938C; --critical-wash: #311616;
+      --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.34);
+      --shadow-tile: 0 4px 16px rgba(0, 0, 0, 0.42);
+      --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.45);
+      --shadow-pop: 0 20px 48px rgba(0, 0, 0, 0.62);
+      --v-timpaan-fg: #FFB07A; --v-timpaan-bg: #2E1C10; --v-timpaan-bd: #6B3C1D;
+      --v-forge-fg: #FF938C; --v-forge-bg: #311616; --v-forge-bd: #702C2A;
+      --v-hoaks-fg: #FF938C; --v-hoaks-bg: #311616; --v-hoaks-bd: #702C2A;
+      --v-penipuan-fg: #FF99C2; --v-penipuan-bg: #301623; --v-penipuan-bd: #6B2A49;
+      --v-menyesatkan-fg: #FFD166; --v-menyesatkan-bg: #2E230B; --v-menyesatkan-bd: #6B5016;
+      --v-benar-fg: #6EE09B; --v-benar-bg: #102A1C; --v-benar-bd: #215B3A;
+      --v-belum-fg: #C7CCD1; --v-belum-bg: #24272B; --v-belum-bd: #484E56;
     }
   }
+
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
-    --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
-    --rule: #2b2f35; --rule-strong: #3e444c;
-    --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
-    --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767;
-    --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #637074;
-    --critical: #f07a7a; --critical-wash: #3a1d1e;
-    --good: #3fc23f;
+    --page: #0F0F11; --sheet: #1C1C1E; --sheet-2: #252529; --inset: #2D2D33;
+    --nav-bg: rgba(15, 15, 17, 0.84); --scrim: rgba(0, 0, 0, 0.62);
+    --ink: #F5F5F7; --ink-2: #C7C7CC; --muted: #9A9AA2;
+    --rule: #313138; --rule-strong: #6E6E75;
+    --accent: #0A66D6; --accent-hover: #1A75E8; --accent-active: #0854B3;
+    --accent-ink: #FFFFFF; --accent-wash: #15253A; --accent-wash-ink: #7CC0FF; --accent-soft: #1E3858;
+    --switch-on: #2FA84F; --good: #5CE08B; --good-wash: #102A1C; --good-bd: #215B3A;
+    --critical: #FF938C; --critical-wash: #311616;
+    --shadow-card: 0 2px 14px rgba(0, 0, 0, 0.34);
+    --shadow-tile: 0 4px 16px rgba(0, 0, 0, 0.42);
+    --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --shadow-pop: 0 20px 48px rgba(0, 0, 0, 0.62);
+    --v-timpaan-fg: #FFB07A; --v-timpaan-bg: #2E1C10; --v-timpaan-bd: #6B3C1D;
+    --v-forge-fg: #FF938C; --v-forge-bg: #311616; --v-forge-bd: #702C2A;
+    --v-hoaks-fg: #FF938C; --v-hoaks-bg: #311616; --v-hoaks-bd: #702C2A;
+    --v-penipuan-fg: #FF99C2; --v-penipuan-bg: #301623; --v-penipuan-bd: #6B2A49;
+    --v-menyesatkan-fg: #FFD166; --v-menyesatkan-bg: #2E230B; --v-menyesatkan-bd: #6B5016;
+    --v-benar-fg: #6EE09B; --v-benar-bg: #102A1C; --v-benar-bd: #215B3A;
+    --v-belum-fg: #C7CCD1; --v-belum-bg: #24272B; --v-belum-bd: #484E56;
   }
-  /* High-contrast & relaxed-spacing accessibility overrides */
+
   :root[data-contrast="high"] {
-    --page: #ffffff; --sheet: #ffffff; --sheet-2: #f2f2f2;
+    --page: #FFFFFF; --sheet: #FFFFFF; --sheet-2: #F2F2F2; --inset: #E5E5E5; --nav-bg: #FFFFFF;
     --ink: #000000; --ink-2: #111111; --muted: #222222;
     --rule: #000000; --rule-strong: #000000;
-    --accent: #000000; --accent-ink: #ffffff; --accent-wash: #e6e6e6;
+    --accent: #003D82; --accent-hover: #00295A; --accent-ink: #FFFFFF;
+    --accent-wash: #E6F0FA; --accent-wash-ink: #00295A; --accent-soft: #CCE0F5;
+    --shadow-card: none; --shadow-tile: none; --shadow-seg: none;
   }
   @media (prefers-color-scheme: dark) {
     :root[data-contrast="high"]:not([data-theme="light"]) {
-      --page: #000000; --sheet: #000000; --sheet-2: #121212;
-      --ink: #ffffff; --ink-2: #f0f0f0; --muted: #dcdcdc;
-      --rule: #ffffff; --rule-strong: #ffffff;
-      --accent: #ffffff; --accent-ink: #000000; --accent-wash: #222222;
+      --page: #000000; --sheet: #000000; --sheet-2: #121212; --inset: #1E1E1E; --nav-bg: #000000;
+      --ink: #FFFFFF; --ink-2: #F2F2F2; --muted: #E0E0E0;
+      --rule: #FFFFFF; --rule-strong: #FFFFFF;
+      --accent: #66B2FF; --accent-hover: #99CCFF; --accent-ink: #000000;
+      --accent-wash: #112233; --accent-wash-ink: #FFFFFF; --accent-soft: #1E3A5C;
     }
   }
   :root[data-theme="dark"][data-contrast="high"] {
-    --page: #000000; --sheet: #000000; --sheet-2: #121212;
-    --ink: #ffffff; --ink-2: #f0f0f0; --muted: #dcdcdc;
-    --rule: #ffffff; --rule-strong: #ffffff;
-    --accent: #ffffff; --accent-ink: #000000; --accent-wash: #222222;
+    --page: #000000; --sheet: #000000; --sheet-2: #121212; --inset: #1E1E1E; --nav-bg: #000000;
+    --ink: #FFFFFF; --ink-2: #F2F2F2; --muted: #E0E0E0;
+    --rule: #FFFFFF; --rule-strong: #FFFFFF;
+    --accent: #66B2FF; --accent-hover: #99CCFF; --accent-ink: #000000;
+    --accent-wash: #112233; --accent-wash-ink: #FFFFFF; --accent-soft: #1E3A5C;
   }
   :root[data-contrast="high"] .panel,
+  :root[data-contrast="high"] .mode-tile,
   :root[data-contrast="high"] .channel-bar,
+  :root[data-contrast="high"] .guide-card,
   :root[data-contrast="high"] .a11y-menu { border-width: 2px; }
   :root[data-contrast="high"] a { text-decoration: underline; text-decoration-thickness: 2px; }
-  :root[data-spacing="wide"] body { line-height: 1.9; letter-spacing: 0.02em; word-spacing: 0.08em; }
-  :root[data-dyslexic="1"] { --font: "OpenDyslexicRegular", "OpenDyslexic", "Lexend", system-ui, sans-serif; }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important; }
+
+  :root[data-spacing="wide"] body { line-height: 1.85; letter-spacing: 0.025em; word-spacing: 0.08em; }
+  :root[data-dyslexic="1"] {
+    --font: "OpenDyslexicRegular", "OpenDyslexic", system-ui, sans-serif;
+    --font-display: "OpenDyslexicRegular", "OpenDyslexic", system-ui, sans-serif;
   }
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--page);
-    color: var(--ink);
-    font: 400 var(--base)/1.6 var(--font);
-    -webkit-font-smoothing: antialiased;
-    font-variant-numeric: tabular-nums;
+  /* Restrained, natural motion keyframes */
+  @keyframes fadeRise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-  button, input, textarea { font: inherit; color: inherit; }
-  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
-  a:hover { text-decoration-color: var(--ink); }
-  [hidden] { display: none !important; }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  h1, h2, h3 { margin: 0; font-weight: 700; }
-  p { margin: 0; }
-
-  .top {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--sheet);
-    border-bottom: 1px solid var(--rule);
+  @keyframes panelSwap {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-  .top-inner {
-    max-width: 760px; margin: 0 auto; padding: 0 20px;
-    min-height: 56px; display: flex; align-items: center; gap: 16px;
-  }
-  .brand {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 17px; font-weight: 800; letter-spacing: -0.01em;
-    color: var(--ink); text-decoration: none;
-  }
-  .brand-mark { width: 22px; height: 22px; flex: none; }
-  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
-  .tool-btn {
-    border: 1px solid var(--rule-strong); background: transparent;
-    border-radius: 6px; padding: 5px 11px; font-size: 13.5px; font-weight: 600;
-    color: var(--ink-2); cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
-    min-height: 34px;
-  }
-  .tool-btn:hover, .tool-btn[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); background: var(--sheet-2); }
-
-  /* Accessibility popover */
-  .a11y-menu {
-    position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
-    width: min(320px, calc(100vw - 32px));
-    background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 8px;
-    padding: 16px; display: grid; gap: 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
-    font-size: 14px; line-height: 1.45; letter-spacing: 0; word-spacing: 0;
-  }
-  .a11y-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .a11y-head strong { font-size: 15px; }
-  .a11y-group { display: grid; gap: 6px; }
-  .a11y-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-  .a11y-seg {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
-  }
-  .a11y-seg button {
-    border: 0; background: transparent; padding: 7px 6px;
-    cursor: pointer; color: var(--ink-2); font-size: 13px; font-weight: 600;
-  }
-  .a11y-seg button + button { border-left: 1px solid var(--rule-strong); }
-  .a11y-seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
-  .a11y-stepper {
-    display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
-    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
-  }
-  .a11y-stepper button {
-    border: 0; background: transparent; padding: 7px 0;
-    cursor: pointer; font-size: 16px; font-weight: 700; color: var(--ink);
-  }
-  .a11y-stepper button:hover:not(:disabled) { background: var(--sheet-2); }
-  .a11y-stepper button:disabled { opacity: 0.35; cursor: default; }
-  .a11y-stepper span {
-    text-align: center; font-size: 13.5px; font-weight: 700;
-    border-left: 1px solid var(--rule-strong); border-right: 1px solid var(--rule-strong);
-    padding: 7px 0; font-variant-numeric: tabular-nums;
-  }
-  .a11y-toggle {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 4px 0; cursor: pointer;
-  }
-  .a11y-toggle span { font-size: 13.5px; font-weight: 500; color: var(--ink); }
-  .switch {
-    position: relative; width: 40px; height: 22px; flex: none;
-    border-radius: 999px; border: 1px solid var(--rule-strong);
-    background: var(--sheet-2); cursor: pointer; padding: 0;
-  }
-  .switch::after {
-    content: ""; position: absolute; top: 2px; left: 2px;
-    width: 16px; height: 16px; border-radius: 50%;
-    background: var(--muted); transition: transform .15s, background .15s;
-  }
-  .switch[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
-  .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--sheet); }
-  .a11y-reset {
-    border: 0; border-top: 1px solid var(--rule); padding: 10px 0 0; margin-top: 2px;
-    background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
-    text-align: left; cursor: pointer;
-  }
-  .a11y-reset:hover { color: var(--ink); }
-
-  main {
-    max-width: 760px; margin: 0 auto;
-    padding: 28px 20px 56px;
-    display: grid; gap: 20px;
-  }
-  .hero { display: grid; gap: 6px; }
-  .hero h1 { font-size: 1.55em; line-height: 1.25; letter-spacing: -0.02em; }
-  .hero p { color: var(--ink-2); max-width: 60ch; }
-
-  .panel {
-    background: var(--sheet);
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    padding: 20px;
-    display: grid;
-    gap: 16px;
-  }
-
-  .channel-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 14px; flex-wrap: wrap;
-    padding: 14px 18px;
-    background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px;
-  }
-  .channel-bar p { color: var(--ink-2); font-size: 0.92em; }
-
-  .seg {
-    display: inline-grid; grid-template-columns: 1fr 1fr;
-    border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden;
-  }
-  .seg button {
-    border: 0; background: transparent; padding: 10px 14px;
-    cursor: pointer; color: var(--ink-2); font-weight: 600;
-  }
-  .seg button + button { border-left: 1px solid var(--rule-strong); }
-  .seg button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
-
-  .dropzone {
-    border: 1.5px dashed var(--rule-strong);
-    background: var(--sheet-2);
-    border-radius: 8px;
-    padding: 30px 18px;
-    text-align: center;
-    cursor: pointer;
-    display: grid; gap: 6px; justify-items: center;
-    transition: border-color .15s, background .15s;
-  }
-  .dropzone:hover, .dropzone.drag { border-color: var(--ink); background: var(--accent-wash); }
-  .dropzone svg { color: var(--muted); }
-  .dropzone strong { font-size: 1.02em; color: var(--ink); }
-  .dropzone span { color: var(--muted); font-size: 0.9em; max-width: 44ch; }
-
-  .preview-wrap {
-    display: grid; gap: 12px; justify-items: center;
-    background: var(--sheet-2);
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    padding: 14px;
-  }
-  .preview-wrap img {
-    max-width: 100%; max-height: 360px;
-    border-radius: 6px; object-fit: contain;
-    border: 1px solid var(--rule);
-  }
-
-  label.field-label { display: block; font-weight: 600; font-size: 0.94em; color: var(--ink-2); margin-bottom: 6px; }
-  textarea, input[type="text"] {
-    width: 100%;
-    border: 1px solid var(--rule-strong);
-    border-radius: 6px;
-    padding: 10px 12px;
-    background: var(--sheet);
-    line-height: 1.5;
-  }
-  textarea { min-height: 120px; resize: vertical; }
-  textarea::placeholder, input::placeholder { color: var(--muted); }
-
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 10px 16px; border-radius: 6px;
-    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
-    font-weight: 600; cursor: pointer; text-decoration: none;
-  }
-  .btn:hover { filter: brightness(1.12); }
-  .btn:disabled { opacity: 0.55; cursor: wait; filter: none; }
-  .btn.big { width: 100%; padding: 13px 18px; font-size: 1.02em; }
-  .btn.quiet { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
-  .btn.quiet:hover { border-color: var(--ink); filter: none; }
-  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-  .error-box {
-    background: var(--critical-wash);
-    border: 1px solid var(--critical);
-    color: var(--critical);
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-size: 0.94em;
-    font-weight: 600;
-  }
-  .loading-box {
-    display: flex; align-items: center; gap: 12px;
-    background: var(--sheet-2);
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    padding: 14px;
-    color: var(--ink-2);
-    font-size: 0.95em;
-  }
-  .spinner {
-    width: 20px; height: 20px;
-    border: 2.5px solid var(--rule-strong);
-    border-top-color: var(--ink);
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-    flex: none;
+  @keyframes stampIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
   }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* Verdict header: semantic colour swatch + crisp ink text (never shouts) */
-  .verdict-head {
-    display: grid; gap: 6px;
-    padding-left: 14px;
-    border-left: 4px solid var(--vc, var(--v-belum));
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 400 var(--base)/1.55 var(--font);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.22s var(--ease-io), color 0.22s var(--ease-io);
   }
-  .verdict-label {
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button:not(:disabled),
+  a[href],
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  a { color: var(--accent-wash-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  p { margin: 0; }
+  .ico { display: inline-block; flex: none; vertical-align: middle; }
+  .inline-ico { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; margin-right: 0.2em; color: var(--accent-wash-ink); }
+
+  .skip-link {
+    position: absolute; left: 16px; top: -100px; z-index: 120;
+    background: var(--accent); color: var(--accent-ink);
+    padding: 12px 18px; border-radius: var(--r-ctrl); font-weight: 600; text-decoration: none;
+    transition: top 0.16s var(--ease);
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* Top bar — single frosted Apple navbar */
+  .top {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--rule);
+    padding-top: env(safe-area-inset-top);
+    transition: background-color 0.22s var(--ease-io), border-color 0.22s var(--ease-io);
+  }
+  .top-inner {
+    max-width: 640px; margin: 0 auto;
+    padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    min-height: 58px; display: flex; align-items: center; gap: 12px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-size: 1.06em; font-weight: 800; letter-spacing: -0.02em;
+    color: var(--ink); text-decoration: none; min-height: 44px;
+    transition: opacity 0.15s ease;
+  }
+  .brand:active { opacity: 0.72; }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; flex: none;
+    transition: transform 0.18s var(--ease);
+  }
+  .brand:hover .brand-mark { transform: scale(1.04); }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
+  .tool-btn {
+    border: 1px solid var(--rule); background: var(--sheet);
+    border-radius: var(--r-ctrl); padding: 0 13px;
+    font-size: 0.88em; font-weight: 600; color: var(--ink);
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+    box-shadow: 0 1px 2px rgba(29, 29, 31, 0.04);
+    transition: background-color 0.16s var(--ease-io), border-color 0.16s var(--ease-io), color 0.16s var(--ease-io), transform 0.12s var(--ease);
+  }
+  .tool-btn:hover { background: var(--sheet-2); border-color: var(--rule-strong); }
+  .tool-btn:active { transform: scale(0.97); }
+  .tool-btn[aria-expanded="true"] {
+    background: var(--accent-wash); border-color: var(--accent); color: var(--accent-wash-ink);
+  }
+
+  /* Accessibility menu: animated popover on desktop, smooth iOS Bottom Sheet on phones */
+  .sheet-scrim {
+    position: fixed; inset: 0; z-index: 45;
+    background: var(--scrim);
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity 0.22s var(--ease-io), visibility 0.22s var(--ease-io);
+  }
+  .sheet-scrim.is-open { opacity: 1; pointer-events: auto; visibility: visible; }
+
+  .a11y-menu {
+    position: fixed;
+    top: calc(66px + env(safe-area-inset-top));
+    right: max(16px, calc((100vw - 640px) / 2 + 16px));
+    z-index: 50;
+    width: min(348px, calc(100vw - 24px));
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top));
+    overflow-y: auto;
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: 22px;
+    padding: 18px; display: grid; gap: 15px;
+    box-shadow: var(--shadow-pop);
+    font-size: 15px; line-height: 1.45; letter-spacing: 0; word-spacing: 0;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.2s var(--ease), transform 0.22s var(--ease), visibility 0.2s var(--ease);
+  }
+  .a11y-menu.is-open {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  .sheet-grabber {
+    display: none; width: 40px; height: 5px; border-radius: 999px;
+    background: var(--rule-strong); opacity: 0.45; margin: -4px auto 2px;
+  }
+  .a11y-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .a11y-head strong { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+  .a11y-close-btn {
+    border: 1px solid var(--rule); background: var(--sheet-2); color: var(--ink);
+    border-radius: 10px; padding: 0 14px; min-height: 42px; font-size: 14px; font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s var(--ease);
+  }
+  .a11y-close-btn:hover { border-color: var(--rule-strong); }
+  .a11y-close-btn:active { transform: scale(0.96); }
+  .a11y-group { display: grid; gap: 8px; }
+  .a11y-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .a11y-seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+    background: var(--inset); border-radius: var(--r-ctrl);
+  }
+  .a11y-seg button {
+    border: 0; background: transparent; border-radius: 9px; min-height: 42px; padding: 6px 4px;
+    color: var(--ink-2); font-size: 13.5px; font-weight: 600;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.12s var(--ease);
+  }
+  .a11y-seg button:active { transform: scale(0.96); }
+  .a11y-seg button[aria-pressed="true"] {
+    background: var(--sheet); color: var(--ink); font-weight: 700; box-shadow: var(--shadow-seg);
+  }
+  .a11y-stepper {
+    display: grid; grid-template-columns: 54px 1fr 54px; align-items: center;
+    background: var(--sheet-2); border: 1px solid var(--rule); border-radius: var(--r-ctrl); overflow: hidden;
+  }
+  .a11y-stepper button {
+    border: 0; background: transparent; min-height: 48px; color: var(--ink);
+    display: grid; place-items: center;
+    transition: background-color 0.15s ease, transform 0.12s var(--ease);
+  }
+  .a11y-stepper button:hover:not(:disabled) { background: var(--inset); }
+  .a11y-stepper button:active:not(:disabled) { transform: scale(0.92); }
+  .a11y-stepper button:disabled { opacity: 0.35; }
+  .a11y-stepper span {
+    text-align: center; font-size: 15px; font-weight: 700;
+    border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); padding: 11px 0;
+  }
+  .a11y-toggles {
+    background: var(--sheet-2); border-radius: 15px; padding: 4px 14px; display: grid;
+  }
+  .a11y-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 50px; padding: 6px 0; cursor: pointer;
+  }
+  .a11y-toggle + .a11y-toggle { border-top: 1px solid var(--rule); }
+  .a11y-toggle span { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+  .switch {
+    position: relative; width: 50px; height: 30px; flex: none;
+    border-radius: 999px; border: 1.5px solid var(--rule-strong);
+    background: var(--inset); padding: 0;
+    transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2.5px; left: 2.5px;
+    width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+    transition: transform 0.22s var(--ease);
+  }
+  .switch[aria-checked="true"] { background: var(--switch-on); border-color: var(--switch-on); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .a11y-reset {
+    border: 1px solid var(--rule); border-radius: var(--r-ctrl);
+    padding: 10px 12px; min-height: 46px; background: transparent;
+    color: var(--ink-2); font-size: 14px; font-weight: 600; text-align: center;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s var(--ease);
+  }
+  .a11y-reset:hover { background: var(--sheet-2); color: var(--ink); }
+  .a11y-reset:active { transform: scale(0.98); }
+
+  /* Main centered app container */
+  main {
+    max-width: 640px; margin: 0 auto;
+    padding: 20px max(16px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: grid; gap: 18px;
+  }
+
+  /* Calm one-shot entrance on initial load */
+  .hero { display: flex; align-items: center; gap: 16px; padding: 4px 2px; animation: fadeRise 0.26s var(--ease) both; }
+  .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; animation: fadeRise 0.28s var(--ease) 0.04s both; }
+  .stage-panel { animation: fadeRise 0.3s var(--ease) 0.08s both; }
+
+  .hero-art {
+    width: 62px; height: 62px; border-radius: 18px;
+    background: var(--sheet); border: 1px solid var(--rule); box-shadow: var(--shadow-card);
+    display: grid; place-items: center; flex: none;
+  }
+  .hero-copy { display: grid; gap: 4px; min-width: 0; }
+  .hero h1 { font-size: clamp(1.38em, 4.4vw, 1.82em); line-height: 1.18; letter-spacing: -0.025em; }
+  .hero p { color: var(--ink-2); font-size: 0.96em; line-height: 1.45; }
+
+  /* Visual 2-tile mode chooser */
+  .mode-tile {
+    position: relative; background: var(--sheet);
+    border: 2px solid var(--rule); border-radius: var(--r-card);
+    padding: 16px 14px 14px; display: grid; justify-items: center; text-align: center;
+    gap: 10px; min-height: 132px; box-shadow: var(--shadow-card);
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), transform 0.16s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .mode-tile:hover { border-color: var(--rule-strong); transform: translateY(-1px); }
+  .mode-tile:active { transform: scale(0.98); }
+  .mode-tile[aria-selected="true"] {
+    border-color: var(--accent); background: var(--sheet); box-shadow: var(--shadow-tile);
+  }
+  .mode-check {
+    position: absolute; top: 10px; right: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+    opacity: 0; transform: scale(0.7);
+    transition: opacity 0.18s var(--ease), transform 0.2s var(--ease);
+  }
+  .mode-tile[aria-selected="true"] .mode-check { opacity: 1; transform: scale(1); }
+  .mode-illus {
+    width: 64px; height: 52px; display: grid; place-items: center;
+    transition: transform 0.2s var(--ease);
+  }
+  .mode-tile:hover .mode-illus,
+  .mode-tile[aria-selected="true"] .mode-illus { transform: translateY(-2px); }
+  .mode-title { font-family: var(--font-display); font-size: 1.02em; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .mode-sub { font-size: 0.84em; color: var(--muted); line-height: 1.25; }
+
+  /* Main interactive stage card */
+  .panel {
+    background: var(--sheet); border: 1px solid var(--rule);
+    border-radius: var(--r-sheet); padding: 20px; box-shadow: var(--shadow-card);
+    display: grid; gap: 16px;
+    transition: background-color 0.22s var(--ease-io), border-color 0.22s var(--ease-io);
+  }
+  .swap-in { animation: panelSwap 0.22s var(--ease) both; }
+
+  /* Visual tactile upload stage */
+  .dropzone {
+    border: 2px dashed var(--rule-strong); background: var(--sheet-2);
+    border-radius: var(--r-card); padding: 28px 18px 24px; text-align: center;
+    display: grid; gap: 12px; justify-items: center;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), transform 0.14s var(--ease);
+  }
+  .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-wash); }
+  .dropzone:active { transform: scale(0.99); }
+  .dropzone-art {
+    width: 86px; height: 70px; display: grid; place-items: center;
+    transition: transform 0.22s var(--ease);
+  }
+  .dropzone:hover .dropzone-art,
+  .dropzone.drag .dropzone-art { transform: translateY(-3px) scale(1.02); }
+  .dropzone-cta {
     display: inline-flex; align-items: center; gap: 8px;
-    font-size: 1.3em; font-weight: 700; line-height: 1.25; color: var(--ink);
+    padding: 10px 20px; min-height: 46px; border-radius: var(--r-ctrl);
+    background: var(--sheet); border: 1.5px solid var(--rule);
+    font-family: var(--font-display); font-size: 1em; font-weight: 700;
+    color: var(--accent-wash-ink); box-shadow: 0 2px 6px rgba(29, 29, 31, 0.06);
+    transition: border-color 0.16s var(--ease), transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
   }
-  .verdict-label::before {
-    content: ""; width: 11px; height: 11px; border-radius: 2px;
-    background: var(--vc, var(--v-belum)); flex: none;
+  .dropzone:hover .dropzone-cta { border-color: var(--accent); box-shadow: 0 4px 12px rgba(0, 102, 204, 0.12); }
+  .dropzone small { color: var(--muted); font-size: 0.85em; line-height: 1.4; }
+
+  /* Photo preview card */
+  .preview-wrap {
+    display: grid; gap: 12px; justify-items: center;
+    background: var(--sheet-2); border: 1px solid var(--rule);
+    border-radius: var(--r-card); padding: 14px;
+    animation: panelSwap 0.24s var(--ease) both;
   }
-  .verdict-sub { color: var(--ink-2); font-size: 0.94em; }
-  .v-timpaan { --vc: var(--v-timpaan); }
-  .v-forge { --vc: var(--v-forge); }
-  .v-hoaks { --vc: var(--v-hoaks); }
-  .v-penipuan { --vc: var(--v-penipuan); }
-  .v-menyesatkan { --vc: var(--v-menyesatkan); }
-  .v-benar { --vc: var(--v-benar); }
-  .v-belum { --vc: var(--v-belum); }
-  /* A confirmed hoax is the one verdict that must not be missed: a solid red block.
-     Its own darker red keeps white text readable (5.4:1) in light and dark themes. */
-  .verdict-head.v-hoaks {
-    --hoaks-solid: #c62f2f;
-    background: var(--hoaks-solid);
-    border-left: 0; border-radius: 6px;
-    padding: 14px 16px;
+  .preview-wrap img {
+    max-width: 100%; max-height: 320px; width: auto; height: auto;
+    border-radius: 14px; object-fit: contain;
+    border: 1px solid var(--rule); background: var(--sheet);
   }
-  :root[data-contrast="high"] .verdict-head.v-hoaks { --hoaks-solid: #a40000; }
-  .verdict-head.v-hoaks .verdict-label,
-  .verdict-head.v-hoaks .verdict-sub { color: #ffffff; }
-  .verdict-head.v-hoaks .verdict-label::before { background: #ffffff; }
-  @media (forced-colors: active) {
-    .verdict-head.v-hoaks { border: 3px solid CanvasText; }
+  .preview-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .preview-status { display: inline-flex; align-items: center; gap: 7px; font-size: 0.9em; font-weight: 600; color: var(--good); }
+
+  /* Optional note disclosure */
+  .note-toggle {
+    border: 1px solid var(--rule); background: var(--sheet-2);
+    border-radius: var(--r-inner); padding: 2px 14px;
+    transition: border-color 0.16s ease;
+  }
+  .note-toggle:hover { border-color: var(--rule-strong); }
+  .note-toggle summary {
+    list-style: none; min-height: 46px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 0.92em; font-weight: 600; color: var(--ink-2);
+  }
+  .note-toggle summary::-webkit-details-marker { display: none; }
+  .summary-lead { display: inline-flex; align-items: center; gap: 8px; }
+  .note-toggle-body { padding: 2px 0 14px; display: grid; gap: 6px; animation: panelSwap 0.2s var(--ease) both; }
+  .note-chevron { color: var(--muted); transition: transform 0.22s var(--ease); flex: none; }
+  .note-toggle[open] .note-chevron { transform: rotate(180deg); }
+
+  /* Text paste stage */
+  .text-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .text-tools { display: flex; gap: 8px; }
+  .mini-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
+    border-radius: 10px; border: 1px solid var(--rule); background: var(--sheet-2);
+    color: var(--ink); font-size: 0.86em; font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s var(--ease);
+  }
+  .mini-btn:hover { border-color: var(--rule-strong); background: var(--inset); }
+  .mini-btn:active { transform: scale(0.96); }
+  .mini-btn.accent-soft { background: var(--accent-wash); border-color: var(--accent-soft); color: var(--accent-wash-ink); }
+  .mini-btn.accent-soft:hover { border-color: var(--accent); }
+
+  label.field-label { display: block; font-weight: 700; font-size: 0.96em; color: var(--ink); }
+  textarea, input[type="text"] {
+    width: 100%; border: 1.5px solid var(--rule); border-radius: var(--r-inner);
+    padding: 13px 15px; min-height: 48px; background: var(--sheet-2); color: var(--ink);
+    font-size: 1em; line-height: 1.55;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  textarea:focus, input[type="text"]:focus {
+    background: var(--sheet); border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-wash);
+  }
+  textarea { min-height: 144px; resize: vertical; }
+  textarea::placeholder, input::placeholder { color: var(--muted); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 48px; padding: 10px 18px; border-radius: var(--r-ctrl);
+    border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+    font-family: var(--font-display); font-weight: 700; font-size: 0.98em; text-decoration: none;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease), box-shadow 0.16s var(--ease);
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:active:not(:disabled) { background: var(--accent-active); transform: scale(0.985); }
+  .btn:disabled { opacity: 0.55; transform: none; }
+  .btn.big { width: 100%; min-height: 56px; padding: 14px 20px; border-radius: 16px; font-size: 1.06em; }
+  .btn.quiet { background: var(--sheet); color: var(--ink); border-color: var(--rule-strong); }
+  .btn.quiet:hover:not(:disabled) { background: var(--sheet-2); border-color: var(--ink); }
+
+  .privacy-pill { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 0.84em; color: var(--muted); text-align: center; }
+
+  /* Error & loading states */
+  .error-box {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--critical-wash); border: 1.5px solid var(--critical); color: var(--critical);
+    border-radius: 14px; padding: 12px 14px; font-size: 0.94em; font-weight: 600; line-height: 1.45;
+    animation: panelSwap 0.2s var(--ease) both;
+  }
+  .error-box .ico { margin-top: 2px; }
+
+  .loading-box {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--sheet-2); border: 1px solid var(--rule);
+    border-radius: 16px; padding: 16px; color: var(--ink); font-size: 0.95em; font-weight: 600;
+    animation: panelSwap 0.2s var(--ease) both;
+  }
+  .spinner {
+    width: 24px; height: 24px; border: 3px solid var(--rule); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite; flex: none;
   }
 
-  .summary-text { font-size: 1.04em; line-height: 1.65; color: var(--ink); }
-
-  .detail-block {
-    border-top: 1px solid var(--rule);
-    padding-top: 14px;
-    display: grid; gap: 8px;
+  /* Visual Verdict Result Card */
+  #result-card:not([hidden]) { animation: fadeRise 0.28s var(--ease) both; }
+  .verdict-hero {
+    display: grid; justify-items: center; text-align: center; gap: 10px;
+    padding: 24px 18px 20px; border-radius: var(--r-card);
+    background: var(--v-bg); border: 1.5px solid var(--v-bd); color: var(--v-fg);
   }
-  .detail-block h3 { font-size: 0.88em; font-weight: 600; color: var(--muted); }
-  .signal-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink-2); }
-  .news-list { display: grid; gap: 10px; }
-  .news-item { display: grid; gap: 2px; }
-  .news-pub { font-size: 0.85em; color: var(--muted); }
+  .verdict-stamp {
+    width: 64px; height: 64px; border-radius: 20px;
+    background: var(--sheet); border: 1.5px solid var(--v-bd); color: var(--v-fg);
+    display: grid; place-items: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    animation: stampIn 0.28s var(--ease) 0.04s both;
+  }
+  .verdict-label { font-family: var(--font-display); font-size: clamp(1.3em, 4.5vw, 1.55em); font-weight: 800; line-height: 1.2; color: var(--v-fg); }
+  .verdict-advice-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 12px;
+    background: var(--sheet); border: 1px solid var(--v-bd); color: var(--v-fg);
+    font-size: 0.94em; font-weight: 700; line-height: 1.35;
+  }
+
+  .v-timpaan { --v-fg: var(--v-timpaan-fg); --v-bg: var(--v-timpaan-bg); --v-bd: var(--v-timpaan-bd); }
+  .v-forge { --v-fg: var(--v-forge-fg); --v-bg: var(--v-forge-bg); --v-bd: var(--v-forge-bd); }
+  .v-hoaks { --v-fg: var(--v-hoaks-fg); --v-bg: var(--v-hoaks-bg); --v-bd: var(--v-hoaks-bd); }
+  .v-penipuan { --v-fg: var(--v-penipuan-fg); --v-bg: var(--v-penipuan-bg); --v-bd: var(--v-penipuan-bd); }
+  .v-menyesatkan { --v-fg: var(--v-menyesatkan-fg); --v-bg: var(--v-menyesatkan-bg); --v-bd: var(--v-menyesatkan-bd); }
+  .v-benar { --v-fg: var(--v-benar-fg); --v-bg: var(--v-benar-bg); --v-bd: var(--v-benar-bd); }
+  .v-belum { --v-fg: var(--v-belum-fg); --v-bg: var(--v-belum-bg); --v-bd: var(--v-belum-bd); }
+
+  /* iOS-style 3-column icon action strip */
+  .action-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .action-tile {
+    display: grid; justify-items: center; align-content: center; gap: 6px;
+    min-height: 74px; padding: 10px 8px; border-radius: 16px;
+    border: 1px solid var(--rule); background: var(--sheet-2); color: var(--ink);
+    font-family: var(--font-display); font-size: 0.86em; font-weight: 700;
+    text-decoration: none; text-align: center;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+  }
+  .action-tile:hover { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-wash-ink); transform: translateY(-1px); }
+  .action-tile:active { transform: scale(0.96); }
+  .action-tile-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--sheet); color: var(--accent-wash-ink);
+    display: grid; place-items: center; box-shadow: 0 1px 2px rgba(29, 29, 31, 0.06);
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .action-tile.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .action-tile.is-active .action-tile-icon { background: rgba(255,255,255,0.22); color: var(--accent-ink); box-shadow: none; }
+
+  .summary-card { background: var(--sheet-2); border-radius: var(--r-inner); padding: 16px 18px; font-size: 1.02em; line-height: 1.65; color: var(--ink); }
+
+  .detail-block { display: grid; gap: 10px; }
+  .detail-block h3 { font-size: 0.86em; font-weight: 700; color: var(--muted); padding-left: 4px; }
+  .claim-card { background: var(--sheet-2); border: 1px solid var(--rule); border-radius: var(--r-inner); padding: 14px 16px; display: grid; gap: 6px; }
+  .claim-outlet { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85em; font-weight: 600; color: var(--muted); }
+  .claim-quote { font-size: 1em; font-weight: 600; color: var(--ink); line-height: 1.48; }
+
+  .signal-cards { display: grid; gap: 8px; }
+  .signal-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--sheet-2); border: 1px solid var(--rule);
+    border-radius: 14px; padding: 12px 14px; color: var(--ink); font-size: 0.94em; line-height: 1.45;
+  }
+  .signal-dot {
+    width: 24px; height: 24px; border-radius: 8px;
+    background: var(--sheet); border: 1px solid var(--rule); color: var(--ink-2);
+    display: grid; place-items: center; flex: none; margin-top: 1px;
+  }
+
+  .source-list { display: grid; gap: 9px; }
+  .source-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 16px;
+    background: var(--sheet-2); border: 1px solid var(--rule);
+    text-decoration: none; color: var(--ink); min-height: 58px;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), transform 0.14s var(--ease);
+  }
+  .source-row:hover { border-color: var(--accent); background: var(--accent-wash); }
+  .source-row:active { transform: scale(0.99); }
+  .source-row:hover .source-chevron { transform: translateX(3px); color: var(--accent-wash-ink); }
+  .pub-avatar {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: var(--sheet); border: 1px solid var(--rule); color: var(--accent-wash-ink);
+    font-family: var(--font-display); font-weight: 800; font-size: 1em;
+    display: grid; place-items: center; flex: none;
+  }
+  .pub-avatar.good { background: var(--good-wash); border-color: var(--good-bd); color: var(--good); }
+  .source-row-body { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .source-pub { font-size: 0.82em; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cred-tag { display: inline-block; padding: 1px 7px; border-radius: 6px; background: var(--good-wash); color: var(--good); font-weight: 700; }
+  .source-title { font-weight: 600; font-size: 0.95em; color: var(--ink); line-height: 1.38; }
+  .source-chevron { color: var(--muted); flex: none; transition: transform 0.16s var(--ease), color 0.16s var(--ease); }
 
   .optin {
-    border-top: 1px solid var(--rule);
-    padding-top: 16px;
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 14px; flex-wrap: wrap;
+    background: var(--sheet-2); border: 1px solid var(--rule); border-radius: var(--r-card);
+    padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   }
-  .optin-copy { display: grid; gap: 3px; max-width: 44ch; }
-  .optin-copy strong { font-size: 0.98em; }
-  .optin-copy span { color: var(--ink-2); font-size: 0.9em; }
-  .optin-done { font-size: 0.92em; font-weight: 600; color: var(--good); }
+  .optin-copy { display: grid; gap: 3px; max-width: 38ch; }
+  .optin-copy strong { font-family: var(--font-display); font-size: 0.98em; color: var(--ink); }
+  .optin-copy span { color: var(--ink-2); font-size: 0.88em; line-height: 1.45; }
+  .optin-done {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.92em; font-weight: 700; color: var(--good);
+    background: var(--good-wash); border: 1px solid var(--good-bd);
+    padding: 10px 14px; border-radius: var(--r-ctrl);
+    animation: panelSwap 0.2s var(--ease) both;
+  }
+
+  .channel-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 14px 16px; background: var(--sheet); border: 1px solid var(--rule);
+    border-radius: var(--r-card); box-shadow: var(--shadow-card);
+    animation: fadeRise 0.28s var(--ease) both;
+  }
+  .channel-bar-copy { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 200px; }
+  .channel-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--good-wash); color: var(--good); display: grid; place-items: center; flex: none;
+  }
+  .channel-bar strong { display: block; font-family: var(--font-display); font-size: 0.96em; color: var(--ink); }
+  .channel-bar p { color: var(--ink-2); font-size: 0.86em; margin-top: 2px; }
+
+  /* Compact pictorial guide */
+  .guide-card {
+    background: var(--sheet); border: 1px solid var(--rule);
+    border-radius: var(--r-card); box-shadow: var(--shadow-card);
+    transition: border-color 0.16s ease;
+  }
+  .guide-card:hover { border-color: var(--rule-strong); }
+  .guide-card summary {
+    list-style: none; padding: 14px 18px; min-height: 52px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-family: var(--font-display); font-weight: 700; font-size: 0.96em; color: var(--ink);
+  }
+  .guide-card summary::-webkit-details-marker { display: none; }
+  .guide-chevron { color: var(--muted); flex: none; transition: transform 0.22s var(--ease); }
+  .guide-card[open] .guide-chevron { transform: rotate(180deg); }
+  .guide-body { padding: 14px 16px 16px; border-top: 1px solid var(--rule); animation: panelSwap 0.22s var(--ease) both; }
+  .guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .guide-tile {
+    display: grid; justify-items: center; text-align: center; gap: 6px;
+    padding: 14px 10px; border-radius: 16px; background: var(--v-bg); border: 1px solid var(--v-bd);
+    transition: transform 0.16s var(--ease);
+  }
+  .guide-tile:hover { transform: translateY(-1px); }
+  .guide-tile-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--sheet); border: 1px solid var(--v-bd); color: var(--v-fg);
+    display: grid; place-items: center;
+  }
+  .guide-tile strong { font-family: var(--font-display); font-size: 0.92em; color: var(--v-fg); }
+  .guide-tile span { font-size: 0.82em; color: var(--ink); line-height: 1.3; }
 
   footer {
-    color: var(--muted); font-size: 0.86em;
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    padding-top: 4px;
+    color: var(--muted); font-size: 0.84em;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px 16px; flex-wrap: wrap; padding: 4px 4px 0;
+  }
+  footer a { color: var(--muted); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; transition: color 0.15s ease; }
+  footer a:hover { color: var(--ink); }
+
+  /* ===== Universal Mobile Support (320px to tablets) ===== */
+  @media (max-width: 560px) {
+    .a11y-menu {
+      position: fixed; top: auto; left: 0; right: 0; bottom: 0;
+      width: 100%; max-height: 86dvh; overflow-y: auto;
+      border-radius: 26px 26px 0 0; border-bottom: 0;
+      padding: 16px max(18px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+      transform-origin: bottom center;
+      transform: translateY(100%);
+      transition: transform 0.28s var(--ease), opacity 0.2s var(--ease), visibility 0.28s var(--ease);
+    }
+    .a11y-menu.is-open { transform: translateY(0); }
+    .sheet-grabber { display: block; }
+  }
+
+  @media (max-width: 480px) {
+    main {
+      padding: 16px max(14px, env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      gap: 14px;
+    }
+    .hero { gap: 12px; }
+    .hero-art { width: 54px; height: 54px; border-radius: 15px; }
+    .panel { padding: 16px 14px; border-radius: 22px; gap: 14px; }
+    .mode-grid { gap: 10px; }
+    .mode-tile { padding: 14px 10px 12px; min-height: 122px; border-radius: 18px; gap: 8px; }
+    .mode-illus { width: 56px; height: 46px; }
+    .dropzone { padding: 22px 14px 20px; border-radius: 18px; }
+    .verdict-hero { padding: 20px 14px 18px; }
+    .optin .btn, .channel-bar .btn { width: 100%; }
+  }
+
+  @media (max-width: 360px) {
+    .top-inner { padding: 6px 12px; }
+    .tool-btn span { display: none; }
+    .tool-btn { padding: 0 12px; }
+    main { padding: 14px 10px calc(32px + env(safe-area-inset-bottom)); gap: 12px; }
+    .hero-art { width: 48px; height: 48px; border-radius: 14px; }
+    .mode-tile { padding: 12px 8px; min-height: 112px; }
+    .mode-title { font-size: 0.94em; }
+    .mode-sub { font-size: 0.78em; }
+    .action-tiles { gap: 7px; }
+    .action-tile { font-size: 0.8em; padding: 8px 4px; min-height: 68px; }
+    .guide-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Langsung ke pemeriksaan</a>
+
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="/cek">
-      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="ico" width="19" height="19"><use href="/icons/icons.svg#i-shield-check"/></svg>
+      </span>
       Anti-Timpa
     </a>
+
     <div class="top-actions">
-      <button type="button" class="tool-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-menu">
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v5m0 0-3 6m3-6 3 6"/></svg>
-        Aksesibilitas
+      <button type="button" class="tool-btn" id="a11y-btn" aria-expanded="false" aria-controls="a11y-menu" aria-label="Pengaturan huruf dan tampilan">
+        <svg class="ico" width="19" height="19" aria-hidden="true"><use href="/icons/icons.svg#i-accessibility"/></svg>
+        <span>Tampilan</span>
       </button>
-      <div class="a11y-menu" id="a11y-menu" role="dialog" aria-label="Pengaturan aksesibilitas" hidden>
-        <div class="a11y-head">
-          <strong>Aksesibilitas</strong>
-          <button type="button" class="tool-btn" id="a11y-close" style="min-height:28px; padding:2px 8px" aria-label="Tutup menu aksesibilitas">Tutup</button>
-        </div>
-
-        <div class="a11y-group">
-          <span class="a11y-label">Ukuran huruf</span>
-          <div class="a11y-stepper" role="group" aria-label="Ukuran huruf">
-            <button type="button" id="font-dec" aria-label="Perkecil ukuran huruf">−</button>
-            <span id="font-val" aria-live="polite">100%</span>
-            <button type="button" id="font-inc" aria-label="Perbesar ukuran huruf">+</button>
-          </div>
-        </div>
-
-        <div class="a11y-group">
-          <span class="a11y-label">Tema layar</span>
-          <div class="a11y-seg" id="a11y-theme" role="group" aria-label="Tema layar">
-            <button type="button" data-theme="system">Otomatis</button>
-            <button type="button" data-theme="light">Terang</button>
-            <button type="button" data-theme="dark">Gelap</button>
-          </div>
-        </div>
-
-        <div class="a11y-group">
-          <div class="a11y-toggle" data-switch="dyslexic">
-            <span>Font ramah disleksia</span>
-            <button type="button" class="switch" id="sw-dyslexic" role="switch" aria-checked="false" aria-label="Font ramah disleksia"></button>
-          </div>
-          <div class="a11y-toggle" data-switch="contrast">
-            <span>Kontras tinggi</span>
-            <button type="button" class="switch" id="sw-contrast" role="switch" aria-checked="false" aria-label="Kontras tinggi"></button>
-          </div>
-          <div class="a11y-toggle" data-switch="spacing">
-            <span>Spasi baca lega</span>
-            <button type="button" class="switch" id="sw-spacing" role="switch" aria-checked="false" aria-label="Spasi baca lega"></button>
-          </div>
-          <div class="a11y-toggle" id="row-autospeak" data-switch="autospeak">
-            <span>Bacakan hasil otomatis</span>
-            <button type="button" class="switch" id="sw-autospeak" role="switch" aria-checked="false" aria-label="Bacakan hasil otomatis"></button>
-          </div>
-        </div>
-
-        <button type="button" class="a11y-reset" id="a11y-reset">Kembalikan ke standar</button>
-      </div>
     </div>
   </div>
 </header>
 
-<main>
+<div class="sheet-scrim" id="a11y-scrim" aria-hidden="true"></div>
+<div class="a11y-menu" id="a11y-menu" role="dialog" aria-label="Pengaturan aksesibilitas" aria-hidden="true">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <div class="a11y-head">
+    <strong>Tampilan &amp; Baca</strong>
+    <button type="button" class="a11y-close-btn" id="a11y-close" aria-label="Tutup menu tampilan">Selesai</button>
+  </div>
+
+  <div class="a11y-group">
+    <span class="a11y-label">Ukuran huruf</span>
+    <div class="a11y-stepper" role="group" aria-label="Ukuran huruf">
+      <button type="button" id="font-dec" aria-label="Perkecil ukuran huruf">
+        <svg class="ico" width="18" height="18" aria-hidden="true"><use href="/icons/icons.svg#i-minus"/></svg>
+      </button>
+      <span id="font-val" aria-live="polite">100%</span>
+      <button type="button" id="font-inc" aria-label="Perbesar ukuran huruf">
+        <svg class="ico" width="18" height="18" aria-hidden="true"><use href="/icons/icons.svg#i-plus"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="a11y-group">
+    <span class="a11y-label">Tema layar</span>
+    <div class="a11y-seg" id="a11y-theme" role="group" aria-label="Tema layar">
+      <button type="button" data-theme="system">Otomatis</button>
+      <button type="button" data-theme="light">Terang</button>
+      <button type="button" data-theme="dark">Gelap</button>
+    </div>
+  </div>
+
+  <div class="a11y-toggles">
+    <div class="a11y-toggle" data-switch="dyslexic">
+      <span>Font ramah disleksia</span>
+      <button type="button" class="switch" id="sw-dyslexic" role="switch" aria-checked="false" aria-label="Font ramah disleksia"></button>
+    </div>
+    <div class="a11y-toggle" data-switch="contrast">
+      <span>Kontras tinggi</span>
+      <button type="button" class="switch" id="sw-contrast" role="switch" aria-checked="false" aria-label="Kontras tinggi"></button>
+    </div>
+    <div class="a11y-toggle" data-switch="spacing">
+      <span>Spasi baca lega</span>
+      <button type="button" class="switch" id="sw-spacing" role="switch" aria-checked="false" aria-label="Spasi baca lega"></button>
+    </div>
+    <div class="a11y-toggle" id="row-autospeak" data-switch="autospeak">
+      <span>Bacakan hasil otomatis</span>
+      <button type="button" class="switch" id="sw-autospeak" role="switch" aria-checked="false" aria-label="Bacakan hasil otomatis"></button>
+    </div>
+  </div>
+
+  <button type="button" class="a11y-reset" id="a11y-reset">Kembalikan ke standar</button>
+</div>
+
+<main id="main-content">
   <section class="hero">
-    <h1>Cek gambar berita dan pesan mencurigakan</h1>
-    <p>Unggah tangkapan layar berita atau tempel pesan WhatsApp untuk memeriksa apakah kontennya diedit (timpaan), dibuat-buat (palsu), atau sudah ada cek fakta resminya.</p>
+    <div class="hero-art" aria-hidden="true">
+      <svg width="42" height="42" viewBox="0 0 44 44" fill="none">
+        <rect x="6" y="7" width="26" height="30" rx="6" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="2"/>
+        <rect x="11" y="13" width="16" height="9" rx="2.5" fill="var(--accent-soft)"/>
+        <path d="M11 26.5h12M11 31h8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="31" cy="29" r="8.5" fill="var(--sheet)" stroke="var(--accent)" stroke-width="2.2"/>
+        <path d="m27.8 29.2 2.2 2.2 4.2-4.4" stroke="var(--good)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="hero-copy">
+      <h1>Cek Berita Ini</h1>
+      <p>Benar, editan, atau hoaks? Cek cepat sebelum dibagikan.</p>
+    </div>
   </section>
 
-  <section class="channel-bar" id="channel-banner" hidden>
-    <div>
-      <strong>Channel WhatsApp Anti-Timpa</strong>
-      <p>Ikuti peringatan berita timpaan dan hoaks terbaru langsung di WhatsApp.</p>
-    </div>
-    <a class="btn quiet" id="channel-link" target="_blank" rel="noopener noreferrer">Buka Channel WA</a>
-  </section>
+  <div class="mode-grid" role="tablist" aria-label="Pilih cara memeriksa">
+    <button type="button" class="mode-tile" id="tab-image" role="tab" aria-selected="true" aria-controls="panel-image">
+      <span class="mode-check" aria-hidden="true">
+        <svg class="ico" width="14" height="14"><use href="/icons/icons.svg#i-check"/></svg>
+      </span>
+      <span class="mode-illus" aria-hidden="true">
+        <svg width="62" height="50" viewBox="0 0 64 52" fill="none">
+          <rect x="6" y="6" width="44" height="38" rx="9" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="2"/>
+          <rect x="12" y="12" width="32" height="16" rx="4" fill="var(--sheet)"/>
+          <circle cx="20" cy="18.5" r="2.8" fill="var(--accent)"/>
+          <path d="m14 27 8-7 6 5.5 4-3.5 10 5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13 34h22M13 38.5h14" stroke="var(--ink-2)" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="49" cy="36" r="10" fill="var(--accent)"/>
+          <path d="M49 32v8M45 36h8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="mode-title">Foto Berita</span>
+      <span class="mode-sub">Gambar dari galeri</span>
+    </button>
 
-  <section class="panel">
-    <div class="seg" role="tablist" aria-label="Jenis pengecekan">
-      <button type="button" id="tab-image" role="tab" aria-selected="true">Cek gambar berita</button>
-      <button type="button" id="tab-text" role="tab" aria-selected="false">Cek teks pesan</button>
-    </div>
+    <button type="button" class="mode-tile" id="tab-text" role="tab" aria-selected="false" aria-controls="panel-text">
+      <span class="mode-check" aria-hidden="true">
+        <svg class="ico" width="14" height="14"><use href="/icons/icons.svg#i-check"/></svg>
+      </span>
+      <span class="mode-illus" aria-hidden="true">
+        <svg width="62" height="50" viewBox="0 0 64 52" fill="none">
+          <rect x="6" y="7" width="42" height="24" rx="10" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="2"/>
+          <path d="M14 15.5h22M14 22h15" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="20" y="25" width="38" height="20" rx="9" fill="var(--sheet)" stroke="var(--rule-strong)" stroke-width="2"/>
+          <path d="M28 33h20M28 38.5h12" stroke="var(--ink-2)" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="mode-title">Teks Pesan</span>
+      <span class="mode-sub">Salin dari WhatsApp</span>
+    </button>
+  </div>
 
-    <div id="panel-image" style="display:grid; gap:14px">
+  <section class="panel stage-panel" aria-label="Area pemeriksaan berita">
+    <div id="panel-image" role="tabpanel" aria-labelledby="tab-image" style="display:grid; gap:14px">
       <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
-      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih gambar berita dari galeri atau seret ke sini">
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6-2-2-5 5"/></svg>
-        <strong>Pilih gambar atau tempel tangkapan layar</strong>
-        <span>Format JPG, PNG, atau WEBP (maks. 8 MB). Anda juga bisa langsung menekan Ctrl+V.</span>
+
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Pilih foto berita dari galeri atau seret ke sini">
+        <div class="dropzone-art" aria-hidden="true">
+          <svg width="84" height="68" viewBox="0 0 84 68" fill="none">
+            <rect x="10" y="14" width="48" height="40" rx="10" transform="rotate(-7 10 14)" fill="var(--sheet)" stroke="var(--rule)" stroke-width="2"/>
+            <rect x="19" y="10" width="52" height="44" rx="11" fill="var(--sheet)" stroke="var(--accent)" stroke-width="2.2"/>
+            <rect x="26" y="17" width="38" height="22" rx="5" fill="var(--accent-wash)"/>
+            <circle cx="36" cy="24.5" r="3.2" fill="var(--accent)"/>
+            <path d="m28 37 9.5-8.5 7 6 5-4.5 11.5 7" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M27 45.5h24" stroke="var(--rule-strong)" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="dropzone-cta">
+          <svg class="ico" width="18" height="18" aria-hidden="true"><use href="/icons/icons.svg#i-plus"/></svg>
+          Pilih Foto Berita
+        </span>
+        <small>Galeri HP · Seret foto · atau Ctrl+V (maks. 8 MB)</small>
       </div>
 
       <div class="preview-wrap" id="preview-wrap" hidden>
-        <img id="preview-img" alt="Pratinjau gambar yang akan diperiksa">
-        <button type="button" class="btn quiet" id="clear-img">Ganti gambar</button>
+        <img id="preview-img" alt="Pratinjau foto berita yang akan diperiksa">
+        <div class="preview-bar">
+          <span class="preview-status">
+            <svg class="ico" width="18" height="18" aria-hidden="true"><use href="/icons/icons.svg#i-check"/></svg>
+            Foto siap diperiksa
+          </span>
+          <button type="button" class="btn quiet" id="clear-img" style="min-height:42px; padding:6px 14px; font-size:0.9em">Ganti foto</button>
+        </div>
       </div>
 
-      <div>
-        <label class="field-label" for="img-note">Catatan tambahan (opsional)</label>
-        <input type="text" id="img-note" placeholder="Contoh: Dapat dari grup keluarga, katanya berita hari ini">
-      </div>
+      <details class="note-toggle">
+        <summary>
+          <span class="summary-lead">
+            <svg class="ico" width="17" height="17" aria-hidden="true"><use href="/icons/icons.svg#i-plus-circle"/></svg>
+            Tambah keterangan foto (opsional)
+          </span>
+          <svg class="ico note-chevron" width="18" height="18" aria-hidden="true"><use href="/icons/icons.svg#i-chevron-down"/></svg>
+        </summary>
+        <div class="note-toggle-body">
+          <label class="field-label" for="img-note" style="font-size:0.88em; color:var(--muted); font-weight:600">Dari mana foto ini didapat?</label>
+          <input type="text" id="img-note" placeholder="Contoh: Dapat dari grup keluarga">
+        </div>
+      </details>
     </div>
 
-    <div id="panel-text" style="display:grid; gap:10px" hidden>
-      <div>
-        <label class="field-label" for="text-input">Tempel pesan yang ingin diperiksa</label>
-        <textarea id="text-input" placeholder="Contoh: Daun kenikir terbukti menyembuhkan kanker dalam 3 hari, sebarkan ke semua grup..."></textarea>
+    <div id="panel-text" role="tabpanel" aria-labelledby="tab-text" style="display:grid; gap:10px" hidden>
+      <div class="text-head">
+        <label class="field-label" for="text-input">Pesan WhatsApp</label>
+        <div class="text-tools">
+          <button type="button" class="mini-btn accent-soft" id="paste-text-btn">
+            <svg class="ico" width="16" height="16" aria-hidden="true"><use href="/icons/icons.svg#i-clipboard"/></svg>
+            Tempel
+          </button>
+          <button type="button" class="mini-btn" id="clear-text-btn" hidden>
+            <svg class="ico" width="15" height="15" aria-hidden="true"><use href="/icons/icons.svg#i-trash"/></svg>
+            Hapus
+          </button>
+        </div>
       </div>
+      <textarea id="text-input" placeholder="Tempel pesan yang ingin diperiksa di sini..."></textarea>
     </div>
 
-    <div class="error-box" id="error-box" hidden role="alert"></div>
+    <div class="error-box" id="error-box" hidden role="alert">
+      <svg class="ico" width="19" height="19" aria-hidden="true"><use href="/icons/icons.svg#i-info-circle"/></svg>
+      <span id="error-text"></span>
+    </div>
 
-    <button type="button" class="btn big" id="submit-btn">Periksa sekarang</button>
+    <button type="button" class="btn big" id="submit-btn">
+      <svg class="ico" width="21" height="21" aria-hidden="true"><use href="/icons/icons.svg#i-search"/></svg>
+      Periksa Sekarang
+    </button>
 
     <div class="loading-box" id="loading-box" hidden aria-live="polite">
       <div class="spinner" aria-hidden="true"></div>
-      <div id="loading-text">Memeriksa gambar, tanda editan, dan mencocokkan dengan cek fakta...</div>
+      <div id="loading-text">Sedang memeriksa foto dan mencocokkan berita...</div>
+    </div>
+
+    <div class="privacy-pill">
+      <svg class="ico" width="15" height="15" aria-hidden="true"><use href="/icons/icons.svg#i-lock"/></svg>
+      <span>Aman &amp; pribadi · Foto otomatis terhapus dalam 1 jam</span>
     </div>
   </section>
 
-  <section class="panel" id="result-card" hidden aria-live="polite"></section>
+  <section class="panel" id="result-card" hidden aria-live="polite" aria-label="Hasil pemeriksaan"></section>
+
+  <section class="channel-bar" id="channel-banner" hidden>
+    <div class="channel-bar-copy">
+      <div class="channel-icon" aria-hidden="true">
+        <svg class="ico" width="22" height="22"><use href="/icons/icons.svg#i-message-lines"/></svg>
+      </div>
+      <div>
+        <strong>Channel WA Anti-Timpa</strong>
+        <p>Info berita editan &amp; hoaks terbaru</p>
+      </div>
+    </div>
+    <a class="btn quiet" id="channel-link" target="_blank" rel="noopener noreferrer" style="min-height:44px">Buka Channel</a>
+  </section>
+
+  <details class="guide-card">
+    <summary>
+      <span>Kenali 4 tanda hasil</span>
+      <svg class="ico guide-chevron" width="20" height="20" aria-hidden="true"><use href="/icons/icons.svg#i-chevron-down"/></svg>
+    </summary>
+    <div class="guide-body">
+      <div class="guide-grid">
+        <div class="guide-tile v-timpaan">
+          <span class="guide-tile-icon" aria-hidden="true">
+            <svg class="ico" width="21" height="21"><use href="/icons/icons.svg#i-layers"/></svg>
+          </span>
+          <strong>Editan / Timpaan</strong>
+          <span>Foto atau judul diubah</span>
+        </div>
+        <div class="guide-tile v-hoaks">
+          <span class="guide-tile-icon" aria-hidden="true">
+            <svg class="ico" width="21" height="21"><use href="/icons/icons.svg#i-octagon-x"/></svg>
+          </span>
+          <strong>Hoaks / Palsu</strong>
+          <span>Kabar tidak benar</span>
+        </div>
+        <div class="guide-tile v-penipuan">
+          <span class="guide-tile-icon" aria-hidden="true">
+            <svg class="ico" width="21" height="21"><use href="/icons/icons.svg#i-shield-alert"/></svg>
+          </span>
+          <strong>Penipuan</strong>
+          <span>Jangan klik tautan</span>
+        </div>
+        <div class="guide-tile v-benar">
+          <span class="guide-tile-icon" aria-hidden="true">
+            <svg class="ico" width="21" height="21"><use href="/icons/icons.svg#i-shield-check"/></svg>
+          </span>
+          <strong>Terverifikasi</strong>
+          <span>Cocok berita resmi</span>
+        </div>
+      </div>
+    </div>
+  </details>
 
   <footer>
-    <span id="meta-line">Didukung TurnBackHoax.id (MAFINDO), CekFakta.com, dan analisis Anti-Timpa.</span>
-    <a href="/dashboard">Admin console</a>
+    <span id="meta-line">Didukung TurnBackHoax.id &amp; CekFakta.com</span>
+    <a href="/dashboard">Admin</a>
   </footer>
 </main>
 
@@ -527,14 +1058,61 @@ function h(tag, props, ...kids) {
   return el;
 }
 
+function svgIcon(symbolId, size = 20, cls = "ico") {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", cls);
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", `/icons/icons.svg#${symbolId}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+/* Convert any Unicode/Windows emojis arriving from dynamic text/feeds into crisp minimalist SVG icons */
+const EMOJI_SVG_MAP = {
+  "🎭": "i-layers",
+  "🚫": "i-octagon-x",
+  "❌": "i-circle-x",
+  "⚠": "i-triangle-alert",
+  "🚨": "i-shield-alert",
+  "❗": "i-info-circle",
+  "✅": "i-shield-check",
+  "✔": "i-check",
+  "❔": "i-help-circle",
+  "❓": "i-help-circle",
+  "📢": "i-megaphone",
+  "🔗": "i-link",
+  "📰": "i-newspaper",
+  "📌": "i-pin",
+};
+const EMOJI_TOKEN_RE = /([\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)/gu;
+
+function renderSafeText(text) {
+  const frag = document.createDocumentFragment();
+  const str = String(text || "");
+  let last = 0;
+  for (const m of str.matchAll(EMOJI_TOKEN_RE)) {
+    if (m.index > last) frag.append(document.createTextNode(str.slice(last, m.index)));
+    const base = m[1].replace(/\uFE0F/g, "");
+    const sym = EMOJI_SVG_MAP[base];
+    if (sym) frag.append(svgIcon(sym, 16, "inline-ico"));
+    last = m.index + m[0].length;
+  }
+  if (last < str.length) frag.append(document.createTextNode(str.slice(last)));
+  return frag;
+}
+
 const VERDICT_META = {
-  TIMPAAN: { cls: "v-timpaan", title: "Berita timpaan (diedit / diubah)", sub: "Gambar berita ini terdeteksi mengalami editan, tempelan, atau parodi." },
-  FORGE: { cls: "v-forge", title: "Berita palsu (dibuat-buat)", sub: "Informasi ini terdeteksi sebagai rekayasa yang tidak berasal dari media resmi." },
-  HOAKS: { cls: "v-hoaks", title: "HOAX", speak: "Hoaks", sub: "Klaim ini sudah dibantah oleh pemeriksa fakta resmi." },
-  MENYESATKAN: { cls: "v-menyesatkan", title: "Menyesatkan", sub: "Informasi ini tidak utuh, dipelintir, atau keluar dari konteks aslinya." },
-  PENIPUAN: { cls: "v-penipuan", title: "Waspada penipuan", sub: "Terdeteksi sebagai modus penipuan. Jangan klik tautan atau kirim data pribadi." },
-  BENAR: { cls: "v-benar", title: "Terverifikasi", sub: "Klaim sesuai dengan pemberitaan resmi atau cek fakta terpercaya." },
-  BELUM_TERVERIFIKASI: { cls: "v-belum", title: "Belum terverifikasi", sub: "Belum ada bukti pasti. Sebaiknya jangan disebarkan dulu." },
+  TIMPAAN: { cls: "v-timpaan", icon: "i-layers", title: "Berita Editan", advice: "Jangan disebarkan dulu" },
+  FORGE: { cls: "v-forge", icon: "i-circle-x", title: "Berita Palsu", advice: "Jangan disebarkan" },
+  HOAKS: { cls: "v-hoaks", icon: "i-octagon-x", title: "Hoaks", advice: "Jangan disebarkan · Sudah dibantah" },
+  MENYESATKAN: { cls: "v-menyesatkan", icon: "i-triangle-alert", title: "Menyesatkan", advice: "Jangan diteruskan apa adanya" },
+  PENIPUAN: { cls: "v-penipuan", icon: "i-shield-alert", title: "Waspada Penipuan", advice: "Jangan klik tautan atau kirim data" },
+  BENAR: { cls: "v-benar", icon: "i-shield-check", title: "Terverifikasi", advice: "Cocok dengan sumber resmi" },
+  BELUM_TERVERIFIKASI: { cls: "v-belum", icon: "i-help-circle", title: "Belum Terverifikasi", advice: "Tunggu berita resmi dulu" },
 };
 
 const state = {
@@ -546,6 +1124,7 @@ const state = {
   contrast: false,
   spacing: false,
   autoSpeak: false,
+  menuOpen: false,
   lastResult: null,
   speaking: false,
 };
@@ -588,16 +1167,29 @@ function applyA11y() {
 })();
 
 function setMenuOpen(open) {
-  $("#a11y-menu").hidden = !open;
+  state.menuOpen = open;
+  const menu = $("#a11y-menu");
+  const scrim = $("#a11y-scrim");
+  menu.classList.toggle("is-open", open);
+  menu.setAttribute("aria-hidden", String(!open));
+  const showScrim = open && window.matchMedia("(max-width: 560px)").matches;
+  scrim.classList.toggle("is-open", showScrim);
   $("#a11y-btn").setAttribute("aria-expanded", String(open));
+  if (open) $("#a11y-close").focus();
 }
-$("#a11y-btn").addEventListener("click", e => { e.stopPropagation(); setMenuOpen($("#a11y-menu").hidden); });
+$("#a11y-btn").addEventListener("click", e => { e.stopPropagation(); setMenuOpen(!state.menuOpen); });
 $("#a11y-close").addEventListener("click", () => { setMenuOpen(false); $("#a11y-btn").focus(); });
+$("#a11y-scrim").addEventListener("click", () => { setMenuOpen(false); $("#a11y-btn").focus(); });
 document.addEventListener("click", e => {
-  if (!$("#a11y-menu").hidden && !e.target.closest("#a11y-menu") && !e.target.closest("#a11y-btn")) setMenuOpen(false);
+  if (state.menuOpen && !e.target.closest("#a11y-menu") && !e.target.closest("#a11y-btn")) setMenuOpen(false);
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("#a11y-menu").hidden) { setMenuOpen(false); $("#a11y-btn").focus(); }
+  if (e.key === "Escape" && state.menuOpen) { setMenuOpen(false); $("#a11y-btn").focus(); }
+});
+window.addEventListener("resize", () => {
+  if (state.menuOpen) {
+    $("#a11y-scrim").classList.toggle("is-open", window.matchMedia("(max-width: 560px)").matches);
+  }
 });
 
 function stepFont(delta) {
@@ -629,31 +1221,80 @@ $("#a11y-reset").addEventListener("click", () => {
   applyA11y();
 });
 
+function triggerSwapAnim(el) {
+  el.classList.remove("swap-in");
+  void el.offsetWidth;
+  el.classList.add("swap-in");
+}
+
+// ---------- mode tiles with smooth panel swap ----------
 function switchMode(mode) {
+  const changed = state.mode !== mode;
   state.mode = mode;
   $("#tab-image").setAttribute("aria-selected", String(mode === "image"));
   $("#tab-text").setAttribute("aria-selected", String(mode === "text"));
-  $("#panel-image").hidden = mode !== "image";
-  $("#panel-text").hidden = mode !== "text";
+  const pImg = $("#panel-image");
+  const pTxt = $("#panel-text");
+  pImg.hidden = mode !== "image";
+  pTxt.hidden = mode !== "text";
+  if (changed) triggerSwapAnim(mode === "image" ? pImg : pTxt);
   showError("");
 }
 $("#tab-image").addEventListener("click", () => switchMode("image"));
 $("#tab-text").addEventListener("click", () => switchMode("text"));
+[$("#tab-image"), $("#tab-text")].forEach(tab => {
+  tab.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = tab.id === "tab-image" ? "text" : "image";
+      switchMode(next);
+      $(`#tab-${next}`).focus();
+    }
+  });
+});
+
+// ---------- text quick paste & clear ----------
+const textInput = $("#text-input");
+function syncClearBtn() { $("#clear-text-btn").hidden = !textInput.value.trim(); }
+textInput.addEventListener("input", syncClearBtn);
+$("#clear-text-btn").addEventListener("click", () => {
+  textInput.value = "";
+  syncClearBtn();
+  showError("");
+  textInput.focus();
+});
+$("#paste-text-btn").addEventListener("click", async () => {
+  showError("");
+  try {
+    const clip = await navigator.clipboard.readText();
+    if (!clip || !clip.trim()) {
+      showError("Clipboard masih kosong. Salin pesan di WhatsApp terlebih dahulu.");
+      return;
+    }
+    textInput.value = clip.trim();
+    syncClearBtn();
+    textInput.focus();
+  } catch {
+    textInput.focus();
+    showError("Ketuk lalu tahan di kotak pesan, kemudian pilih Tempel.");
+  }
+});
 
 function showError(msg) {
   const box = $("#error-box");
-  box.textContent = msg || "";
+  $("#error-text").textContent = msg || "";
   box.hidden = !msg;
+  if (msg) triggerSwapAnim(box);
 }
 
 function loadFile(file) {
   if (!file) return;
   if (!file.type.startsWith("image/")) {
-    showError("Pilih file gambar (JPG, PNG, atau WEBP).");
+    showError("Pilih file gambar berformat JPG, PNG, atau WEBP.");
     return;
   }
   if (file.size > 8 * 1024 * 1024) {
-    showError("Ukuran gambar maksimal 8 MB.");
+    showError("Ukuran foto terlalu besar (maksimal 8 MB).");
     return;
   }
   showError("");
@@ -663,6 +1304,7 @@ function loadFile(file) {
     $("#preview-img").src = state.imageDataUrl;
     $("#preview-wrap").hidden = false;
     $("#dropzone").hidden = true;
+    triggerSwapAnim($("#preview-wrap"));
   };
   reader.readAsDataURL(file);
 }
@@ -692,14 +1334,26 @@ $("#clear-img").addEventListener("click", () => {
   fileInput.value = "";
   $("#preview-wrap").hidden = true;
   $("#dropzone").hidden = false;
+  triggerSwapAnim($("#dropzone"));
   showError("");
+  dropzone.focus();
 });
+
+// ---------- speech synthesis ----------
+function setSpeakTile(playing) {
+  const btn = $("#speak-btn");
+  if (!btn) return;
+  btn.classList.toggle("is-active", playing);
+  btn.replaceChildren(
+    h("span", { class: "action-tile-icon" }, svgIcon(playing ? "i-stop" : "i-volume", 19)),
+    h("span", null, playing ? "Berhenti" : "Dengar"),
+  );
+}
 
 function stopSpeak() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   state.speaking = false;
-  const btn = $("#speak-btn");
-  if (btn) btn.textContent = "Bacakan hasil";
+  setSpeakTile(false);
 }
 
 function toggleSpeak(text) {
@@ -712,97 +1366,147 @@ function toggleSpeak(text) {
   u.onend = stopSpeak;
   u.onerror = stopSpeak;
   state.speaking = true;
-  const btn = $("#speak-btn");
-  if (btn) btn.textContent = "Berhenti membacakan";
+  setSpeakTile(true);
   window.speechSynthesis.speak(u);
 }
 
+function pubInitial(name) {
+  const m = String(name || "B").trim().match(/[A-Za-z0-9]/);
+  return m ? m[0].toUpperCase() : "B";
+}
+
+// ---------- visual result rendering ----------
 function renderResult(r) {
   stopSpeak();
   state.lastResult = r;
   const meta = VERDICT_META[r.verdict_label] || VERDICT_META.BELUM_TERVERIFIKASI;
   const card = $("#result-card");
+  card.hidden = true;
   card.replaceChildren();
 
-  const speakContent = `${meta.speak || meta.title}. ${r.summary_id || ""}`;
+  const speakContent = `${meta.title}. ${meta.advice}. ${r.summary_id || ""}`;
   const waShareUrl = `https://wa.me/?text=${encodeURIComponent(r.wa_post_text || speakContent)}`;
   const signals = Array.isArray(r.visual_signals) ? r.visual_signals : [];
   const news = Array.isArray(r.news_evidence) ? r.news_evidence : [];
 
+  const copyTile = h("button", {
+    type: "button",
+    class: "action-tile",
+    onclick: async () => {
+      try {
+        await navigator.clipboard.writeText(r.wa_post_text || speakContent);
+        copyTile.classList.add("is-active");
+        copyTile.replaceChildren(h("span", { class: "action-tile-icon" }, svgIcon("i-check", 19)), h("span", null, "Tersalin"));
+        setTimeout(() => {
+          copyTile.classList.remove("is-active");
+          copyTile.replaceChildren(h("span", { class: "action-tile-icon" }, svgIcon("i-copy", 19)), h("span", null, "Salin"));
+        }, 2000);
+      } catch {}
+    },
+  }, h("span", { class: "action-tile-icon" }, svgIcon("i-copy", 19)), h("span", null, "Salin"));
+
+  const actionItems = [
+    ("speechSynthesis" in window)
+      ? h("button", { type: "button", class: "action-tile", id: "speak-btn", onclick: () => toggleSpeak(speakContent) },
+          h("span", { class: "action-tile-icon" }, svgIcon("i-volume", 19)), h("span", null, "Dengar"))
+      : null,
+    h("a", { class: "action-tile", href: waShareUrl, target: "_blank", rel: "noopener noreferrer" },
+      h("span", { class: "action-tile-icon" }, svgIcon("i-message", 19)), h("span", null, "Kirim WA")),
+    copyTile,
+  ].filter(Boolean);
+
   const optInArea = h("div", { class: "optin" },
     h("div", { class: "optin-copy" },
-      h("strong", null, "Bagikan temuan ini ke Channel WA?"),
-      h("span", null, "Hasil ini bersifat pribadi. Ajukan ke admin jika penting untuk memperingatkan pembaca lain di Channel WhatsApp Anti-Timpa."),
+      h("strong", null, "Ingatkan orang lain?"),
+      h("span", null, "Ajukan hasil ini ke tim admin Channel WA Anti-Timpa."),
     ),
     r.publish_status === "pending" || r.publish_status === "published"
-      ? h("span", { class: "optin-done" }, "Terkirim ke antrean Channel WA")
+      ? h("span", { class: "optin-done" }, svgIcon("i-check", 17), "Terkirim ke Channel WA")
       : h("button", { type: "button", class: "btn", id: "optin-btn", onclick: () => submitOptIn(r.id, r.publish_token) }, "Ajukan ke Channel WA"),
   );
 
   const kids = [
-    h("div", { class: `verdict-head ${meta.cls}` },
+    h("div", { class: `verdict-hero ${meta.cls}` },
+      h("div", { class: "verdict-stamp" }, svgIcon(meta.icon, 32)),
       h("div", { class: "verdict-label" }, meta.title),
-      h("div", { class: "verdict-sub" }, meta.sub),
+      h("div", { class: "verdict-advice-pill" }, meta.advice),
     ),
-    h("p", { class: "summary-text" }, r.summary_id),
-    h("div", { class: "btn-row" },
-      ("speechSynthesis" in window)
-        ? h("button", { type: "button", class: "btn quiet", id: "speak-btn", onclick: () => toggleSpeak(speakContent) }, "Bacakan hasil")
-        : null,
-      h("a", { class: "btn quiet", href: waShareUrl, target: "_blank", rel: "noopener noreferrer" }, "Bagikan ke WhatsApp"),
-      h("button", {
-        type: "button",
-        class: "btn quiet",
-        onclick: async e => {
-          try {
-            await navigator.clipboard.writeText(r.wa_post_text || speakContent);
-            e.target.textContent = "Tersalin";
-            setTimeout(() => { e.target.textContent = "Salin teks"; }, 2000);
-          } catch {}
-        },
-      }, "Salin teks"),
-    ),
+    h("div", { class: "action-tiles", style: actionItems.length === 2 ? "grid-template-columns: repeat(2, minmax(0, 1fr))" : "" }, ...actionItems),
+    h("div", { class: "summary-card" }, renderSafeText(r.summary_id)),
   ];
 
   if (r.extracted_claim || r.claimed_outlet) {
     kids.push(h("div", { class: "detail-block" },
-      h("h3", null, "Klaim yang terbaca"),
-      r.claimed_outlet ? h("div", { style: "font-size:0.9em; color:var(--muted)" }, `Media yang dicatut: ${r.claimed_outlet}`) : null,
-      r.extracted_claim ? h("div", { style: "font-weight:600" }, `"${r.extracted_claim}"`) : null,
+      h("h3", null, "Isi yang terbaca"),
+      h("div", { class: "claim-card" },
+        r.claimed_outlet ? h("div", { class: "claim-outlet" }, `Mencatut media: ${r.claimed_outlet}`) : null,
+        r.extracted_claim ? h("div", { class: "claim-quote" }, '"', renderSafeText(r.extracted_claim), '"') : null,
+      ),
     ));
   }
 
   if (signals.length) {
     kids.push(h("div", { class: "detail-block" },
       h("h3", null, "Tanda yang ditemukan"),
-      h("ul", { class: "signal-list" }, signals.map(s => h("li", null, s))),
-    ));
-  }
-
-  if (r.fact_check) {
-    kids.push(h("div", { class: "detail-block" },
-      h("h3", null, "Cek fakta terkait"),
-      h("div", { style: "font-weight:600" }, r.fact_check.title),
-      r.fact_check.url
-        ? h("a", { href: r.fact_check.url, target: "_blank", rel: "noopener noreferrer" }, "Baca artikel cek fakta")
-        : null,
-    ));
-  }
-
-  if (news.length) {
-    kids.push(h("div", { class: "detail-block" },
-      h("h3", null, "Pembanding dari berita Indonesia"),
-      h("div", { class: "news-list" }, news.slice(0, 4).map(n =>
-        h("div", { class: "news-item" },
-          h("span", { class: "news-pub" }, n.publisher + (n.credible ? " · Media resmi" : "")),
-          h("a", { href: n.url, target: "_blank", rel: "noopener noreferrer" }, n.title),
+      h("div", { class: "signal-cards" }, signals.map(s =>
+        h("div", { class: "signal-item" },
+          h("span", { class: "signal-dot" }, svgIcon("i-info-circle", 15)),
+          h("span", null, renderSafeText(s)),
         ),
       )),
     ));
   }
 
-  kids.push(optInArea);
+  if (r.fact_check) {
+    kids.push(h("div", { class: "detail-block" },
+      h("h3", null, "Cek fakta resmi"),
+      r.fact_check.url
+        ? h("a", { class: "source-row", href: r.fact_check.url, target: "_blank", rel: "noopener noreferrer" },
+            h("span", { class: "pub-avatar good", "aria-hidden": "true" }, "CF"),
+            h("div", { class: "source-row-body" },
+              h("span", { class: "source-pub" }, "Pemeriksa fakta"),
+              h("span", { class: "source-title" }, renderSafeText(r.fact_check.title)),
+            ),
+            svgIcon("i-chevron-right", 18, "ico source-chevron"),
+          )
+        : h("div", { class: "claim-card" }, h("div", { class: "claim-quote" }, renderSafeText(r.fact_check.title))),
+    ));
+  }
+
+  if (news.length) {
+    kids.push(h("div", { class: "detail-block" },
+      h("h3", null, "Berita pembanding"),
+      h("div", { class: "source-list" }, news.slice(0, 4).map(n =>
+        h("a", { class: "source-row", href: n.url, target: "_blank", rel: "noopener noreferrer" },
+          h("span", { class: `pub-avatar${n.credible ? " good" : ""}`, "aria-hidden": "true" }, pubInitial(n.publisher)),
+          h("div", { class: "source-row-body" },
+            h("span", { class: "source-pub" },
+              n.publisher,
+              n.credible ? h("span", { class: "cred-tag" }, "Media resmi") : null,
+            ),
+            h("span", { class: "source-title" }, renderSafeText(n.title)),
+          ),
+          svgIcon("i-chevron-right", 18, "ico source-chevron"),
+        ),
+      )),
+    ));
+  }
+
+  kids.push(
+    optInArea,
+    h("button", {
+      type: "button",
+      class: "btn quiet",
+      style: "width:100%",
+      onclick: () => {
+        stopSpeak();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      },
+    }, svgIcon("i-refresh", 18), "Cek berita lain"),
+  );
+
   card.append(...kids.filter(Boolean));
+  void card.offsetWidth;
   card.hidden = false;
   card.scrollIntoView({ behavior: "smooth", block: "start" });
   if (state.autoSpeak) toggleSpeak(speakContent);
@@ -819,8 +1523,8 @@ async function submitOptIn(checkId, token) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
     });
-    if (!resp.ok) throw new Error("Gagal mengirim pengajuan.");
-    btn.replaceWith(h("span", { class: "optin-done" }, "Terkirim ke antrean Channel WA"));
+    if (!resp.ok) throw new Error("Gagal mengirim pengajuan. Coba lagi.");
+    btn.replaceWith(h("span", { class: "optin-done" }, svgIcon("i-check", 17), "Terkirim ke Channel WA"));
   } catch (e) {
     btn.disabled = false;
     btn.textContent = "Ajukan ke Channel WA";
@@ -833,7 +1537,7 @@ $("#submit-btn").addEventListener("click", async () => {
   const payload = {};
   if (state.mode === "image") {
     if (!state.imageDataUrl) {
-      showError("Pilih gambar berita terlebih dahulu.");
+      showError("Pilih foto berita terlebih dahulu.");
       return;
     }
     payload.image_base64 = state.imageDataUrl;
@@ -841,7 +1545,7 @@ $("#submit-btn").addEventListener("click", async () => {
   } else {
     const txt = $("#text-input").value.trim();
     if (!txt) {
-      showError("Tempel teks pesan yang ingin diperiksa terlebih dahulu.");
+      showError("Tempel pesan WhatsApp yang ingin diperiksa terlebih dahulu.");
       return;
     }
     payload.text = txt;
@@ -851,9 +1555,10 @@ $("#submit-btn").addEventListener("click", async () => {
   const loading = $("#loading-box");
   btn.disabled = true;
   loading.hidden = false;
+  triggerSwapAnim(loading);
   $("#loading-text").textContent = state.mode === "image"
-    ? "Memeriksa gambar, tanda editan, dan mencocokkan dengan cek fakta..."
-    : "Mencocokkan pesan dengan database cek fakta dan berita resmi...";
+    ? "Sedang memeriksa foto dan mencocokkan berita..."
+    : "Sedang mencocokkan pesan dengan berita resmi...";
 
   try {
     const resp = await fetch("/api/public/check", {
@@ -865,7 +1570,7 @@ $("#submit-btn").addEventListener("click", async () => {
     if (!resp.ok) throw new Error(data.detail || `Gagal memeriksa (${resp.status}).`);
     renderResult(data);
   } catch (e) {
-    showError(e.message || "Terjadi kesalahan saat memeriksa.");
+    showError(e.message || "Terjadi kendala koneksi. Coba lagi.");
   } finally {
     btn.disabled = false;
     loading.hidden = true;
@@ -882,7 +1587,7 @@ $("#submit-btn").addEventListener("click", async () => {
       $("#channel-banner").hidden = false;
     }
     if (m.fact_checks_total) {
-      $("#meta-line").textContent = `Didukung ${m.fact_checks_total.toLocaleString("id-ID")} data cek fakta (TurnBackHoax.id & CekFakta.com).`;
+      $("#meta-line").textContent = `${m.fact_checks_total.toLocaleString("id-ID")} data cek fakta (TurnBackHoax & CekFakta)`;
     }
   } catch {}
 })();
