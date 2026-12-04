@@ -576,6 +576,16 @@
   .v-menyesatkan { --v-fg: var(--v-menyesatkan-fg); --v-bg: var(--v-menyesatkan-bg); --v-bd: var(--v-menyesatkan-bd); }
   .v-benar { --v-fg: var(--v-benar-fg); --v-bg: var(--v-benar-bg); --v-bd: var(--v-benar-bd); }
   .v-belum { --v-fg: var(--v-belum-fg); --v-bg: var(--v-belum-bg); --v-bd: var(--v-belum-bd); }
+  /* A confirmed hoax is the one verdict that must not be missed: a solid red block
+     with white text (5.4:1), the same in light and dark themes. */
+  .verdict-hero.v-hoaks { --hoaks-solid: #c62f2f; background: var(--hoaks-solid); border-color: var(--hoaks-solid); }
+  :root[data-contrast="high"] .verdict-hero.v-hoaks { --hoaks-solid: #a40000; }
+  .verdict-hero.v-hoaks .verdict-label { color: #ffffff; }
+  .verdict-hero.v-hoaks .verdict-stamp,
+  .verdict-hero.v-hoaks .verdict-advice-pill { background: #ffffff; border-color: #ffffff; color: var(--hoaks-solid); }
+  @media (forced-colors: active) {
+    .verdict-hero.v-hoaks { border: 3px solid CanvasText; }
+  }
 
   /* iOS-style 3-column icon action strip */
   .action-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -1108,7 +1118,7 @@ function renderSafeText(text) {
 const VERDICT_META = {
   TIMPAAN: { cls: "v-timpaan", icon: "i-layers", title: "Berita Editan", advice: "Jangan disebarkan dulu" },
   FORGE: { cls: "v-forge", icon: "i-circle-x", title: "Berita Palsu", advice: "Jangan disebarkan" },
-  HOAKS: { cls: "v-hoaks", icon: "i-octagon-x", title: "Hoaks", advice: "Jangan disebarkan · Sudah dibantah" },
+  HOAKS: { cls: "v-hoaks", icon: "i-octagon-x", title: "HOAX", speak: "Hoaks", advice: "Jangan disebarkan · Sudah dibantah" },
   MENYESATKAN: { cls: "v-menyesatkan", icon: "i-triangle-alert", title: "Menyesatkan", advice: "Jangan diteruskan apa adanya" },
   PENIPUAN: { cls: "v-penipuan", icon: "i-shield-alert", title: "Waspada Penipuan", advice: "Jangan klik tautan atau kirim data" },
   BENAR: { cls: "v-benar", icon: "i-shield-check", title: "Terverifikasi", advice: "Cocok dengan sumber resmi" },
@@ -1384,7 +1394,7 @@ function renderResult(r) {
   card.hidden = true;
   card.replaceChildren();
 
-  const speakContent = `${meta.title}. ${meta.advice}. ${r.summary_id || ""}`;
+  const speakContent = `${meta.speak || meta.title}. ${meta.advice}. ${r.summary_id || ""}`;
   const waShareUrl = `https://wa.me/?text=${encodeURIComponent(r.wa_post_text || speakContent)}`;
   const signals = Array.isArray(r.visual_signals) ? r.visual_signals : [];
   const news = Array.isArray(r.news_evidence) ? r.news_evidence : [];
