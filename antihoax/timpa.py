@@ -43,7 +43,9 @@ from antihoax.matching import normalize
 # 2: HOAKS from confirmed debunks of the same claim (e8aa95b).
 # 3: outlet-free news retry, related-coverage pointer, ELA only on JPEG uploads,
 #    no chat-message warning signs on authentic-looking images.
-VERDICT_LOGIC_VERSION = 3
+# 4: more debunk headline formats ("Salah, ...", "Menyesatkan: ...", "[KLARIFIKASI]",
+#    "Bantah"), so a debunk is never counted as news confirming the hoax.
+VERDICT_LOGIC_VERSION = 4
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024  # 8 MB raw upload limit
 MAX_IMAGE_DIM = 1024               # Keeps vision tokens low while headlines stay crisp
@@ -478,11 +480,16 @@ def _token_overlap(a: str, b: str, of_longer: bool = False) -> float:
 
 # A headline that reports a claim as false repeats the claim word for word, so it must
 # never count as confirming it ("[SALAH] Vaksin mengandung chip" is not "vaksin
-# mengandung chip").
+# mengandung chip"). Newsrooms write the verdict several ways: "[SALAH]", "[SALAH
+# KONTEKS]", "[KLARIFIKASI]", or as a leading label: "Salah, Video ..." (Tirto),
+# "Menyesatkan: Video ..." (Tempo), "Hoaks! ..." (Antara). "Salah satu ..." (one of)
+# has no punctuation after it, so it is not a label.
 DEBUNK_RE = re.compile(
-    r"\[(salah|hoaks|hoax|keliru|disinformasi|misinformasi|penipuan|menyesatkan)\]"
+    r"\[[^\]]{0,30}\b(salah|hoaks|hoax|keliru|disinformasi|misinformasi|penipuan|menyesatkan"
+    r"|klarifikasi|manipulasi|dimanipulasi|satire)\b[^\]]{0,30}\]"
+    r"|^\s*(salah|keliru|menyesatkan|hoaks|hoax|disinformasi|misinformasi|klarifikasi)\s*[,:!|\-–—]"
     r"|\b(hoaks|hoax|cek\s*fakta|fakta\s*atau\s*hoaks|tidak\s*benar|bukan\s*fakta|keliru|disinformasi"
-    r"|misinformasi|dibantah|membantah|bantahan)\b",
+    r"|misinformasi|dibantah|membantah|bantah|bantahan)\b",
     re.I,
 )
 # Fact-checkers publish debunks, not news: their headlines never corroborate a claim.

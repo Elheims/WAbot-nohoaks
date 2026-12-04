@@ -548,3 +548,38 @@ def test_clear_cache_endpoint(seeded):
     with TestClient(app) as client:
         r = client.post("/api/cache/clear")
         assert r.status_code == 200 and r.json()["dropped"] == 0
+
+
+# --- debunk headlines in every newsroom format ----------------------------------------------
+
+@pytest.mark.parametrize("title", [
+    "Salah, Video Prabowo Sebut Alasan Pilih Amran sebagai Cawapres",    # Tirto
+    "Menyesatkan: Video Pengakuan Pelaku Pembunuhan Siswi di Malang",     # Tempo
+    "Hoaks! Video pengakuan pelaku pengeroyokan siswi di Malang",         # Antara
+    "Keliru: Foto Banjir di Jakarta Pekan Ini",
+    "[KLARIFIKASI] Video Ini Bukan Prabowo Ungkap Alasan Pilih Amran",   # Kompas
+    "[SALAH KONTEKS] Foto Banjir Lama Disebut Terjadi Pekan Ini",
+    "PSI Bantah Kabar Ahmad Ali Mundur",                                  # detik
+    "[HOAKS] Asap Rokok Mampu Membunuh Virus Corona",
+])
+def test_debunk_headline_formats_are_recognised(title):
+    assert timpa._is_debunk({"title": title, "publisher": "Kompas.com"})
+
+
+@pytest.mark.parametrize("title", [
+    "Salah satu warga Solo makan bakmi bersama Presiden",
+    "Hasil Laga Timnas: Salah Umpan Berujung Gol",
+    "[FOTO] Banjir di Jakarta Pekan Ini",
+    "Prabowo Pilih Amran-Sugiono Jadi Cawapres",
+])
+def test_ordinary_headlines_are_not_debunks(title):
+    assert not timpa._is_debunk({"title": title, "publisher": "Kompas.com"})
+
+
+def test_a_debunk_written_as_salah_comma_never_confirms_the_hoax():
+    # from the live dry run: Tirto's debunk scored 0.986 as the same claim and made it BENAR
+    claim = "Video Prabowo Sebut Alasan Pilih Amran sebagai Cawapres"
+    news = [_news("Salah, Video Prabowo Sebut Alasan Pilih Amran sebagai Cawapres", "Tirto.id")]
+    res = timpa.analyze_web_submission(text=claim, news_fn=lambda q, limit=5: news)
+    assert res["verdict_label"] != "BENAR"
+    assert res["news_evidence"][0]["debunk"] is True
