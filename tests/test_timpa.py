@@ -409,3 +409,31 @@ def test_publish_endpoint_needs_the_checks_token(seeded):
     assert client.post(f"/api/public/check/{res['id']}/publish", json={"token": "guess"}).status_code == 403
     ok = client.post(f"/api/public/check/{res['id']}/publish", json={"token": res["publish_token"]})
     assert ok.status_code == 200 and ok.json()["publish_status"] == "pending"
+
+
+@pytest.mark.parametrize("old_logic", [None, timpa.VERDICT_LOGIC_VERSION - 1])
+def test_cache_ignores_results_from_older_verdict_logic(seeded, old_logic):
+    from antihoax.db import get_conn
+
+    text = "Minum air garam hangat menyembuhkan demam berdarah dalam sehari, sebarkan!"
+    calls = {"n": 0}
+
+    def fake_news(_q, limit=5):
+        calls["n"] += 1
+        return []
+
+    first = timpa.analyze_web_submission(text=text, news_fn=fake_news)
+    assert first["cached"] == 0 and first["verdict_logic"] == timpa.VERDICT_LOGIC_VERSION
+    same = timpa.analyze_web_submission(text=text, news_fn=fake_news)
+    assert same["cached"] == 1 and calls["n"] == 1
+
+    # Pretend both rows were made before a verdict-logic change (NULL = before the column existed)
+    with get_conn() as conn:
+        conn.execute("UPDATE web_checks SET verdict_logic=?", (old_logic,))
+
+    fresh = timpa.analyze_web_submission(text=text, news_fn=fake_news)
+    assert fresh["cached"] == 0
+    assert fresh["verdict_logic"] == timpa.VERDICT_LOGIC_VERSION
+    assert calls["n"] == 2
+    again = timpa.analyze_web_submission(text=text, news_fn=fake_news)
+    assert again["cached"] == 1 and calls["n"] == 2

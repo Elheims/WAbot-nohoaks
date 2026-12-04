@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS web_checks (
     total_tokens INTEGER,
     cost_usd REAL,
     cached INTEGER NOT NULL DEFAULT 0,
+    verdict_logic INTEGER,
     processing_ms REAL,
     publish_requested INTEGER NOT NULL DEFAULT 0,
     publish_status TEXT NOT NULL DEFAULT 'none',
@@ -109,6 +110,7 @@ MIGRATIONS = [
     ("web_checks", "total_tokens", "INTEGER"),
     ("web_checks", "cost_usd", "REAL"),
     ("web_checks", "publish_token", "TEXT"),
+    ("web_checks", "verdict_logic", "INTEGER"),
 ]
 
 
