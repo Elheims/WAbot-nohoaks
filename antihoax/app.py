@@ -108,6 +108,11 @@ def public_checker():
     return (STATIC / "checker.html").read_text(encoding="utf-8")
 
 
+@app.get("/icons/icons.svg", include_in_schema=False)
+def icon_sprite():
+    return FileResponse(STATIC / "icons" / "icons.svg", media_type="image/svg+xml")
+
+
 @app.get("/api/public/meta")
 def public_meta():
     with get_conn() as conn:

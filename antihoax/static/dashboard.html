@@ -1,249 +1,517 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anti-Timpa console</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z' fill='%23142029'/%3E%3Cpath d='m8.5 9.5 2.5 2.5 4.5-4.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0F11" media="(prefers-color-scheme: dark)">
+<title>Konsol Admin — Anti-Timpa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%230066CC'/%3E%3Cpath d='M14 5.5 7.5 8.2v5.1c0 4.2 2.8 7.6 6.5 9.2 3.7-1.6 6.5-5 6.5-9.2V8.2L14 5.5Z' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='m11 13.8 2.1 2.1 4.1-4.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
   try { const t = localStorage.getItem("antihoax.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Colour means verdict or real alert. Everything else is neutral ink and paper. */
   :root {
     color-scheme: light;
-    --page: #eef1f0; --sheet: #ffffff; --sheet-2: #f5f7f6;
-    --ink: #142029; --ink-2: #44525b; --muted: #66737c;
-    --rule: #dbe1e0; --rule-strong: #bfc8c7;
-    --accent: #142029; --accent-ink: #ffffff; --accent-wash: #e5eaea;
-    --v-timpaan: #d95f18; --v-forge: #e34948; --v-hoaks: #e34948; --v-terkait: #6250d6;
-    --v-penipuan: #e87ba4; --v-menyesatkan: #eda100; --v-benar: #1baf7a; --v-belum: #b9c1c0;
-    --critical: #d03b3b; --critical-wash: #fbeaea; --warning: #b77f00; --warning-wash: #fdf3dc;
-    --good: #0a7d0a;
-    --font: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --page: #F5F5F7;
+    --sheet: #FFFFFF;
+    --sheet-2: #F2F3F6;
+    --inset: #E9EBF0;
+    --nav-bg: rgba(255, 255, 255, 0.84);
+    --ink: #1D1D1F;
+    --ink-2: #48484F;
+    --muted: #5C6069;
+    --rule: #E2E4E9;
+    --rule-strong: #86868B;
+    --accent: #0066CC;
+    --accent-hover: #0052A3;
+    --accent-active: #00448A;
+    --accent-ink: #FFFFFF;
+    --accent-wash: #EAF2FC;
+    --accent-wash-ink: #0055B3;
+    --v-timpaan: #D95F18;
+    --v-forge: #D93836;
+    --v-hoaks: #D93836;
+    --v-terkait: #5B4BC4;
+    --v-penipuan: #C73A72;
+    --v-menyesatkan: #C68300;
+    --v-benar: #1A9454;
+    --v-belum: #8C939B;
+    --critical: #B42318;
+    --critical-wash: #FEF0EF;
+    --warning: #855200;
+    --warning-wash: #FEF7E6;
+    --good: #146C38;
+    --shadow-card: 0 2px 12px rgba(29, 29, 31, 0.045), 0 1px 2px rgba(29, 29, 31, 0.03);
+    --shadow-seg: 0 1px 3px rgba(29, 29, 31, 0.10), 0 1px 1px rgba(29, 29, 31, 0.05);
+    --shadow-drawer: -14px 0 36px rgba(29, 29, 31, 0.14);
+    --r-card: 20px;
+    --r-inner: 14px;
+    --r-ctrl: 11px;
+    --scrim: rgba(29, 29, 31, 0.32);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-io: cubic-bezier(0.4, 0, 0.2, 1);
+    --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   }
+
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
-      --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
-      --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
-      --rule: #2b2f35; --rule-strong: #3e444c;
-      --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
-      --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767; --v-terkait: #9085e9;
-      --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759;
-      --critical: #f07a7a; --critical-wash: #3a1d1e; --warning: #fab219; --warning-wash: #3a2e12;
-      --good: #3fc23f;
+      --page: #0F0F11;
+      --sheet: #1C1C1E;
+      --sheet-2: #252529;
+      --inset: #2C2C31;
+      --nav-bg: rgba(28, 28, 30, 0.84);
+      --ink: #F5F5F7;
+      --ink-2: #C7C7CC;
+      --muted: #9A9AA2;
+      --rule: #303036;
+      --rule-strong: #6E6E75;
+      --accent: #0A66D6;
+      --accent-hover: #1A75E8;
+      --accent-active: #0854B3;
+      --accent-ink: #FFFFFF;
+      --accent-wash: #16263A;
+      --accent-wash-ink: #7CC0FF;
+      --v-timpaan: #F08344;
+      --v-forge: #EB6B69;
+      --v-hoaks: #EB6B69;
+      --v-terkait: #9085E9;
+      --v-penipuan: #DF6697;
+      --v-menyesatkan: #E2A220;
+      --v-benar: #29B86B;
+      --v-belum: #6B727B;
+      --critical: #FF938C;
+      --critical-wash: #311616;
+      --warning: #FFD166;
+      --warning-wash: #2E230B;
+      --good: #5CE08B;
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.32);
+      --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow-drawer: -14px 0 40px rgba(0, 0, 0, 0.55);
     }
   }
+
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #111214; --sheet: #181a1d; --sheet-2: #202327;
-    --ink: #eceef0; --ink-2: #b5bcc4; --muted: #8a929a;
-    --rule: #2b2f35; --rule-strong: #3e444c;
-    --accent: #eceef0; --accent-ink: #111214; --accent-wash: #262a30;
-    --v-timpaan: #f08344; --v-forge: #e66767; --v-hoaks: #e66767; --v-terkait: #9085e9;
-    --v-penipuan: #d55181; --v-menyesatkan: #c98500; --v-benar: #199e70; --v-belum: #4d5759;
-    --critical: #f07a7a; --critical-wash: #3a1d1e; --warning: #fab219; --warning-wash: #3a2e12;
-    --good: #3fc23f;
+    --page: #0F0F11;
+    --sheet: #1C1C1E;
+    --sheet-2: #252529;
+    --inset: #2C2C31;
+    --nav-bg: rgba(28, 28, 30, 0.84);
+    --ink: #F5F5F7;
+    --ink-2: #C7C7CC;
+    --muted: #9A9AA2;
+    --rule: #303036;
+    --rule-strong: #6E6E75;
+    --accent: #0A66D6;
+    --accent-hover: #1A75E8;
+    --accent-active: #0854B3;
+    --accent-ink: #FFFFFF;
+    --accent-wash: #16263A;
+    --accent-wash-ink: #7CC0FF;
+    --v-timpaan: #F08344;
+    --v-forge: #EB6B69;
+    --v-hoaks: #EB6B69;
+    --v-terkait: #9085E9;
+    --v-penipuan: #DF6697;
+    --v-menyesatkan: #E2A220;
+    --v-benar: #29B86B;
+    --v-belum: #6B727B;
+    --critical: #FF938C;
+    --critical-wash: #311616;
+    --warning: #FFD166;
+    --warning-wash: #2E230B;
+    --good: #5CE08B;
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.32);
+    --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-drawer: -14px 0 40px rgba(0, 0, 0, 0.55);
   }
 
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body { background: var(--page); color: var(--ink); font: 400 14px/1.55 var(--font); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  html, body { margin: 0; padding: 0; overflow-x: clip; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font: 400 14.5px/1.55 var(--font);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.22s var(--ease-io), color 0.22s var(--ease-io);
+  }
+  .ico { display: inline-block; flex: none; vertical-align: middle; }
+  .inline-ico { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.16em; margin-right: 0.25em; color: var(--accent-wash-ink); }
+  .view-in { animation: viewIn 0.22s var(--ease) both; }
   button, input, textarea, select { font: inherit; color: inherit; }
-  a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); }
-  a:hover { text-decoration-color: var(--ink); }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button:not(:disabled), a[href], label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  a { color: var(--accent-wash-ink); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   [hidden] { display: none !important; }
-  h1, h2, h3 { margin: 0; font-weight: 700; }
-  h2 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; }
-  h3 { font-size: 16px; font-weight: 700; }
+  h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 700; color: var(--ink); }
+  h1 { font-size: clamp(1.45rem, 2.6vw, 1.85rem); line-height: 1.22; letter-spacing: -0.025em; }
+  h2 { font-size: 1.35rem; line-height: 1.3; letter-spacing: -0.02em; }
+  h3 { font-size: 1rem; font-weight: 700; }
   p { margin: 0; }
   .muted { color: var(--muted); }
-  .small { font-size: 12.5px; }
+  .small { font-size: 13px; }
 
-  /* Header */
-  .top { position: sticky; top: 0; z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--rule); }
-  .top-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; min-height: 56px; flex-wrap: wrap; }
-  .brand { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  .brand-mark { width: 22px; height: 22px; flex: none; }
-  .brand span { font-weight: 400; color: var(--muted); }
-  nav { display: flex; gap: 4px; align-self: stretch; }
-  nav a { display: flex; align-items: center; gap: 8px; padding: 0 12px; text-decoration: none; color: var(--ink-2); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .skip-link {
+    position: absolute; left: 16px; top: -100px; z-index: 100;
+    background: var(--accent); color: var(--accent-ink);
+    padding: 10px 16px; border-radius: var(--r-ctrl); font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* Header — single frosted Apple navbar */
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--rule);
+    padding-top: env(safe-area-inset-top);
+  }
+  .top-inner {
+    max-width: 1260px; margin: 0 auto;
+    padding: 8px max(24px, env(safe-area-inset-right)) 8px max(24px, env(safe-area-inset-left));
+    display: flex; align-items: center; gap: 24px; min-height: 62px; flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: -0.02em;
+    display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; color: var(--ink);
+  }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; flex: none;
+  }
+  .brand span.sub { font-weight: 500; color: var(--muted); }
+
+  nav {
+    display: flex; gap: 6px; padding: 4px;
+    background: var(--inset); border-radius: 13px;
+  }
+  nav a {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 38px; padding: 6px 14px; border-radius: 9px;
+    text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
   nav a:hover { color: var(--ink); }
-  nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-  .count { min-width: 20px; padding: 0 6px; border-radius: 6px; background: var(--ink); color: var(--sheet); font-size: 12px; line-height: 20px; text-align: center; }
-  .top-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  nav a[aria-current="page"] {
+    background: var(--sheet); color: var(--ink); font-weight: 700;
+    box-shadow: var(--shadow-seg);
+  }
+  .count {
+    min-width: 22px; padding: 0 7px; border-radius: 7px;
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 12px; font-weight: 700; line-height: 20px; text-align: center;
+  }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top-link {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
+    border-radius: var(--r-ctrl); font-size: 13.5px; font-weight: 600;
+    color: var(--ink-2); text-decoration: none; border: 1px solid transparent;
+  }
+  .top-link:hover { background: var(--sheet-2); color: var(--ink); border-color: var(--rule); }
   #updated:not(:empty) { color: var(--critical); font-weight: 600; }
 
-  main { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
-  .view-head { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-  .view-head p { color: var(--ink-2); max-width: 62ch; }
-  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
-  .panel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
-  .panel-body { padding: 16px 18px; }
+  main { max-width: 1260px; margin: 0 auto; padding: 28px 24px 56px; }
+  .view-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .view-head p { color: var(--ink-2); max-width: 62ch; margin-top: 6px; }
+
+  .panel {
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+  }
+  .panel-head {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 16px 20px; border-bottom: 1px solid var(--rule);
+  }
+  .panel-body { padding: 18px 20px; }
 
   /* Controls */
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; text-decoration: none; }
-  .btn:hover { filter: brightness(1.12); }
-  .btn.quiet { background: transparent; color: var(--ink); border-color: var(--rule-strong); }
-  .btn.quiet:hover { border-color: var(--ink); filter: none; }
-  .btn:disabled { opacity: .55; cursor: default; filter: none; }
-  .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 6px; overflow: hidden; }
-  .seg button { border: 0; background: transparent; padding: 6px 12px; cursor: pointer; color: var(--ink-2); font-weight: 500; }
-  .seg button + button { border-left: 1px solid var(--rule-strong); }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 3px 10px; cursor: pointer; color: var(--ink-2); font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
-  .chip:hover { color: var(--ink); background: var(--sheet-2); }
-  .chip[aria-pressed="true"] { border-color: var(--rule-strong); color: var(--ink); background: var(--sheet-2); font-weight: 600; }
-  .field-error { color: var(--critical); font-size: 12.5px; min-height: 18px; margin-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 8px 16px; border-radius: var(--r-ctrl);
+    border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+    font-weight: 600; text-decoration: none;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+  }
+  .btn:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn:active:not(:disabled) { background: var(--accent-active); transform: scale(0.98); }
+  .btn.quiet { background: var(--sheet); color: var(--ink); border-color: var(--rule-strong); }
+  .btn.quiet:hover:not(:disabled) { background: var(--sheet-2); border-color: var(--ink); }
+  .btn:disabled { opacity: 0.55; transform: none; }
 
-  /* Verdict swatch */
-  .verdict { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
-  .verdict::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--vc, var(--v-belum)); flex: none; }
+  .seg {
+    display: inline-flex; gap: 4px; padding: 4px;
+    background: var(--inset); border-radius: 13px;
+  }
+  .seg button {
+    border: 0; background: transparent; min-height: 36px; padding: 6px 13px;
+    border-radius: 9px; color: var(--ink-2); font-weight: 600; font-size: 13.5px;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.12s var(--ease);
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button:active { transform: scale(0.96); }
+  .seg button[aria-pressed="true"] {
+    background: var(--sheet); color: var(--ink); font-weight: 700;
+    box-shadow: var(--shadow-seg);
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--rule); background: var(--sheet);
+    border-radius: 10px; min-height: 36px; padding: 5px 12px;
+    color: var(--ink-2); font-size: 13.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+  }
+  .chip:hover { color: var(--ink); background: var(--sheet-2); border-color: var(--rule-strong); }
+  .chip:active { transform: scale(0.96); }
+  .chip[aria-pressed="true"] {
+    border-color: var(--accent); color: var(--accent-wash-ink);
+    background: var(--accent-wash); font-weight: 700;
+  }
+  .field-error { color: var(--critical); font-size: 13px; font-weight: 600; min-height: 18px; margin-top: 6px; }
+
+  /* Verdict indicator */
+  .verdict { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  .verdict::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--vc, var(--v-belum)); flex: none; }
   .v-timpaan { --vc: var(--v-timpaan); } .v-forge { --vc: var(--v-forge); }
   .v-hoaks { --vc: var(--v-hoaks); } .v-terkait { --vc: var(--v-terkait); } .v-penipuan { --vc: var(--v-penipuan); }
   .v-menyesatkan { --vc: var(--v-menyesatkan); } .v-benar { --vc: var(--v-benar); } .v-belum { --vc: var(--v-belum); }
 
-  /* Monitor */
-  .overview { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px 24px; margin-bottom: 24px; }
-  .status-line { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+  /* Monitor overview */
+  .overview {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start; gap: 8px 24px; margin-bottom: 22px;
+  }
   .status-line.critical { color: var(--critical); }
   .status-sub { color: var(--ink-2); grid-column: 1; }
-  .overview .btn { grid-column: 1; justify-self: start; margin-top: 10px; }
+  .overview .btn { grid-column: 1; justify-self: start; margin-top: 8px; }
   .overview .seg { grid-column: 2; grid-row: 1 / 3; justify-self: end; }
 
   .filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
-  .alerts { display: grid; gap: 8px; margin-bottom: 16px; }
-  .alert { display: flex; gap: 12px; align-items: start; padding: 12px 16px; border-radius: 8px; border: 1px solid; }
+  .alerts { display: grid; gap: 10px; margin-bottom: 18px; }
+  .alert {
+    display: flex; gap: 12px; align-items: start;
+    padding: 14px 18px; border-radius: var(--r-inner); border: 1.5px solid;
+  }
   .alert.critical { background: var(--critical-wash); border-color: var(--critical); }
   .alert.warning { background: var(--warning-wash); border-color: var(--warning); }
   .alert svg { flex: none; margin-top: 2px; }
   .alert.critical svg { color: var(--critical); } .alert.warning svg { color: var(--warning); }
-  .alert p { color: var(--ink-2); }
+  .alert p { color: var(--ink-2); margin-top: 2px; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; margin-bottom: 28px; padding: 4px 0; }
-  .stat { display: grid; gap: 2px; align-content: start; min-width: 0; }
-  .stat-label { color: var(--ink-2); font-size: 13px; }
-  .stat-value { font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
-  .stat-sub { color: var(--muted); font-size: 12.5px; }
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px; margin-bottom: 22px;
+  }
+  .stat {
+    background: var(--sheet); border: 1px solid var(--rule); border-radius: 16px;
+    padding: 16px 18px; display: grid; gap: 4px; align-content: start; min-width: 0;
+    box-shadow: var(--shadow-card);
+    transition: border-color 0.18s var(--ease), transform 0.18s var(--ease);
+  }
+  .stat:hover { border-color: var(--rule-strong); transform: translateY(-1px); }
+  .stat-label { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .stat-value { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+  .stat-sub { color: var(--ink-2); font-size: 12.5px; }
 
-  .chart-wrap { position: relative; transition: opacity .2s; }
-  .chart-wrap.loading { opacity: .5; }
+  .chart-wrap { position: relative; transition: opacity 0.2s; }
+  .chart-wrap.loading { opacity: 0.5; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
   .legend .verdict { font-weight: 500; }
-  .legend b { color: var(--ink); font-weight: 600; margin-left: 2px; }
+  .legend b { color: var(--ink); font-weight: 700; margin-left: 3px; }
   svg text.tick { fill: var(--muted); font-size: 11.5px; font-family: var(--font); font-variant-numeric: tabular-nums; }
   svg line.grid { stroke: var(--rule); stroke-width: 1; }
   svg line.axis { stroke: var(--rule-strong); stroke-width: 1; }
-  svg .bar { fill: var(--vc); transition: opacity .12s; }
-  svg .col.dim .bar { opacity: .35; }
+  svg .bar { fill: var(--vc); transition: opacity 0.12s; }
+  svg .col.dim .bar { opacity: 0.35; }
   svg rect.hit { fill: transparent; cursor: crosshair; outline: none; }
-  .tip { position: absolute; pointer-events: none; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 10px 12px; min-width: 170px; font-size: 13px; z-index: 3; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
-  .tip-head { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
-  .tip-row { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; }
-  .tip-row .key { height: 2px; background: var(--vc); border-radius: 1px; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--sheet);
+    border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px;
+    min-width: 180px; font-size: 13px; z-index: 3;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  }
+  .tip-head { color: var(--muted); font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .tip-row { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; }
+  .tip-row .key { height: 4px; background: var(--vc); border-radius: 2px; }
   .tip-row b { font-variant-numeric: tabular-nums; }
   .tip-row span { color: var(--ink-2); }
   .tip-total { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 6px; display: flex; justify-content: space-between; }
 
   .table-scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  th { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable { cursor: pointer; transition: background-color 0.12s ease; }
   tbody tr.clickable:hover { background: var(--sheet-2); }
   tbody tr:last-child td { border-bottom: 0; }
-  td.msg { min-width: 260px; max-width: 460px; }
+  td.msg { min-width: 240px; max-width: 440px; }
   td.msg div { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .lower { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
-  .empty-state { padding: 48px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  .lower { display: grid; grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+  .empty-state { padding: 44px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
   .empty-state p { color: var(--ink-2); max-width: 46ch; }
 
   /* Channel WA queue */
-  .ch-grid { display: grid; gap: 14px; }
-  .ch-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; padding: 18px; align-items: start; }
+  .ch-grid { display: grid; gap: 16px; }
+  .ch-card { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; padding: 20px; align-items: start; }
   .ch-card.no-img { grid-template-columns: minmax(0, 1fr); }
-  .ch-thumb { width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid var(--rule); background: var(--sheet-2); }
+  .ch-thumb { width: 100%; max-height: 250px; object-fit: contain; border-radius: 14px; border: 1px solid var(--rule); background: var(--sheet-2); }
   .ch-body { display: grid; gap: 12px; min-width: 0; }
-  .ch-wa-box { background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.5; max-height: 220px; overflow-y: auto; }
-  .ch-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ch-wa-box {
+    background: var(--sheet-2); border: 1px solid var(--rule); border-radius: var(--r-inner);
+    padding: 14px; white-space: pre-wrap; font-size: 13.5px; line-height: 1.55;
+    max-height: 220px; overflow-y: auto;
+  }
+  .ch-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .signals { display: flex; flex-wrap: wrap; gap: 6px; }
-  .signal { font-size: 12.5px; padding: 2px 9px; border-radius: 6px; background: var(--sheet-2); border: 1px solid var(--rule); color: var(--ink-2); }
+  .signal {
+    font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 8px;
+    background: var(--sheet-2); border: 1px solid var(--rule); color: var(--ink-2);
+  }
 
-  /* Drawer */
-  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: var(--sheet); border-left: 1px solid var(--rule-strong); z-index: 20; display: flex; flex-direction: column; box-shadow: -12px 0 32px rgba(0,0,0,.14); transform: translateX(0); transition: transform .22s ease; }
-  .drawer[hidden] { display: flex !important; transform: translateX(105%); visibility: hidden; }
+  /* Drawer with smooth scrim + slide */
+  .drawer-scrim {
+    position: fixed; inset: 0; z-index: 25;
+    background: var(--scrim);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.24s var(--ease-io), visibility 0.24s var(--ease-io);
+  }
+  .drawer-scrim.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 100vw);
+    background: var(--sheet); border-left: 1px solid var(--rule); z-index: 30;
+    display: flex; flex-direction: column; box-shadow: var(--shadow-drawer);
+    transform: translateX(0); visibility: visible;
+    transition: transform 0.26s var(--ease), visibility 0.26s var(--ease);
+  }
+  .drawer[hidden] { display: flex !important; transform: translateX(104%); visibility: hidden; pointer-events: none; }
   .drawer-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--rule); }
   .drawer-body { overflow-y: auto; padding: 20px; display: grid; gap: 18px; align-content: start; }
-  .icon-btn { all: unset; cursor: pointer; margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--ink-2); }
-  .icon-btn:hover { background: var(--sheet-2); color: var(--ink); }
-  .icon-btn:focus-visible { outline: 2px solid var(--ink); }
-  .top-right .icon-btn { margin-left: 0; border: 1px solid var(--rule-strong); border-radius: 6px; }
-  dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
-  dl.facts dt { color: var(--muted); }
+  .icon-btn {
+    border: 1px solid var(--rule-strong); background: var(--sheet);
+    margin-left: auto; width: 42px; height: 42px; display: grid; place-items: center;
+    border-radius: var(--r-ctrl); color: var(--ink);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s var(--ease);
+  }
+  .icon-btn:hover { background: var(--sheet-2); border-color: var(--ink); }
+  .icon-btn:active { transform: scale(0.94); }
+  .top-right .icon-btn { margin-left: 0; }
+  dl.facts {
+    display: grid; grid-template-columns: max-content 1fr; gap: 10px 18px; margin: 0;
+    background: var(--sheet-2); border-radius: var(--r-inner); padding: 14px 16px;
+  }
+  dl.facts dt { color: var(--muted); font-weight: 600; }
   dl.facts dd { margin: 0; }
 
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--sheet); padding: 10px 16px; border-radius: 8px; font-weight: 500; z-index: 30; max-width: calc(100vw - 32px); }
-  .auth-gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-  .auth-box { width: min(360px, 100%); padding: 24px; display: grid; gap: 14px; }
-  .auth-box input[type="password"] { width: 100%; padding: 9px 11px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--sheet); }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 10px); opacity: 0; visibility: hidden; pointer-events: none;
+    background: var(--ink); color: var(--sheet); padding: 12px 18px;
+    border-radius: 14px; font-weight: 600; z-index: 40; max-width: calc(100vw - 32px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+    transition: opacity 0.2s var(--ease), transform 0.22s var(--ease), visibility 0.2s var(--ease);
+  }
+  .toast.is-open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 
-  @media (max-width: 1000px) {
+  /* Auth gate */
+  .auth-gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+  .auth-box { width: min(400px, 100%); padding: 28px; display: grid; gap: 16px; }
+  .auth-label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .auth-box input[type="password"] {
+    width: 100%; min-height: 46px; padding: 10px 14px;
+    border: 1.5px solid var(--rule-strong); border-radius: var(--r-ctrl);
+    background: var(--sheet); font-size: 15px;
+  }
+  .auth-box input[type="password"]:focus {
+    border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-wash);
+  }
+
+  /* Responsive states: tablet & phone */
+  @media (max-width: 1020px) {
     .lower { grid-template-columns: minmax(0, 1fr); }
     .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 720px) {
+  @media (max-width: 680px) {
     .top { position: static; }
-    .top-inner { padding: 8px 16px 0; gap: 4px 16px; }
-    nav { order: 3; width: 100%; }
-    nav a { padding: 10px 10px; }
-    main { padding: 16px; }
-    .ch-card { grid-template-columns: minmax(0, 1fr); }
+    .top-inner {
+      padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+      gap: 10px 12px;
+    }
+    nav { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    nav a { justify-content: center; min-height: 44px; padding: 6px 8px; }
+    main {
+      padding: 16px max(14px, env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    }
+    .panel-head, .panel-body { padding: 14px 16px; }
+    .ch-card { grid-template-columns: minmax(0, 1fr); padding: 16px; }
     .overview { grid-template-columns: minmax(0, 1fr); }
-    .overview .seg { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 12px; }
-    .status-line { font-size: 24px; }
+    .overview .seg { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 8px; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .chip { min-height: 44px; }
+  }
+  @media (max-width: 460px) {
+    .stats { grid-template-columns: 1fr; }
+    .top-link { padding: 0 8px; font-size: 13px; }
+    .ch-actions .btn { flex: 1 1 100%; }
+  }
+  @media (max-width: 360px) {
+    .brand span.sub { display: none; }
+    .panel-head, .panel-body { padding: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
 <header class="top" hidden>
   <div class="top-inner">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Anti-Timpa <span>console</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="ico" width="17" height="17"><use href="/icons/icons.svg#i-shield-check"/></svg>
+      </span>
+      Anti-Timpa <span class="sub">Admin</span>
     </div>
-    <nav aria-label="Views">
+    <nav aria-label="Navigasi konsol">
       <a href="#monitor" data-view="monitor">Monitor</a>
       <a href="#channel" data-view="channel">Channel WA <span class="count" id="channel-count" hidden></span></a>
     </nav>
     <div class="top-right">
-      <a href="/cek" class="small" style="font-weight:600; text-decoration:none" target="_blank" rel="noopener noreferrer">Public checker ↗</a>
+      <a href="/cek" class="top-link" target="_blank" rel="noopener noreferrer">Halaman publik</a>
       <span class="small muted" id="updated" aria-live="polite"></span>
-      <button type="button" class="btn quiet small" id="signout" style="padding:4px 10px" hidden>Sign out</button>
-      <button type="button" class="icon-btn" id="theme"></button>
+      <button type="button" class="btn quiet small" id="signout" hidden>Keluar</button>
+      <button type="button" class="icon-btn" id="theme" aria-label="Ganti tema layar"></button>
     </div>
   </div>
 </header>
 
-<main hidden>
+<main id="main-content" hidden>
   <!-- ===== Monitor ===== -->
   <section id="view-monitor" hidden>
     <div class="overview">
-      <h2 class="status-line" id="status-line" aria-live="polite"></h2>
-      <div class="seg" id="range" role="group" aria-label="Time range">
-        <button type="button" data-range="1h">Last hour</button>
-        <button type="button" data-range="24h">24 hours</button>
-        <button type="button" data-range="7d">7 days</button>
+      <h1 class="status-line" id="status-line" aria-live="polite">Memuat ringkasan...</h1>
+      <div class="seg" id="range" role="group" aria-label="Rentang waktu">
+        <button type="button" data-range="1h">1 jam</button>
+        <button type="button" data-range="24h">24 jam</button>
+        <button type="button" data-range="7d">7 hari</button>
       </div>
       <p class="status-sub" id="status-sub"></p>
       <button type="button" class="btn" id="status-action" hidden></button>
@@ -253,11 +521,11 @@
 
     <div class="panel">
       <div class="panel-head">
-        <h3>Checks by verdict</h3>
+        <h3>Jumlah pemeriksaan per hasil</h3>
         <div class="legend" id="legend"></div>
-        <div class="seg" style="margin-left:auto" id="chart-mode">
-          <button type="button" data-mode="chart">Chart</button>
-          <button type="button" data-mode="table">Table</button>
+        <div class="seg" style="margin-left:auto" id="chart-mode" role="group" aria-label="Mode tampilan grafik">
+          <button type="button" data-mode="chart">Grafik</button>
+          <button type="button" data-mode="table">Tabel</button>
         </div>
       </div>
       <div class="panel-body chart-wrap" id="chart-wrap">
@@ -269,30 +537,30 @@
     <div class="lower">
       <div class="panel">
         <div class="panel-head">
-          <h3>Recent checks</h3>
+          <h3>Pemeriksaan terbaru</h3>
           <div class="chips" id="check-filters"></div>
         </div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Claim</th><th>Verdict</th><th class="num">Tokens</th><th>Source</th><th class="num">Checked</th></tr></thead>
+            <thead><tr><th>Klaim</th><th>Hasil</th><th class="num">Token</th><th>Jenis</th><th class="num">Waktu</th></tr></thead>
             <tbody id="checks"></tbody>
           </table>
         </div>
       </div>
       <div class="panel">
         <div class="panel-head">
-          <h3>Fact-check sources</h3>
-          <button type="button" class="btn quiet" id="ingest" style="margin-left:auto">Update now</button>
+          <h3>Sumber cek fakta</h3>
+          <button type="button" class="btn quiet" id="ingest" style="margin-left:auto">Perbarui</button>
         </div>
         <div class="panel-body" style="display:grid; gap:14px">
           <div>
             <div class="stat-value" id="fc-total">0</div>
-            <p class="muted small" id="fc-sub">fact-checks from TurnBackHoax.id and cekfakta.com</p>
+            <p class="muted small" id="fc-sub">artikel cek fakta dari TurnBackHoax.id dan CekFakta.com</p>
           </div>
           <p class="small" id="ingest-msg" aria-live="polite"></p>
           <div class="table-scroll">
             <table>
-              <thead><tr><th>Update</th><th class="num">Fetched</th><th class="num">New</th></tr></thead>
+              <thead><tr><th>Pembaruan</th><th class="num">Diambil</th><th class="num">Baru</th></tr></thead>
               <tbody id="ingests"></tbody>
             </table>
           </div>
@@ -305,8 +573,8 @@
   <section id="view-channel" hidden>
     <div class="view-head">
       <div>
-        <h2>Channel WA queue</h2>
-        <p>Findings that visitors opted to share from the Anti-Timpa website. Review the result, copy the formatted post, and publish it manually to your WhatsApp Channel.</p>
+        <h1>Antrean Channel WA</h1>
+        <p>Temuan yang diajukan pengunjung dari situs Anti-Timpa. Tinjau hasilnya, salin teks siap kirim, lalu unggah ke Channel WhatsApp.</p>
       </div>
       <div class="small muted" id="vision-usage" style="margin-left:auto"></div>
     </div>
@@ -315,18 +583,19 @@
     </div>
     <div class="ch-grid" id="channel-list"></div>
     <div class="panel empty-state" id="channel-empty" hidden>
-      <h3>No items in this queue</h3>
-      <p>When someone checks a screenshot or message on the public website and clicks "Ajukan ke Channel WA", it shows up here ready to copy.</p>
-      <a class="btn quiet" href="/cek" target="_blank" rel="noopener noreferrer">Open public checker ↗</a>
+      <h3>Belum ada item di antrean ini</h3>
+      <p>Saat pengunjung memeriksa gambar atau pesan lalu menekan "Ajukan ke Channel WA", temuannya akan muncul di sini.</p>
+      <a class="btn quiet" href="/cek" target="_blank" rel="noopener noreferrer">Buka halaman publik</a>
     </div>
   </section>
 </main>
 
+<div class="drawer-scrim" id="drawer-scrim" aria-hidden="true"></div>
 <aside class="drawer" id="drawer" hidden aria-labelledby="drawer-title" role="dialog">
   <div class="drawer-head">
-    <h3 id="drawer-title">Check details</h3>
-    <button class="icon-btn" id="drawer-close" aria-label="Close details">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <h3 id="drawer-title">Detail pemeriksaan</h3>
+    <button type="button" class="icon-btn" id="drawer-close" aria-label="Tutup detail">
+      <svg class="ico" width="18" height="18" aria-hidden="true"><use href="/icons/icons.svg#i-x"/></svg>
     </button>
   </div>
   <div class="drawer-body" id="drawer-body"></div>
@@ -335,18 +604,21 @@
 <div class="auth-gate" id="auth-gate" hidden>
   <form class="panel auth-box" id="auth-form" novalidate>
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Anti-Timpa <span>console</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="ico" width="17" height="17"><use href="/icons/icons.svg#i-shield-check"/></svg>
+      </span>
+      Anti-Timpa <span class="sub">Admin</span>
     </div>
-    <p class="small muted">Enter the admin password to continue.</p>
+    <p class="small muted">Masukkan kata sandi admin untuk membuka konsol pemantauan dan antrean Channel WA.</p>
     <div>
-      <input type="password" id="auth-pass" placeholder="Admin password" autocomplete="current-password" aria-label="Admin password">
-      <div class="field-error" id="auth-error"></div>
+      <label class="auth-label" for="auth-pass">Kata sandi admin</label>
+      <input type="password" id="auth-pass" placeholder="Masukkan kata sandi" autocomplete="current-password">
+      <div class="field-error" id="auth-error" role="alert"></div>
     </div>
-    <button type="submit" class="btn" style="width:100%; justify-content:center">Sign in</button>
+    <button type="submit" class="btn" style="width:100%">Masuk</button>
   </form>
 </div>
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 "use strict";
@@ -418,7 +690,7 @@ function append(el, kids) {
 async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", "X-Admin-Token": TOKEN } });
   if (!r.ok) {
-    const err = new Error(r.status === 401 ? "Admin password required." : `Request failed (${r.status})`);
+    const err = new Error(r.status === 401 ? "Kata sandi admin diperlukan." : `Permintaan gagal (${r.status})`);
     err.status = r.status;
     throw err;
   }
@@ -449,40 +721,82 @@ function verdictTag(label) {
 function ago(t) {
   if (!t) return "";
   const sec = Math.max(0, Date.now() / 1000 - t);
-  if (sec < 45) return "just now";
-  if (sec < 3600) return `${Math.round(sec / 60)}m ago`;
-  if (sec < 86400) return `${Math.round(sec / 3600)}h ago`;
-  return `${Math.round(sec / 86400)}d ago`;
+  if (sec < 45) return "baru saja";
+  if (sec < 3600) return `${Math.round(sec / 60)} mnt lalu`;
+  if (sec < 86400) return `${Math.round(sec / 3600)} jam lalu`;
+  return `${Math.round(sec / 86400)} hari lalu`;
 }
 const pct = x => `${Math.round((x || 0) * 100)}%`;
 const fmtN = n => n >= 10000 ? `${(n / 1000).toFixed(0)}K` : n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
 function fmtMs(ms) {
   if (!ms) return "–";
-  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`;
+  return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} dtk`;
 }
 function toast(text) {
   const t = $("#toast");
   t.textContent = text;
-  t.hidden = false;
+  t.classList.add("is-open");
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { t.hidden = true; }, 3200);
+  toast.timer = setTimeout(() => { t.classList.remove("is-open"); }, 3200);
 }
 
-const ICONS = {
-  critical: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  warning: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  system: '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  light: '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  dark: '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+function svgIcon(symbolId, size = 18, cls = "ico") {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", cls);
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(ns, "use");
+  use.setAttribute("href", `/icons/icons.svg#${symbolId}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+const ICON_SYMBOLS = {
+  critical: "i-info-circle",
+  warning: "i-triangle-alert",
+  system: "i-monitor",
+  light: "i-sun",
+  dark: "i-moon",
 };
-function icon(kind) {
-  const t = document.createElement("template");
-  t.innerHTML = ICONS[kind];
-  return t.content.firstChild;
+function icon(kind) { return svgIcon(ICON_SYMBOLS[kind] || "i-info-circle", 18); }
+
+const EMOJI_SVG_MAP = {
+  "🎭": "i-layers",
+  "🚫": "i-octagon-x",
+  "❌": "i-circle-x",
+  "⚠": "i-triangle-alert",
+  "🚨": "i-shield-alert",
+  "❗": "i-info-circle",
+  "✅": "i-shield-check",
+  "✔": "i-check",
+  "❔": "i-help-circle",
+  "❓": "i-help-circle",
+  "📢": "i-megaphone",
+  "🔗": "i-link",
+  "📰": "i-newspaper",
+  "📌": "i-pin",
+};
+const EMOJI_TOKEN_RE = /([\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?)/gu;
+
+function renderSafeText(text) {
+  const frag = document.createDocumentFragment();
+  const str = String(text || "");
+  let last = 0;
+  for (const m of str.matchAll(EMOJI_TOKEN_RE)) {
+    if (m.index > last) frag.append(document.createTextNode(str.slice(last, m.index)));
+    const base = m[1].replace(/\uFE0F/g, "");
+    const sym = EMOJI_SVG_MAP[base];
+    if (sym) frag.append(svgIcon(sym, 15, "inline-ico"));
+    last = m.index + m[0].length;
+  }
+  if (last < str.length) frag.append(document.createTextNode(str.slice(last)));
+  return frag;
 }
 
 // ---------- theme ----------
-const THEMES = { system: "System theme", light: "Light theme", dark: "Dark theme" };
+const THEMES = { system: "Tema otomatis", light: "Tema terang", dark: "Tema gelap" };
 function applyTheme(t) {
   if (t === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
@@ -491,7 +805,7 @@ function applyTheme(t) {
   const btn = $("#theme");
   btn.replaceChildren(icon(t));
   btn.dataset.theme = t;
-  btn.title = `${THEMES[t]}. Click for ${THEMES[next].toLowerCase()}.`;
+  btn.title = `${THEMES[t]}. Klik untuk ${THEMES[next].toLowerCase()}.`;
   btn.setAttribute("aria-label", btn.title);
 }
 $("#theme").addEventListener("click", () => {
@@ -506,9 +820,18 @@ applyTheme(["light", "dark"].includes(store.get("theme")) ? store.get("theme") :
 function showView() {
   const v = location.hash.slice(1);
   const next = ["monitor", "channel"].includes(v) ? v : "monitor";
-  if (next !== state.view) window.scrollTo(0, 0);
+  const changed = next !== state.view;
+  if (changed) window.scrollTo(0, 0);
   state.view = next;
-  for (const id of ["monitor", "channel"]) $(`#view-${id}`).hidden = id !== state.view;
+  for (const id of ["monitor", "channel"]) {
+    const sec = $(`#view-${id}`);
+    sec.hidden = id !== state.view;
+    if (id === state.view) {
+      sec.classList.remove("view-in");
+      void sec.offsetWidth;
+      sec.classList.add("view-in");
+    }
+  }
   document.querySelectorAll("nav a").forEach(a => {
     if (a.dataset.view === state.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -535,9 +858,9 @@ $("#chart-mode").addEventListener("click", e => {
 });
 
 const CHECK_FILTERS = [
-  ["all", "All"], ["TIMPAAN", "Timpaan"], ["FORGE", "Forge"], ["HOAKS", "Hoaks"],
+  ["all", "Semua"], ["TIMPAAN", "Timpaan"], ["FORGE", "Forge"], ["HOAKS", "Hoaks"],
   ["PENIPUAN", "Penipuan"], ["MENYESATKAN", "Menyesatkan"], ["BENAR", "Benar"],
-  ["BELUM_TERVERIFIKASI", "Belum terverifikasi"], ["pending", "Pending WA"],
+  ["BELUM_TERVERIFIKASI", "Belum terverifikasi"], ["pending", "Antrean WA"],
 ];
 $("#check-filters").append(...CHECK_FILTERS.map(([key, name]) =>
   h("button", { type: "button", class: "chip", "data-filter": key, "aria-pressed": String(key === state.checkFilter) }, name)));
@@ -577,44 +900,43 @@ function stat(label, value, sub) {
     h("span", { class: "stat-sub" }, sub));
 }
 
-const RANGE_WORDS = { "1h": "the last hour", "24h": "the last 24 hours", "7d": "the last 7 days" };
+const RANGE_WORDS = { "1h": "1 jam terakhir", "24h": "24 jam terakhir", "7d": "7 hari terakhir" };
 function renderStats(m) {
   const total = m.verdicts_total;
   const unverified = m.verdicts_by_label.BELUM_TERVERIFIKASI || 0;
   const matched = total - unverified;
   const tokSub = m.vision_tokens_total
-    ? `${fmtN(m.vision_tokens_total)} tokens (~$${m.vision_cost_total_usd.toFixed(4)})`
-    : (m.vision_calls_total ? `${m.vision_calls_total} calls` : "no vision calls yet");
+    ? `${fmtN(m.vision_tokens_total)} token (~$${m.vision_cost_total_usd.toFixed(4)})`
+    : (m.vision_calls_total ? `${m.vision_calls_total} panggilan` : "belum ada panggilan vision");
   $("#stats").replaceChildren(
-    stat("Checks received", fmtN(m.checks), RANGE_WORDS[state.range] || "in this period"),
-    stat("Detected / matched", fmtN(matched), total ? `${pct(matched / total)} of checks` : "no checks yet"),
-    stat("Unverified", pct(m.unverified_rate), `${fmtN(unverified)} unverified`),
-    stat("Response time (p95)", fmtMs(m.processing_ms_p95), `median ${fmtMs(m.processing_ms_p50)}`),
-    stat("Channel WA pending", fmtN(m.channel_queue_pending), m.channel_queue_pending ? "ready to copy & post" : "queue is empty"),
-    stat("Cache hit rate", pct(m.cache_hit_rate), "repeat screenshots cost $0"),
-    stat("Vision API calls", fmtN(m.vision_calls_total), tokSub),
-    stat("Fact-checks loaded", fmtN(m.fact_checks_total), "TurnBackHoax + CekFakta"),
+    stat("Total pemeriksaan", fmtN(m.checks), RANGE_WORDS[state.range] || "pada periode ini"),
+    stat("Terdeteksi / cocok", fmtN(matched), total ? `${pct(matched / total)} dari total` : "belum ada data"),
+    stat("Belum terverifikasi", pct(m.unverified_rate), `${fmtN(unverified)} pemeriksaan`),
+    stat("Waktu respons (p95)", fmtMs(m.processing_ms_p95), `median ${fmtMs(m.processing_ms_p50)}`),
+    stat("Antrean Channel WA", fmtN(m.channel_queue_pending), m.channel_queue_pending ? "siap disalin & terbitkan" : "antrean kosong"),
+    stat("Rasio cache", pct(m.cache_hit_rate), "gambar ulang tanpa biaya API"),
+    stat("Panggilan Vision AI", fmtN(m.vision_calls_total), tokSub),
+    stat("Data cek fakta", fmtN(m.fact_checks_total), "TurnBackHoax + CekFakta"),
   );
 
-  const range = RANGE_WORDS[state.range] || "this period";
-  const many = (n, one, other) => `${fmtN(n)} ${n === 1 ? one : other}`;
+  const range = RANGE_WORDS[state.range] || "periode ini";
   let line, action = null;
   if (m.channel_queue_pending) {
-    line = `${many(m.channel_queue_pending, "finding is", "findings are")} waiting for Channel WA.`;
-    action = ["Open Channel WA queue", () => { location.hash = "#channel"; }];
+    line = `${fmtN(m.channel_queue_pending)} temuan menunggu untuk Channel WA.`;
+    action = ["Buka antrean Channel WA", () => { location.hash = "#channel"; }];
   } else if (!m.checks) {
-    line = `No checks in ${range}.`;
-    action = ["Open public checker", () => { window.open("/cek", "_blank", "noopener"); }];
+    line = `Belum ada pemeriksaan dalam ${range}.`;
+    action = ["Buka halaman publik", () => { window.open("/cek", "_blank", "noopener"); }];
   } else {
-    line = `${many(m.checks, "check", "checks")} completed in ${range}.`;
+    line = `${fmtN(m.checks)} pemeriksaan selesai dalam ${range}.`;
   }
   $("#status-line").textContent = line;
   const btn = $("#status-action");
   btn.hidden = !action;
   if (action) { btn.textContent = action[0]; btn.onclick = action[1]; }
   $("#status-sub").textContent = m.checks
-    ? `${pct(matched / total)} detected or matched a fact-check · median ${fmtMs(m.processing_ms_p50)} · ${fmtN(m.fact_checks_total)} fact-checks loaded.`
-    : `${fmtN(m.fact_checks_total)} fact-checks loaded and Vision AI ${state.meta.vision_configured ? `ready (${state.meta.vision_model})` : "not configured"}.`;
+    ? `${pct(matched / total)} terdeteksi atau cocok cek fakta · median ${fmtMs(m.processing_ms_p50)} · ${fmtN(m.fact_checks_total)} data cek fakta.`
+    : `${fmtN(m.fact_checks_total)} data cek fakta siap · Vision AI ${state.meta.vision_configured ? `aktif (${state.meta.vision_model})` : "belum dikonfigurasi"}.`;
 }
 
 function niceStep(max) {
@@ -625,11 +947,11 @@ function niceStep(max) {
 function bucketLabel(t, withDay) {
   const d = new Date(t * 1000);
   const hm = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  return withDay ? `${d.toLocaleDateString([], { weekday: "short" })} ${hm}` : hm;
+  return withDay ? `${d.toLocaleDateString("id-ID", { weekday: "short" })} ${hm}` : hm;
 }
 function bucketRange(t, size) {
   const withDay = size >= 3600 * 6;
-  return `${bucketLabel(t, withDay)} to ${bucketLabel(t + size, withDay)}`;
+  return `${bucketLabel(t, withDay)} – ${bucketLabel(t + size, withDay)}`;
 }
 
 function renderChart(series) {
@@ -645,14 +967,14 @@ function renderChart(series) {
   const max = Math.max(0, ...colTotals);
   if (!max) {
     host.replaceChildren(h("div", { class: "empty-state" },
-      h("p", null, "No checks in this period."),
-      h("a", { class: "btn quiet", href: "/cek", target: "_blank", rel: "noopener noreferrer" }, "Open public checker ↗")));
+      h("p", null, "Belum ada pemeriksaan pada rentang waktu ini."),
+      h("a", { class: "btn quiet", href: "/cek", target: "_blank", rel: "noopener noreferrer" }, "Buka halaman publik")));
     return;
   }
   if (state.chartMode === "table") {
     const rows = buckets.map((b, i) => [b, colTotals[i]]).filter(([, t]) => t > 0);
     host.replaceChildren(h("div", { class: "table-scroll" }, h("table", null,
-      h("thead", null, h("tr", null, h("th", null, "Period"), ...labels.map(l => h("th", { class: "num" }, VERDICTS[l].name)), h("th", { class: "num" }, "Total"))),
+      h("thead", null, h("tr", null, h("th", null, "Periode"), ...labels.map(l => h("th", { class: "num" }, VERDICTS[l].name)), h("th", { class: "num" }, "Total"))),
       h("tbody", null, rows.map(([b, t]) => h("tr", null,
         h("td", null, bucketRange(b.t, series.bucket_s)),
         ...labels.map(l => h("td", { class: "num" }, b[l])),
@@ -669,7 +991,7 @@ function renderChart(series) {
   const band = plotW / buckets.length;
   const bw = Math.min(24, Math.max(3, band * 0.62));
   const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
-    "aria-label": `Stacked columns of checks per period by verdict. Highest period: ${max} checks.` });
+    "aria-label": `Grafik batang bertumpuk pemeriksaan per periode berdasarkan hasil. Tertinggi: ${max} pemeriksaan.` });
 
   for (let v = 0; v <= top; v += step) {
     svg.append(s("line", { x1: padL, x2: W - padR, y1: y(v), y2: y(v), class: v === 0 ? "axis" : "grid" }));
@@ -693,14 +1015,14 @@ function renderChart(series) {
       acc += b[l];
       const hgt = yBot - yTop;
       if (hgt <= 0) return;
-      const r = k === segs.length - 1 ? Math.min(4, hgt, bw / 2) : 0;
+      const r = k === segs.length - 1 ? Math.min(5, hgt, bw / 2) : 0;
       const d = `M${x},${yBot}V${yTop + r}${r ? `Q${x},${yTop} ${x + r},${yTop}` : ""}H${x + bw - r}${r ? `Q${x + bw},${yTop} ${x + bw},${yTop + r}` : ""}V${yBot}Z`;
       g.append(s("path", { d, class: `bar ${VERDICTS[l].cls}` }));
     });
     svg.append(g);
     cols.push(g);
     const hit = s("rect", { x: padL + i * band, y: padT, width: band, height: plotH, class: "hit", tabindex: colTotals[i] ? 0 : -1,
-      "aria-label": `${bucketRange(b.t, series.bucket_s)}: ${colTotals[i]} checks` });
+      "aria-label": `${bucketRange(b.t, series.bucket_s)}: ${colTotals[i]} pemeriksaan` });
     const show = () => {
       cols.forEach((c, j) => c.classList.toggle("dim", j !== i));
       showTip(b, colTotals[i], series, padL + i * band + band / 2, W);
@@ -735,15 +1057,15 @@ async function loadChecks() {
   const body = $("#checks");
   if (!rows.length) {
     body.replaceChildren(h("tr", null, h("td", { colspan: 5, class: "muted" },
-      state.checkFilter === "all" ? "No checks yet. Upload an image or paste text on /cek." : "No checks match this filter.")));
+      state.checkFilter === "all" ? "Belum ada pemeriksaan. Unggah foto atau tempel pesan di /cek." : "Tidak ada pemeriksaan untuk filter ini.")));
     return;
   }
   body.replaceChildren(...rows.map(m => {
-    const tr = h("tr", { class: "clickable", tabindex: 0, "aria-label": `Open details: ${(m.text || "").slice(0, 60)}` },
+    const tr = h("tr", { class: "clickable", tabindex: 0, "aria-label": `Buka detail: ${(m.text || "").slice(0, 60)}` },
       h("td", { class: "msg" }, h("div", null, m.text)),
-      h("td", null, verdictTag(m.label), m.cached ? h("div", { class: "muted small" }, "cached") : null),
+      h("td", null, verdictTag(m.label), m.cached ? h("div", { class: "muted small" }, "cache") : null),
       h("td", { class: "num" }, m.total_tokens ? fmtN(m.total_tokens) : "–"),
-      h("td", null, m.input_kind === "image" ? "Image" : "Text",
+      h("td", null, m.input_kind === "image" ? "Foto" : "Teks",
         m.publish_status !== "none" ? h("div", { class: "muted small" }, `WA: ${m.publish_status}`) : null),
       h("td", { class: "num muted" }, ago(m.created_at)));
     const open = () => openWebDrawer(m.id);
@@ -756,23 +1078,23 @@ async function loadChecks() {
 function renderSources(d) {
   $("#fc-total").textContent = fmtN(d.metrics.fact_checks_total);
   $("#fc-sub").textContent = d.last_ingest_ok_at
-    ? `fact-checks from TurnBackHoax.id and cekfakta.com. Last updated ${ago(d.last_ingest_ok_at)}.`
-    : "fact-checks from TurnBackHoax.id and cekfakta.com. Not updated yet.";
+    ? `artikel cek fakta dari TurnBackHoax.id dan CekFakta.com. Terakhir diperbarui ${ago(d.last_ingest_ok_at)}.`
+    : "artikel cek fakta dari TurnBackHoax.id dan CekFakta.com. Belum pernah diperbarui.";
   $("#ingests").replaceChildren(...(d.ingest_runs.length ? d.ingest_runs.map(r => h("tr", null,
     h("td", null, `${r.source}, ${ago(r.started_at)}`, r.error ? h("div", { class: "field-error" }, r.error) : null),
     h("td", { class: "num" }, r.fetched ?? "–"),
-    h("td", { class: "num" }, r.inserted ?? "–"))) : [h("tr", null, h("td", { colspan: 3, class: "muted" }, "No updates yet."))]));
+    h("td", { class: "num" }, r.inserted ?? "–"))) : [h("tr", null, h("td", { colspan: 3, class: "muted" }, "Belum ada riwayat pembaruan."))]));
 }
 $("#ingest").addEventListener("click", async () => {
   const btn = $("#ingest"), msg = $("#ingest-msg");
-  btn.disabled = true; btn.textContent = "Updating…";
+  btn.disabled = true; btn.textContent = "Memperbarui...";
   try {
     const r = await api("/api/ingest", { method: "POST" });
-    msg.textContent = r.error ? `Update failed: ${r.error}` : r.inserted ? `Added ${r.inserted} new fact-checks.` : "Already up to date.";
+    msg.textContent = r.error ? `Pembaruan gagal: ${r.error}` : r.inserted ? `Menambahkan ${r.inserted} cek fakta baru.` : "Data sudah paling baru.";
     msg.className = r.error ? "small field-error" : "small";
     await loadMonitor();
   } catch (e) { msg.textContent = e.message; msg.className = "small field-error"; }
-  btn.disabled = false; btn.textContent = "Update now";
+  btn.disabled = false; btn.textContent = "Perbarui";
 });
 
 // ---------- drawer ----------
@@ -786,40 +1108,43 @@ async function openWebDrawer(id) {
   append(body, [
     h("div", { style: "display:flex; gap:10px; align-items:center; flex-wrap:wrap" },
       verdictTag(w.verdict_label),
-      w.claimed_outlet ? h("span", { class: "signal" }, `Outlet: ${w.claimed_outlet}`) : null,
-      w.cached ? h("span", { class: "signal" }, "Cached") : null),
-    w.image_url ? authImg(w.image_url, "ch-thumb", "Uploaded screenshot") : null,
-    w.extracted_claim ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Extracted claim"),
+      w.claimed_outlet ? h("span", { class: "signal" }, `Media: ${w.claimed_outlet}`) : null,
+      w.cached ? h("span", { class: "signal" }, "Cache") : null),
+    w.image_url ? authImg(w.image_url, "ch-thumb", "Tangkapan layar yang diunggah") : null,
+    w.extracted_claim ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Klaim yang terbaca"),
       h("p", null, `"${w.extracted_claim}"`)) : null,
-    h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Summary"),
+    h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Ringkasan"),
       h("p", { style: "color:var(--ink-2)" }, w.summary_id)),
-    signals.length ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Signals"),
+    signals.length ? h("div", { style: "display:grid; gap:6px" }, h("h3", null, "Tanda yang ditemukan"),
       h("div", { class: "signals" }, signals.map(s => h("span", { class: "signal" }, s)))) : null,
     h("dl", { class: "facts" },
-      h("dt", null, "Model"), h("dd", null, w.vision_model || "local only"),
-      h("dt", null, "Tokens"), h("dd", null, w.total_tokens ? `${w.total_tokens.toLocaleString()} (in ${w.prompt_tokens || 0} / out ${w.completion_tokens || 0})` : "–"),
-      h("dt", null, "Est. cost"), h("dd", null, w.cost_usd != null ? `$${w.cost_usd.toFixed(5)}` : "–"),
-      h("dt", null, "Time"), h("dd", null, fmtMs(w.processing_ms)),
+      h("dt", null, "Model"), h("dd", null, w.vision_model || "lokal saja"),
+      h("dt", null, "Token"), h("dd", null, w.total_tokens ? `${w.total_tokens.toLocaleString("id-ID")} (in ${w.prompt_tokens || 0} / out ${w.completion_tokens || 0})` : "–"),
+      h("dt", null, "Est. biaya"), h("dd", null, w.cost_usd != null ? `$${w.cost_usd.toFixed(5)}` : "–"),
+      h("dt", null, "Durasi"), h("dd", null, fmtMs(w.processing_ms)),
       h("dt", null, "Channel WA"), h("dd", null, w.publish_status)),
-    w.fc_url ? h("p", null, h("a", { href: w.fc_url, target: "_blank", rel: "noopener noreferrer" }, `Fact-check: ${w.fc_title}`)) : null,
+    w.fc_url ? h("p", null, h("a", { href: w.fc_url, target: "_blank", rel: "noopener noreferrer" }, `Artikel cek fakta: ${w.fc_title}`)) : null,
   ]);
   $("#drawer").hidden = false;
+  $("#drawer-scrim").classList.add("is-open");
   $("#drawer-close").focus();
 }
 function closeDrawer() {
   if ($("#drawer").hidden) return;
   $("#drawer").hidden = true;
+  $("#drawer-scrim").classList.remove("is-open");
   if (drawerReturn && document.contains(drawerReturn)) drawerReturn.focus();
 }
 $("#drawer-close").addEventListener("click", closeDrawer);
+$("#drawer-scrim").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 
 // ---------- channel WA queue ----------
 const CHANNEL_FILTERS = [
-  ["pending", "Pending"],
-  ["published", "Published"],
-  ["dismissed", "Dismissed"],
-  ["recent", "All web checks"],
+  ["pending", "Menunggu"],
+  ["published", "Diterbitkan"],
+  ["dismissed", "Diabaikan"],
+  ["recent", "Semua pemeriksaan"],
 ];
 $("#channel-filters").append(...CHANNEL_FILTERS.map(([key, name]) =>
   h("button", { type: "button", class: "chip", "data-filter": key, "aria-pressed": String(key === state.channelFilter) }, name)));
@@ -834,7 +1159,7 @@ $("#channel-filters").addEventListener("click", e => {
 async function setChannelStatus(id, status) {
   try {
     await api(`/api/channel-queue/${id}`, { method: "POST", body: JSON.stringify({ status }) });
-    toast(status === "published" ? "Marked as published to WA Channel." : status === "dismissed" ? "Dismissed from queue." : "Moved back to pending.");
+    toast(status === "published" ? "Ditandai sudah terbit di Channel WA." : status === "dismissed" ? "Diabaikan dari antrean." : "Dikembalikan ke antrean menunggu.");
     loadChannel.key = "";
     await loadChannel();
   } catch (e) { toast(e.message); }
@@ -848,10 +1173,10 @@ async function loadChannel() {
   badge.textContent = pendingCount;
   const u = pendingData.usage;
   if (u) {
-    const tokPart = u.tokens_today ? ` · ${u.tokens_today.toLocaleString()} tokens (~$${u.cost_today_usd.toFixed(4)})` : "";
+    const tokPart = u.tokens_today ? ` · ${u.tokens_today.toLocaleString("id-ID")} token (~$${u.cost_today_usd.toFixed(4)})` : "";
     $("#vision-usage").textContent = u.configured
-      ? `Vision today: ${u.used_today}${u.daily_limit ? ` / ${u.daily_limit}` : ""}${tokPart} · ${u.model}`
-      : "Vision API key not set in .env";
+      ? `Vision hari ini: ${u.used_today}${u.daily_limit ? ` / ${u.daily_limit}` : ""}${tokPart} · ${u.model}`
+      : "Kunci Vision API belum diatur di .env";
   }
   if (state.view !== "channel") return;
   const data = state.channelFilter === "pending"
@@ -866,18 +1191,18 @@ async function loadChannel() {
   $("#channel-list").replaceChildren(...items.map(item => {
     const signals = Array.isArray(item.visual_signals) ? item.visual_signals : [];
     return h("article", { class: `panel ch-card${item.image_url ? "" : " no-img"}` },
-      item.image_url ? authImg(item.image_url, "ch-thumb", "Uploaded screenshot") : null,
+      item.image_url ? authImg(item.image_url, "ch-thumb", "Tangkapan layar yang diunggah") : null,
       h("div", { class: "ch-body" },
         h("div", { style: "display:flex; gap:10px; align-items:center; flex-wrap:wrap" },
           verdictTag(item.verdict_label),
-          item.claimed_outlet ? h("span", { class: "signal" }, `Outlet: ${item.claimed_outlet}`) : null,
+          item.claimed_outlet ? h("span", { class: "signal" }, `Media: ${item.claimed_outlet}`) : null,
           h("span", { class: "signal" }, item.publish_status),
-          item.cached ? h("span", { class: "signal" }, "cached") : null,
+          item.cached ? h("span", { class: "signal" }, "cache") : null,
           h("span", { class: "muted small", style: "margin-left:auto" }, `#${item.id} · ${ago(item.created_at)}`)),
-        item.extracted_claim ? h("div", { style: "font-weight:600" }, `"${item.extracted_claim}"`) : null,
-        h("p", { class: "small", style: "color:var(--ink-2)" }, item.summary_id),
-        signals.length ? h("div", { class: "signals" }, signals.map(s => h("span", { class: "signal" }, s))) : null,
-        h("div", { class: "ch-wa-box" }, item.wa_post_text || ""),
+        item.extracted_claim ? h("div", { style: "font-weight:600" }, '"', renderSafeText(item.extracted_claim), '"') : null,
+        h("p", { class: "small", style: "color:var(--ink-2)" }, renderSafeText(item.summary_id)),
+        signals.length ? h("div", { class: "signals" }, signals.map(s => h("span", { class: "signal" }, renderSafeText(s)))) : null,
+        h("div", { class: "ch-wa-box" }, renderSafeText(item.wa_post_text || "")),
         h("div", { class: "ch-actions" },
           h("button", {
             type: "button",
@@ -885,17 +1210,17 @@ async function loadChannel() {
             onclick: async () => {
               try {
                 await navigator.clipboard.writeText(item.wa_post_text || "");
-                toast("Copied post for WhatsApp Channel!");
-              } catch { toast("Could not access clipboard."); }
+                toast("Teks untuk Channel WA berhasil disalin.");
+              } catch { toast("Tidak dapat mengakses clipboard."); }
             },
-          }, "Copy for WA Channel"),
+          }, svgIcon("i-copy", 17), "Salin untuk Channel WA"),
           item.publish_status !== "published"
-            ? h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "published") }, "Mark published")
+            ? h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "published") }, "Tandai terbit")
             : null,
           item.publish_status !== "dismissed"
-            ? h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "dismissed") }, "Dismiss")
-            : h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "pending") }, "Restore"),
-          item.fc_url ? h("a", { href: item.fc_url, target: "_blank", rel: "noopener noreferrer", class: "small", style: "margin-left:auto" }, "Fact-check source ↗") : null,
+            ? h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "dismissed") }, "Abaikan")
+            : h("button", { type: "button", class: "btn quiet", onclick: () => setChannelStatus(item.id, "pending") }, "Kembalikan"),
+          item.fc_url ? h("a", { href: item.fc_url, target: "_blank", rel: "noopener noreferrer", class: "small", style: "margin-left:auto" }, "Sumber cek fakta") : null,
         ),
       ),
     );
@@ -919,8 +1244,8 @@ async function refresh() {
       setLocked(true);
       return;
     }
-    const since = refresh.lastOk ? ` Last update ${refresh.lastOk.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : "";
-    $("#updated").textContent = e.status ? e.message : `Can't reach the server.${since}`;
+    const since = refresh.lastOk ? ` Pembaruan terakhir ${refresh.lastOk.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : "";
+    $("#updated").textContent = e.status ? e.message : `Tidak dapat terhubung ke server.${since}`;
   } finally {
     refreshing = false;
     if (refreshAgain) { refreshAgain = false; refresh(); }
@@ -949,7 +1274,7 @@ $("#auth-form").addEventListener("submit", async e => {
   const input = $("#auth-pass");
   const err = $("#auth-error");
   const val = input.value.trim();
-  if (!val) { err.textContent = "Enter the password."; input.focus(); return; }
+  if (!val) { err.textContent = "Masukkan kata sandi terlebih dahulu."; input.focus(); return; }
   err.textContent = "";
   TOKEN = val;
   try {
@@ -959,7 +1284,7 @@ $("#auth-form").addEventListener("submit", async e => {
     bootConsole();
   } catch (ex) {
     TOKEN = "";
-    err.textContent = ex.status === 401 ? "Wrong password." : ex.message;
+    err.textContent = ex.status === 401 ? "Kata sandi salah." : ex.message;
     input.select();
   }
 });
